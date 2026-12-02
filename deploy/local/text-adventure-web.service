@@ -18,7 +18,7 @@ Wants=network-online.target text-adventure-web-reader.service
 Type=simple
 EnvironmentFile=%h/.local/share/text-adventure-web/secrets.env
 EnvironmentFile=%h/.local/share/text-adventure-web/deploy.env
-Environment=PATH=%h/.local/share/mise/installs/ruby/3.4.10/bin:/usr/local/bin:/usr/bin
+Environment=PATH=%h/.local/share/mise/installs/ruby/3.4.13/bin:/usr/local/bin:/usr/bin
 Environment=PIDFILE=%t/text-adventure-web.pid
 ExecStart=%h/.local/share/text-adventure-web/app/bin/start
 Restart=on-failure

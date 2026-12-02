@@ -245,7 +245,7 @@ bin/brakeman --no-pager    # CI fails on a warning; a new view is where they com
 
 ## Environment
 
-- Ruby 3.4.10 via asdf/mise (`.tool-versions`). Rails 8.1, SQLite.
+- Ruby 3.4.13 via asdf/mise (`.tool-versions`). Rails 8.1, SQLite.
 - `bin/rails db:prepare && bin/rails db:seed` — the dev database is not checked
   in; the seed step fills the `ruby_llm_models` table and loads `db/seeds/worlds`.
   That table is RubyLLM's persistent model registry and the source used for
