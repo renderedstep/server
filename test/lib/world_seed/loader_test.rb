@@ -694,6 +694,35 @@ class WorldSeed::LoaderTest < ActiveSupport::TestCase
     end
   end
 
+  # A PLACE MAY CARRY A BUILDING'S WORD: a stub with a footprint and no parent
+  # is laid out as the building its file names (`Location::Generator`), so the
+  # word is admitted there and kept on the row.
+  test "admits a building's word on a place with a footprint and no parent" do
+    world = document
+    world["locations"] << { "name" => "The Shrine", "detail_level" => "stub", "kind" => "temple",
+                            "teaser" => "A stone shrine.", "width" => 12, "depth" => 10 }
+
+    story = WorldSeed::Loader.new(world).load!
+
+    assert_equal "temple", story.locations.find_by(name: "The Shrine").kind
+  end
+
+  # AND NOWHERE ELSE: a room placed in a parent, or an outdoor stub with no
+  # footprint, is a room a player stands in, and carries a room's word only.
+  test "refuses a building's word on a room with a parent and on a stub with no footprint" do
+    words = Regexp.escape(Location::Kind::KINDS.join(", "))
+
+    placed = with_a_building
+    placed["locations"].find { |row| row["name"] == "The Rusted Anchor room 1" }["kind"] = "temple"
+    error = assert_raises(WorldSeed::Loader::InvalidWorld) { WorldSeed::Loader.new(placed).load! }
+    assert_match(/"The Rusted Anchor room 1" has `kind: "temple"`; there is: #{words}\z/, error.message)
+
+    outdoor = document
+    outdoor["locations"].find { |row| row["name"] == "The Hallway" }["kind"] = "temple"
+    error = assert_raises(WorldSeed::Loader::InvalidWorld) { WorldSeed::Loader.new(outdoor).load! }
+    assert_match(/"The Hallway" has `kind: "temple"`; there is: #{words}\z/, error.message)
+  end
+
   # --- what stands in a room, and what lies on it -------------------------
 
   def furnished(world = document)

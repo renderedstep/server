@@ -64,13 +64,21 @@ class FloorTest < ActiveSupport::TestCase
     assert_equal [ 12, 6 ], Floor.footprint(2)
   end
 
-  test "a place may carry a building's word only when it is a floor" do
+  test "a building's word is a floor's or a place's, never a placed room's or a footprintless one's" do
     place = create(:location, :stub, width: 12, depth: 12)
     place.kind = "warren"
-    assert_not place.valid?
+    assert_predicate place, :valid?
 
     create(:floor, location: place)
     assert_predicate place.reload.tap { |floor| floor.kind = "warren" }, :valid?
+
+    room = create(:location, :stub, :placed)
+    room.kind = "warren"
+    assert_not room.valid?
+
+    outdoor = create(:location, :stub)
+    outdoor.kind = "warren"
+    assert_not outdoor.valid?
   end
 
   test "its monster level is a character's level, or none" do

@@ -434,7 +434,13 @@ class Location::Generator
     Location.transaction do
       location.save!
       Quest::Binder.bind!(location) if named_room
-      lay_out_interior!(detail["parameters"], place_kind: word(detail, "place_kind", Location::Kind::BUILDINGS))
+      # A PLACE THAT ALREADY HAS A BUILDING'S WORD IS LAID OUT AS THAT BUILDING,
+      # whatever the place call answers: a world file's `kind: temple` gets a
+      # temple's rooms, as a floor's own kind already deals its rooms theirs.
+      # The call is asked the same question either way; only its answer is
+      # set aside. Any other own kind, or none, follows the answer.
+      own_kind = location.kind if Location::Kind::BUILDINGS.include?(location.kind)
+      lay_out_interior!(detail["parameters"], place_kind: own_kind || word(detail, "place_kind", Location::Kind::BUILDINGS))
       # A building keeps neither items nor people; its rooms admit them when
       # entered. Registry refusals stay refusals, while actual write failures
       # roll back this entire stage for a later retry.

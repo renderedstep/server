@@ -1405,6 +1405,31 @@ class Location::GeneratorTest < ActiveSupport::TestCase
     assert(rooms.all? { |room| room.density == "lived-in" })
   end
 
+  # A PLACE THAT ALREADY HAS A BUILDING'S WORD keeps it: a world file's temple
+  # is laid out as a temple whatever building the place call names, as the
+  # engine lays it out (`a-seeded-temple-keeps-its-rooms.yml`).
+  test "a place with a building's word of its own is laid out as that building, whatever the call answers" do
+    place = stub_location(name: "The Shrine", width: 12, depth: 10, kind: "temple")
+    answer = DETAIL.merge("place_kind" => "warehouse")
+
+    realize(place, FakeAgent.new(answer))
+
+    rooms = place.reload.child_locations.order(:id).to_a
+    assert_equal Location::Kind.deal("temple", rooms.map(&:z)), rooms.map(&:kind)
+    assert_equal "shrine", rooms.first.kind, "the room you walk in at is the temple's shrine, not the warehouse's office"
+    assert_equal "temple", place.kind
+  end
+
+  test "a place whose own word is not a building's follows the place call" do
+    place = stub_location(name: "The Shrine", width: 12, depth: 10, kind: "square")
+    answer = DETAIL.merge("place_kind" => "warehouse")
+
+    realize(place, FakeAgent.new(answer))
+
+    rooms = place.reload.child_locations.order(:id).to_a
+    assert_equal Location::Kind.deal("warehouse", rooms.map(&:z)), rooms.map(&:kind)
+  end
+
   test "a building with no sort, or one the table lacks, deals its rooms no word" do
     [ DETAIL, DETAIL.merge("place_kind" => "cathedral") ].each_with_index do |answer, index|
       place = stub_location(name: "The Rusted Anchor #{index}", width: 12, depth: 8)

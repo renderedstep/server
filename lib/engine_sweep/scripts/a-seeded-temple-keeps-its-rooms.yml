@@ -1,0 +1,62 @@
+# A BUILDING THE WORLD FILE SEEDS KEEPS THE KIND THE FILE GAVE IT.
+#
+# The Shrine is a stub in its world file with a footprint and its own
+# `kind: temple`. Walking into it sends the place call, and the fixed answer
+# names a different building, `warehouse`. The engine lays the inside out as
+# the file's temple all the same: the entry room is dealt `shrine` (a
+# warehouse's would be `office`), and every other room takes its word from the
+# temple's bands, as a floor's rooms already take theirs from the floor's own
+# kind. A place with no own kind, or one that is not a building's, still
+# follows the model's answer (`a-building-dealt-its-rooms.yml`).
+#
+# WHAT THIS WALK PINS IS THE ROWS. The engine's records for it hold every
+# location row each step wrote, column for column, so each room's `kind` is a
+# fact a regression would move; the entry room is furnished from the shrine
+# kit as it is written, and `here` asserts that furniture.
+story: The Shrine on the Square
+why: a seeded building's own kind decides how its inside is laid out, whatever building the model names
+steps:
+- id: into-the-shrine
+  type: /move The Shrine
+  why: the place call answers warehouse, and the rooms are a temple's
+  browser:
+    token: into-the-shrine
+    realizes: The Shrine
+    replies:
+    - purpose: location
+      content:
+        description: A stone hall under a low dome, candles guttering in niches.
+        lore: The townsfolk built the shrine before they paved the square.
+        place_kind: warehouse
+        parameters:
+          inside: a few rooms
+          storeys_above: ground floor only
+          storeys_below: a cellar
+          danger: safe
+          gradient: the same throughout
+          hazard: none
+    - purpose: location
+      content:
+        description: A plain stone room with a shelf of candles under a carved panel.
+        lore: Everyone who comes in stops here first.
+        items: []
+        people: []
+    - purpose: arrival
+      unavailable: true
+  expect:
+    location: The Shrine room 1 (realized)
+    exits:
+    - The Shrine room 2 (stub)
+    - The Shrine room 4 (stub)
+    - The Square (realized)
+    here:
+    - altar
+    - bench
+    - candle
+    - candle stand
+    - dried flowers
+    - prayer card
+    - small bell
+    - statue
+    changed: true
+    refused: false
