@@ -535,13 +535,23 @@ class WorldSeed::LoaderTest < ActiveSupport::TestCase
   # never writes, moves or removes a supply row, nor unsets a safe room, even
   # when the file now stocks the floor with nothing and names a thing of the
   # supply's name elsewhere.
+  #
+  # HOW MANY ROOMS THE FLOOR GETS IS NOT THIS TEST'S TO ASSUME. `.lay_out!`
+  # rolls from the story's and the place's ids (`Location::Interior`'s header)
+  # and does not read the file's `rooms: 4`, so the count moves with whatever
+  # ids this worker's database hands out. Anything from two up is a real
+  # layout (`Location::Interior::ROOMS_PER_STOREY`). An earlier `rooms.fourth`
+  # was nil for about one id pair in seven. So the rooms are taken from the
+  # far ends of the non-entry rooms, which exist in any layout.
   test "re-seeding a laid-out floor leaves its supplies and its safe room" do
     story = WorldSeed::Loader.new(stocked_world).load!
     place = story.locations.find_by!(name: "The Stocked Floor")
     Location::Interior.lay_out!(place)
-    rooms = place.child_locations.order(:id).to_a
-    rooms.fourth.update!(sanctuary: true, population: "nobody")
-    draughts = [ rooms.second, rooms.fourth ].map { |room| create(:item, :supply, location: room) }
+    _entry, *beyond = place.child_locations.order(:id).to_a
+    assert_not_empty beyond, "a laid-out floor has a room besides its entry"
+    safe_room = beyond.last
+    safe_room.update!(sanctuary: true, population: "nobody")
+    draughts = [ beyond.first, safe_room ].map { |room| create(:item, :supply, location: room) }
 
     world = stocked_world
     floor_row = world["locations"].find { |row| row["name"] == "The Stocked Floor" }["floor"]
@@ -552,7 +562,7 @@ class WorldSeed::LoaderTest < ActiveSupport::TestCase
     WorldSeed::Loader.new(world).load!
 
     assert_equal [ 0, 0 ], place.floor.reload.then { |row| [ row.safe_rooms, row.healing_count ] }
-    assert_predicate rooms.fourth.reload, :sanctuary?
+    assert_predicate safe_room.reload, :sanctuary?
     assert_equal draughts.map { |item| [ item.id, item.location_id, "floor" ] },
                  draughts.map { |item| item.reload.then { |row| [ row.id, row.location_id, row.supply ] } }
     assert_equal [ nil ], story.locations.find_by!(name: "The Landing").items.pluck(:supply),
