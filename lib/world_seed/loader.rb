@@ -1848,10 +1848,20 @@ class WorldSeed::Loader
   #
   # A FLOOR'S `kind:` IS A BUILDING'S (`Location::Kind::BUILDINGS`): nobody
   # stands in a floor, and its word deals its rooms their sorts as the engine
-  # lays them out (`Floor`).
+  # lays them out (`Floor`). A PLACE -- a footprint (`width`, `depth`) and no
+  # `parent` -- may carry either sort of word: a building's lays its inside out
+  # as that building whatever the place call names (`Location::Generator`), and
+  # any other is the room's own sort as before. A room with a parent, or a
+  # location with no footprint, carries only a room's word.
   def validate_kinds!
     location_documents.each do |attributes|
-      kinds = attributes.key?("floor") ? Location::Kind::BUILDINGS : Location::Kind::KINDS
+      kinds = if attributes.key?("floor")
+        Location::Kind::BUILDINGS
+      elsif attributes["width"] && attributes["depth"] && attributes["parent"].blank?
+        Location::Kind::KINDS + Location::Kind::BUILDINGS
+      else
+        Location::Kind::KINDS
+      end
       { "kind" => kinds, "density" => Location::Kind::DENSITIES }.each do |key, words|
         word = attributes[key]
         next if word.blank? || words.include?(word)

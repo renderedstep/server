@@ -246,10 +246,12 @@ class Location < ApplicationRecord
   # above and its reason: nil means NOBODY PICKED, and it is a state rather
   # than a missing value. See `Location::Kind`'s header and the migration's.
   #
-  # A FLOOR MAY ALSO CARRY A BUILDING'S WORD (`Location::Kind::BUILDINGS`),
-  # because nobody stands in a floor: its word deals its rooms their sorts as
-  # the engine lays them out (`Floor`), which is the place call's `place_kind`
-  # written down. The floor is only asked about for a word that needs it.
+  # A FLOOR OR A PLACE MAY ALSO CARRY A BUILDING'S WORD
+  # (`Location::Kind::BUILDINGS`). Nobody stands in a floor, and a place's
+  # inside is rooms: the word deals those rooms their sorts as the engine lays
+  # them out (`Floor`, `Location::Generator`), which is the place call's
+  # `place_kind` written down. A room that has been put somewhere carries only
+  # a room's word. The floor is only asked about for a word that needs it.
   validates :kind, inclusion: { in: Location::Kind::KINDS + Location::Kind::BUILDINGS }, allow_nil: true
   validate :a_building_word_is_a_floors
   validates :density, inclusion: { in: Location::Kind::DENSITIES }, allow_nil: true
@@ -526,9 +528,9 @@ class Location < ApplicationRecord
   private
 
   def a_building_word_is_a_floors
-    return if kind.nil? || Location::Kind::KINDS.include?(kind) || !Location::Kind::BUILDINGS.include?(kind) || floor
+    return if kind.nil? || Location::Kind::KINDS.include?(kind) || !Location::Kind::BUILDINGS.include?(kind) || place? || floor
 
-    errors.add(:kind, "is a building's word, which only a floor carries")
+    errors.add(:kind, "is a building's word, which only a floor or a place carries")
   end
 
   # See `validate :a_box_is_whole` above for why this is one rule over five

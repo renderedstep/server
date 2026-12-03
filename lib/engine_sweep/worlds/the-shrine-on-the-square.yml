@@ -1,0 +1,64 @@
+# A square and one building the file seeds as a stub with a footprint and its
+# own `kind: temple`. The building is not written yet: walking into it sends
+# the place call, and whatever building the model names there, the engine lays
+# the inside out as the file's temple (`a-seeded-temple-keeps-its-rooms.yml`).
+# Nobody is born in it, so the walk's replies name no one.
+format: 2
+universe:
+  physics: Ordinary physics.
+  technology: Lanterns, iron keys and hand tools.
+  weapons: Short blades and cudgels.
+  geographies: A small town around one square.
+  civilizations: Townsfolk who keep a shrine on their square.
+  history: The shrine is older than the square around it.
+  economics: Coin and barter.
+  politics: A town council keeps the peace.
+  religion: The town leaves candles at the shrine.
+  races:
+  - name: Townsfolk
+    description: Ordinary people of the town.
+story:
+  title: The Shrine on the Square
+  genre: town adventure
+  start_time: '2026-12-03T08:00:00Z'
+  preface: A shrine stands on one side of the town square.
+  summary: Wren goes into the shrine.
+opening_scene:
+  location: The Square
+  characters: [Wren]
+  description: You stand on the square facing the shrine's door.
+  summary: Wren arrives on the square.
+characters:
+- fullname: Wren
+  nickname: Wren
+  race: Townsfolk
+  age: 31
+  sex: female
+  is_protagonist: true
+  is_companion: false
+  backstory: She grew up on the square and has never been inside the shrine.
+  personality: Curious and careful.
+  appearance: A grey coat and a lantern.
+  likes: Quiet mornings.
+  dislikes: Locked doors.
+  fears: The dark under the shrine.
+  stats: {level: 3, hit_die: 8, strength: 12, dexterity: 12, will: 12}
+locations:
+- name: The Square
+  detail_level: realized
+  opening: true
+  population: nobody
+  description: A cobbled square with a well in the middle and the shrine's door on its north side.
+  teaser: The town square.
+  lore: Market days are held here.
+- name: The Shrine
+  detail_level: stub
+  kind: temple
+  population: nobody
+  width: 12
+  depth: 10
+  teaser: A stone shrine with its door standing open.
+connections:
+- between: [The Square, The Shrine]
+  distance: adjacent
+  travel_method: walking
