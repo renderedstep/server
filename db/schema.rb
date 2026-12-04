@@ -10,7 +10,31 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_140420) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_143219) do
+  create_table "artworks", force: :cascade do |t|
+    t.string "subject_type", null: false
+    t.integer "subject_id", null: false
+    t.string "kind", null: false
+    t.string "expression", default: "neutral", null: false
+    t.integer "source_id"
+    t.string "endpoint", null: false
+    t.text "prompt", null: false
+    t.integer "width", null: false
+    t.integer "height", null: false
+    t.integer "seed"
+    t.string "request_id"
+    t.decimal "price", precision: 8, scale: 4, null: false
+    t.string "file"
+    t.string "cutout_endpoint"
+    t.string "cutout_request_id"
+    t.decimal "cutout_price", precision: 8, scale: 4
+    t.string "cutout_file"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["source_id"], name: "index_artworks_on_source_id"
+    t.index ["subject_type", "subject_id"], name: "index_artworks_on_subject"
+  end
+
   create_table "characters", force: :cascade do |t|
     t.integer "story_id", null: false
     t.string "fullname"
@@ -931,6 +955,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_140420) do
     t.index ["story_id"], name: "index_world_mechanics_on_story_id"
   end
 
+  add_foreign_key "artworks", "artworks", column: "source_id"
   add_foreign_key "characters", "locations"
   add_foreign_key "characters", "locations", column: "posted_to_id", on_delete: :nullify
   add_foreign_key "characters", "races"

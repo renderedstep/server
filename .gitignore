@@ -28,6 +28,10 @@
 !/tmp/storage/
 !/tmp/storage/.keep
 
+# Pictures bought from fal for the Ren'Py export (app/models/artwork.rb). Already
+# under /storage above; named again so nobody un-ignores them by accident.
+/storage/art/
+
 # Ignore precompiled assets. propshaft compiles nothing, but `assets:precompile`
 # still writes digested copies here for production; the sources in
 # app/javascript are what belongs in the repo.
