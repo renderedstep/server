@@ -42,6 +42,51 @@ that arrives through it. `/up` is exempt, so
 systemctl --user restart text-adventure-web
 ```
 
+## Scenes as Ren'Py visual novels
+
+A story's opening, or one game's turns, can be built as a Ren'Py web build and
+played at `https://<machine>.<tailnet>.ts.net:8445/renpy/`, from the same
+process at the same address (`app/models/renpy.rb`). Building needs the Ren'Py
+SDK; the app serves and runs without it.
+
+Fetch the SDK and its web support once, outside the checkout, check them against
+<https://www.renpy.org/dl/8.6.2/checksums.txt>, and unzip the web support into
+the SDK folder so `web/` sits beside `renpy.sh` (Ren'Py's launcher cannot
+install it without a window):
+
+```sh
+root=~/.local/share/text-adventure-web
+mkdir -p "$root/renpy-dl" && cd "$root/renpy-dl"
+curl -fLO https://www.renpy.org/dl/8.6.2/renpy-8.6.2-sdk.tar.bz2
+curl -fLO https://www.renpy.org/dl/8.6.2/renpy-8.6.2-web.zip
+curl -fLO https://www.renpy.org/dl/8.6.2/checksums.txt
+sha256sum renpy-8.6.2-sdk.tar.bz2 renpy-8.6.2-web.zip   # compare with checksums.txt
+tar -xjf renpy-8.6.2-sdk.tar.bz2 -C "$root"
+(cd "$root/renpy-8.6.2-sdk" && unzip -q "$root/renpy-dl/renpy-8.6.2-web.zip")
+```
+
+Then add two settings to `deploy.env`:
+
+```sh
+TA_RENPY_SDK=/home/you/.local/share/text-adventure-web/renpy-8.6.2-sdk
+TA_RENPY_ROOT=/home/you/.local/share/text-adventure-web/renpy-builds
+```
+
+`TA_RENPY_ROOT` is where builds are written and what `/renpy` serves; it is
+outside the checkout so a re-clone keeps them. Restart the unit once so the web
+process reads it, then build from the checkout with the same settings:
+
+```sh
+cd ~/.local/share/text-adventure-web/app
+set -a && . ../deploy.env && set +a
+bin/rails 'renpy:build[The Lunar Cartographer]'      # the opening
+PLAYTHROUGH=<id or token> bin/rails renpy:build       # one game's turns
+```
+
+Each build is a new folder named by the story or game and a digest of its
+script, listed newest first at `/renpy/` beside the Ren'Py licence link. A build
+needs no restart. Building is only ever this command: no page view starts one.
+
 ## Roll back
 
 To go back to a previous version, check out the earlier commit in the checkout

@@ -292,6 +292,23 @@ when `RELAY_OPENROUTER_API_KEY` is set. That is a separate variable from
 `OPENROUTER_API_KEY`, so an instance can play with one key and relay with
 another. [docs/protocol/relay.md](docs/protocol/relay.md) is the contract.
 
+## Watch a scene as a visual novel
+
+A story's opening, or one game's turns, can be written as a Ren'Py project and
+built for the web, then played from the same server at `/renpy/`. Every line is
+narration, one sentence per click; who stands where comes from the scene's cast.
+Pictures are Ren'Py's placeholders. No model is called.
+
+```bash
+rake 'renpy:export[The Lunar Cartographer]'   # tmp/renpy/story-<id>/game/script.rpy
+rake 'renpy:build[The Lunar Cartographer]'    # ...built into TA_RENPY_ROOT, served at /renpy/
+PLAYTHROUGH=<id or token> rake renpy:build     # one game's turns instead of the opening
+```
+
+Building needs the Ren'Py 8.6.2 SDK with its web support, outside the
+repository, named by `TA_RENPY_SDK`; [docs/local-deploy.md](docs/local-deploy.md)
+has the downloads. `app/models/renpy.rb` is the design.
+
 ## Play the mechanics on their own
 
 `rake game:mechanics` walks a world with **the narration switched off**, on the
