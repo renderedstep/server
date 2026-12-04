@@ -390,7 +390,7 @@ class RustEngineExtensionTest < ActiveSupport::TestCase
         assert_equal square.first.y1, square.first.y2, "a north frontage lies along the street's north edge"
         assert_equal storey.rooms.first.y + Story::Map::FRONTAGE_BAR_INSET, square.first.y1, "just inside the square"
         assert_includes storey.frontages.map(&:name), "The Smithy"
-        assert_includes storey.frontages.map(&:name), "Thornwick shop 1"
+        assert_includes storey.frontages.map(&:name), "the shop"
         assert storey.frontages.all? { |frontage| Location::Box::WALLS.include?(frontage.side) }
       end
     end
