@@ -49,11 +49,13 @@ class BaseAgentTest < ActiveSupport::TestCase
   end
 
   # THE ORDER IS THE DECISION, so it is pinned rather than left implicit.
-  # `mistralai/mistral-medium-3.1` is first because it refused 0 of 52 measured
-  # charged cases against minimax's 8 of 51, and is 3-4x faster; the accepted
-  # cost is thinner prose. See the note on the constant.
+  # Mistral was put first because `mistralai/mistral-medium-3.1` refused 0 of 52
+  # measured charged cases against minimax's 8 of 51, and was 3-4x faster; the
+  # accepted cost was thinner prose. 3.1 left OpenRouter, and its successor
+  # `mistralai/mistral-medium-3-5` holds the place unmeasured. See the note on
+  # the constant.
   test "mistral is the default hosted model and minimax the fallback" do
-    assert_equal [ "mistralai/mistral-medium-3.1", "minimax/minimax-m3" ], BaseAgent::REMOTE_MODEL_IDS
+    assert_equal [ "mistralai/mistral-medium-3-5", "minimax/minimax-m3" ], BaseAgent::REMOTE_MODEL_IDS
   end
 
   test "uses the configured remote models in order" do

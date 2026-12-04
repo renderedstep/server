@@ -13,7 +13,9 @@ require "securerandom"
 require "bigdecimal"
 
 module Eval::Arrival::Budget
-  MODEL = "mistralai/mistral-medium-3.1".freeze
+  # 3.1 until 2026-12-04, when it left OpenRouter; the stored arrival sets
+  # were written on 3.1, so a run against them now compares across models.
+  MODEL = "mistralai/mistral-medium-3-5".freeze
   PROVIDER = "openrouter".freeze
   LIMIT_MICROS = 2_000_000
   INPUT_RATE = 5

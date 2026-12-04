@@ -6,7 +6,9 @@ FactoryBot.define do
     # messages associate one. Reuse the existing row rather than colliding.
     initialize_with { Model.find_or_initialize_by(model_id: model_id, provider: provider) }
 
-    # The app's default hosted model, `BaseAgent::REMOTE_MODEL_IDS.first`.
+    # The app's default hosted model until 2026-12-04, and the model the kept
+    # eval sets this factory prices were bought on. `BaseAgent::REMOTE_MODEL_IDS`
+    # now starts with Mistral Medium 3.5.
     model_id { "mistralai/mistral-medium-3.1" }
     provider { "openrouter" }
     name { "Mistral Medium 3.1" }

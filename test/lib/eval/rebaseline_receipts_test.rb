@@ -32,7 +32,9 @@ class Eval::RebaselineReceiptsTest < ActiveSupport::TestCase
       assert_equal rows.size, receipt.fetch("calls_including_warmup_and_preludes")
       assert_equal rows.size, receipt.fetch("settled")
       assert_equal 0, receipt.fetch("unknown_or_reserved")
-      assert_equal [ BaseAgent::REMOTE_MODEL_IDS.first ], receipt.fetch("actual_models")
+      # The model these sets were bought on, which was then the rotation's
+      # first; Mistral Medium 3.5 replaced it there on 2026-12-04.
+      assert_equal [ "mistralai/mistral-medium-3.1" ], receipt.fetch("actual_models")
       assert_in_delta rows.sum { |row| row.fetch("accounted_usd") }, receipt.fetch("accounted_usd")
       assert_in_delta rows.sum { |row| row.fetch("registry_cost_usd") }, receipt.fetch("registry_priced_usd")
       assert_includes Eval::MEASUREMENT_FILES, file

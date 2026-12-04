@@ -1471,8 +1471,8 @@ ending preludes that the legacy scored-scene totals omit.
 
 ### The baseline of 2026-09-05
 
-**One arm, `mistralai/mistral-medium-3.1`** — `BaseAgent::REMOTE_MODEL_IDS.first`,
-which is what a player's turn is actually written by — 4 repetitions, 90 cases,
+**One arm, `mistralai/mistral-medium-3.1`** — then `BaseAgent::REMOTE_MODEL_IDS.first`,
+which is what a player's turn was actually written by — 4 repetitions, 90 cases,
 **360 calls for $0.19**, checked in at `db/eval/prompt-2026-09-05`. Corpus
 `dfd1756a8f1f91b8`, prompt `0ffc0228b538ac73`.
 
