@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Renpy::ExportTest < ActiveSupport::TestCase
+  include TemporaryArtRoot
+
   EXPECTED = Rails.root.join("test/fixtures/files/renpy/the-lunar-cartographer-opening.rpy")
 
   # The checked-in world's opening, exported. Image names are record ids, and a
@@ -84,6 +86,53 @@ class Renpy::ExportTest < ActiveSupport::TestCase
     assert_includes script, "image bg l#{lane.id} = Placeholder(\"bg\")"
     assert_match(/scene bg l#{lane.id}\n    "You step out\."\n    "The lane is silver\."\n    return\n\z/, script)
     assert_equal "playthrough-#{playthrough.id}", Renpy::Export.playthrough(playthrough).name
+  end
+
+  test "a stored picture replaces its placeholder, the cut-out of a person, and is copied into the project" do
+    story = lunar_cartographer
+    room = story.opening_scene.location
+    grenn = story.characters.find_by!(fullname: "Grenn Ollivar")
+    isbet = story.protagonist
+    placeholders = Renpy::Export.opening(story).build_name
+    background = create(:artwork, subject: room, file: "room.jpg")
+    portrait = create(:artwork, :standing, subject: grenn)
+    side = create(:artwork, :side, subject: isbet)
+    stern = create(:artwork, :standing, subject: grenn, expression: "stern", source: portrait,
+                                        file: "character/stern.png", cutout_file: "character/stern-cut.png")
+    [ background, portrait, side, stern ].each do |artwork|
+      [ artwork.file, artwork.cutout_file ].compact.each { |file| keep_picture(file) }
+    end
+    export = Renpy::Export.opening(story)
+    script = export.script
+
+    assert_includes script, %(image bg l#{room.id} = "art/a#{background.id}.jpg"\n)
+    assert_includes script, %(image c#{grenn.id} neutral = Transform("art/a#{portrait.id}-cut.png", ysize=1080, fit="contain")\n)
+    assert_includes script, %(image c#{grenn.id} stern = Transform("art/a#{stern.id}-cut.png", ysize=1080, fit="contain")\n)
+    assert_includes script, %(image side c#{isbet.id} = Transform("art/a#{side.id}-cut.png", ysize=270, fit="contain")\n)
+    assert_no_match(/Placeholder/, script)
+    assert_includes script, "    show c#{grenn.id} neutral at right\n", "the body is unchanged: only definitions name pictures"
+    assert_not_equal placeholders, export.build_name
+
+    Dir.mktmpdir do |dir|
+      export.write!(dir)
+      game = Pathname(dir).join("game")
+      assert_equal portrait.cutout_path.binread, game.join("art/a#{portrait.id}-cut.png").binread
+      assert_equal background.path.binread, game.join("art/a#{background.id}.jpg").binread
+      assert_equal 4, game.join("art").children.size
+    end
+
+    first_take = export.build_name
+    create(:artwork, subject: room, file: "retake.jpg")
+    keep_picture("retake.jpg")
+    assert_not_equal first_take, Renpy::Export.opening(story).build_name, "a retake is a new build"
+  end
+
+  test "a picture recorded but not on this machine leaves the placeholder" do
+    story = lunar_cartographer
+    create(:artwork, subject: story.opening_scene.location, file: "made-elsewhere.png")
+
+    assert_equal EXPECTED.read, with_stored_ids(Renpy::Export.opening(story).script, story)
+    assert_empty Renpy::Export.opening(story).art
   end
 
   test "a story with no opening scene says so" do

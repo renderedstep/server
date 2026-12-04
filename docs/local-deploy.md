@@ -87,6 +87,22 @@ Each build is a new folder named by the story or game and a digest of its
 script, listed newest first at `/renpy/` beside the Ren'Py licence link. A build
 needs no restart. Building is only ever this command: no page view starts one.
 
+### Pictures from fal
+
+The placeholders are replaced by pictures bought from fal, kept in
+`TA_ART_ROOT` (set it in `deploy.env` to a folder beside the databases). The
+web process never needs the fal key: `rake art:generate` reads it from
+1Password at run time with the service account token in
+`~/.config/op/service-account-token`, and nothing else reads it. Print the
+prompts and the bill first, which is free, then make the pictures under a cap
+and build again:
+
+```sh
+bin/rails 'art:prompts[The Lunar Cartographer]'                     # keys, prompts, bill
+CAP=0.06 ONLY=<key> bin/rails 'art:generate[The Lunar Cartographer]'
+bin/rails 'renpy:build[The Lunar Cartographer]'
+```
+
 ## Roll back
 
 To go back to a previous version, check out the earlier commit in the checkout

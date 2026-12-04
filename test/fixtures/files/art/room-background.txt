@@ -1,0 +1,11 @@
+A painted background for a visual novel, showing one place from a standing person's eye level in a wide view. The place is empty: no people, no figures, no hands, no animals. Show only the place itself, its furniture and objects, and whatever can be seen through its windows.
+
+Genre of the story: Fantasy.
+Time of day: night (11 p.m.).
+
+The place, as the story describes it to the player. It is written to "you"; paint the place, not the person standing in it:
+You stand in a narrow room on the third floor of Grenn's boarding house, where the air hangs thick with the smell of boiled cabbage and warm lamp oil. A fine dust of plaster drifts down from the ceiling, caught in the amber glow of a kerosene lamp that sits on an oak table pushed against the window. The building groans softly around you, its timbers settling into their new configuration as the city breathes. The floorboards bow in the middle, and the plaster wall is patched in three places where old cracks have come and gone with previous rearrangements.
+
+On the table, a half-finished map of Nocturnis spreads across the scarred wood, weighted down at the corners by a chipped inkwell, a stub of charcoal, and a cold cup of tea. A leather satchel slumped on the floor beside the chair holds a compass that is not of any make you trust, along with field notes bundled with waxed twine. The window is cracked open, and through it you can see Mournwell Lane below, its cobblestones pulsing with a faint, silvery luminescence as they drift almost imperceptibly into a new alignment. Across the way, the shuttered face of a clothier's shop has migrated closer to your window since morning, its sign turned just far enough that you cannot read it any more.
+
+Style: a painted fantasy illustration, oil-painting look with visible brushwork, muted colours, soft natural light. No text, no lettering, no readable signs, no signature, no watermark, no border.

@@ -223,6 +223,8 @@ class Character < ApplicationRecord
   # The durable conversations somebody is having with this character, one per
   # playthrough. See Chat::CHARACTER.
   has_many :chats, dependent: :destroy
+  # Their portraits for the Ren'Py export, painted once and kept (Artwork).
+  has_many :artworks, as: :subject, dependent: :destroy
   # HOW MUCH IS LEFT OF THIS BODY, one row per game that has met them. Destroyed
   # with the character on the same reasoning the chats are: a condition with
   # nobody to be the condition OF is a row no reader can ever answer from. See
