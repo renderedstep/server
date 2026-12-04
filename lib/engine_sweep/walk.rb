@@ -251,10 +251,22 @@ class EngineSweep::Walk
       doors: connections.to_h { |row| [ row.id, [ row.location.name, row.connected_location.name ].sort ] } }
   end
 
+  # THE ROOM IS FOUND UNDER THE NAME IT HAD BEFORE THE STEP, and carries the
+  # one it has after: a street of a town, or a room of a building, is named by
+  # its writer as it is written ("Thornwick room 2" becomes "the forge lane"),
+  # and every later turn must keep the new name, on its doors and on whoever
+  # stands in it too.
+  #
+  # AND A TOWN'S FOOTPRINT IS ITS LAYOUT'S: walking into a town lays its
+  # streets out (`Town`), and the engine writes the footprint they were laid
+  # out in onto the town place, once, for the world.
   def record_realization!(before)
+    written_as = before.fetch(:room).name
     room = before.fetch(:room).reload
-    expected_room = @loaded.fetch("locations").find { |row| row.fetch("name") == room.name }
+    expected_room = @loaded.fetch("locations").find { |row| row.fetch("name") == written_as }
+    rename_in_loaded!(written_as, room.name)
     expected_room["detail_level"] = room.detail_level
+    expected_room.merge!("width" => room.width, "depth" => room.depth) if room.town.present?
     # EVERYBODY THE REALIZATION BROUGHT INTO THE STORY, wherever they stand:
     # the people its writing admitted stand in the room, and a person the arc
     # was waiting for is placed by `Quest::Deadline` in a room of its own.
@@ -268,6 +280,16 @@ class EngineSweep::Walk
     new_items = room.items.templates.where.not(id: before.fetch(:items)).map { |item| item.attributes.slice("name", "x", "y") }
     expected_room["items"] = Array(expected_room["items"]) + new_items
     record_born_rooms!(room.story, before)
+  end
+
+  # A ROOM ITS WRITER NAMED, renamed wherever the reference names it: its own
+  # row, both ends of its doors, and everybody standing in it.
+  def rename_in_loaded!(from, to)
+    return if from == to
+
+    @loaded.fetch("locations").each { |row| row["name"] = to if row["name"] == from }
+    Array(@loaded["connections"]).each { |row| row["between"] = Array(row["between"]).map { |name| name == from ? to : name } }
+    Array(@loaded["characters"]).each { |row| row["location"] = to if row["location"] == from }
   end
 
   # AND THE ROOMS AND DOORS ITS EXITS ANSWER NAMED. A stub the answer created is

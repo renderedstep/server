@@ -92,6 +92,36 @@ class MapControllerTest < ActionDispatch::IntegrationTest
     assert_select "svg.map-plan text.label", text: "The Back Room"
   end
 
+  # A TOWN'S STREETS ARE DRAWN IN ITS PLANE, and each building fronting one as
+  # a bar on the side its street's writer is told (`Town.frontage_side`), with
+  # its name beside it. The square here has one side open, so the side is
+  # that one whatever the roll.
+  test "show draws a town's streets and the buildings fronting them" do
+    story = WorldSeed::Loader.new(WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-town-of-three-streets.yml").read)).load!
+    town = story.locations.find_by!(name: "Thornwick")
+    town.update!(width: 20, depth: 40)
+    square = create(:location, :stub, story: story, name: "Thornwick room 1", parent_location: town, kind: "square",
+                                      x: 0, y: 0, z: 0, width: 20, depth: 20)
+    street = create(:location, :stub, story: story, name: "Thornwick room 2", parent_location: town, kind: "street",
+                                      x: 0, y: 20, z: 0, width: 20, depth: 20)
+    shrine = story.locations.find_by!(name: "The Shrine")
+    LocationConnection.where(location: [ town, shrine ], connected_location: [ town, shrine ]).delete_all
+    [ [ square, street ], [ square, shrine ] ].each do |one, other|
+      [ [ one, other ], [ other, one ] ].each { |from, to| create(:location_connection, location: from, connected_location: to, distance: "adjacent") }
+    end
+    open = Location::Box::WALLS - [ Location::Box::SOUTH ]
+    side = Town.frontage_side(story.id, shrine.id, open)
+
+    get story_map_path(story)
+
+    assert_response :success
+    assert_select "svg.map-plan[aria-label=?] rect.room", "floor plan of Thornwick, storey 0", 2
+    assert_select "svg.map-plan line.door", 1
+    assert_select "svg.map-plan line.frontage", 1
+    assert_select "svg.map-plan line.frontage title", text: "The Shrine (temple) fronts Thornwick room 1 on the #{side} side"
+    assert_select "svg.map-plan text.frontage-name", text: /The Shrine/
+  end
+
   # A STAIR IS AN EDGE (the captain's third ruling of 2026-09-06), so it is
   # drawn as a mark inside the room it leaves from, once on each of the two
   # storeys it joins -- and the arrow is drawn as the CHARACTER. It rendered as

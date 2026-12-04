@@ -84,6 +84,7 @@ fn init(ruby: &Ruby) -> Result<(), RubyError> {
     module.define_module_function("mark_wearable", function!(mark_wearable, 3))?;
     module.define_module_function("layout_findings", function!(layout_findings, 2))?;
     module.define_module_function("lay_out_rooms", function!(lay_out_rooms, 3))?;
+    module.define_module_function("lay_out_towns", function!(lay_out_towns, 3))?;
     module.define_module_function("own_box", function!(own_box, 3))?;
     module.define_module_function("start", function!(start, 3))?;
     module.define_module_function("put_off_ending", function!(put_off_ending, 2))?;
@@ -410,6 +411,39 @@ fn lay_out_rooms(database: String, story: i64, dry_run: bool) -> Result<String, 
                 "box": box_json(&room.r#box),
                 "items": room.items.iter().map(|(id, spot)| json!({ "id": id, "x": spot.x, "y": spot.y })).collect::<Vec<_>>(),
                 "people": room.people.iter().map(|(id, spot)| json!({ "id": id, "x": spot.x, "y": spot.y })).collect::<Vec<_>>(),
+            })).collect::<Vec<_>>() }),
+            Err(error) => failed(&error),
+        }
+    });
+    Ok(answer.to_string())
+}
+
+/// `RenderedStep.lay_out_towns(database, story_id, dry_run)`: every town of a
+/// story with no streets yet, laid out in one transaction
+/// (`Engine::lay_out_towns`), or with `dry_run` only said. Each town as its
+/// id, name, streets, lots, and each way in and anchored building with the
+/// street it now arrives on or fronts, null where no street had a doorway
+/// for it. Asks no model.
+fn lay_out_towns(database: String, story: i64, dry_run: bool) -> Result<String, RubyError> {
+    let answer = without_gvl(|| {
+        let mut engine = match Engine::open(Path::new(&database)) {
+            Ok(engine) => engine,
+            Err(error) => return failed(&error),
+        };
+        let landed = |pairs: &[(i64, Option<i64>)]| {
+            pairs
+                .iter()
+                .map(|(location, street)| json!({ "location": location, "street": street }))
+                .collect::<Vec<_>>()
+        };
+        match engine.lay_out_towns(story, dry_run) {
+            Ok(towns) => json!({ "towns": towns.iter().map(|town| json!({
+                "location": town.location,
+                "name": town.name,
+                "streets": town.streets,
+                "ways_in": landed(&town.ways_in),
+                "anchors": landed(&town.anchors),
+                "lots": town.lots,
             })).collect::<Vec<_>>() }),
             Err(error) => failed(&error),
         }

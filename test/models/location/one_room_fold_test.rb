@@ -128,6 +128,14 @@ class Location::OneRoomFoldTest < ActiveSupport::TestCase
     assert_match(/Core Access Chamber is a floor/, fold.reasons.join)
   end
 
+  test "a town of one street is the town's street, and is not folded" do
+    create(:town, location: @place, streets: 1, square: false)
+
+    fold = Location::OneRoomFold.candidates(@story).sole
+    assert_not fold.proven?
+    assert_match(/Core Access Chamber is a town/, fold.reasons.join)
+  end
+
   test "a single room with a name of its own is somebody's floor plan, not a candidate" do
     @room.update!(name: "The Frost Gallery")
 

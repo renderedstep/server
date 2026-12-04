@@ -678,6 +678,101 @@ class WorldSeed::LoaderTest < ActiveSupport::TestCase
     assert_match(/"A Drawn Room" has `parent: "The Upper Floor"`, which is a floor/, error.message)
   end
 
+  # A TOWN (`Town`): its row, both keys in both directions, no footprint the
+  # file did not give, and a building of it that carries a building's word.
+  # Not laid out by the loader, and not given a box of its own either.
+  test "seeds a town with its row, and a building of it keeps its building's word" do
+    story = WorldSeed::Loader.load_file(Rails.root.join("lib/engine_sweep/worlds/a-town-of-three-streets.yml"))
+    town = story.locations.find_by!(name: "Thornwick")
+
+    assert_equal [ 3, true ], [ town.town.streets, town.town.square ]
+    assert_nil town.box, "a town is laid out by the engine, never given a box of its own"
+    assert_equal [ nil, nil ], [ town.width, town.depth ]
+    assert_not town.town.laid_out?
+    smithy = story.locations.find_by!(name: "The Smithy")
+    assert_equal [ "smithy", town ], [ smithy.kind, smithy.parent_location ]
+    assert_nil story.locations.find_by!(name: "The Inn").town
+  end
+
+  test "an absent square writes false, and a place the file stops calling a town is not one" do
+    WorldSeed::Loader.new(town_world).load!
+
+    world = town_world
+    world["locations"].find { |row| row["name"] == "Thornwick" }["town"] = { "streets" => 5 }
+    story = WorldSeed::Loader.new(world).load!
+    assert_equal [ 5, false ], story.locations.find_by!(name: "Thornwick").town.slice(:streets, :square).values
+
+    world = town_world
+    world["locations"].find { |row| row["name"] == "Thornwick" }.delete("town")
+    world["locations"].find { |row| row["name"] == "The Smithy" }.delete("kind")
+    story = WorldSeed::Loader.new(world).load!
+    assert_nil story.locations.find_by!(name: "Thornwick").reload.town
+    assert_equal 0, Town.where(location: story.locations).count
+  end
+
+  # VISION principle 7: a town is laid out once. A re-seed after that changes
+  # its row and nothing it drew, and keeps the footprint its streets were laid
+  # out in, which the file never gave.
+  test "re-seeding a laid-out town changes its row and leaves its streets and footprint alone" do
+    story = WorldSeed::Loader.new(town_world).load!
+    town = story.locations.find_by!(name: "Thornwick")
+    town.update!(width: 40, depth: 40)
+    create(:location, :stub, story: story, name: "Thornwick room 1", parent_location: town, kind: "square",
+                             x: 0, y: 0, z: 0, width: 20, depth: 20)
+
+    world = town_world
+    world["locations"].find { |row| row["name"] == "Thornwick" }["town"]["streets"] = 8
+    WorldSeed::Loader.new(world).load!
+
+    town.reload
+    assert_equal 8, town.town.streets
+    assert_equal [ 40, 40 ], [ town.width, town.depth ]
+    assert_equal [ "Thornwick room 1" ], town.town.streets_laid_out.map(&:name)
+  end
+
+  test "rejects a town the engine could not lay out as the file says" do
+    {
+      ->(town, _) { town["streets"] = "3" } => /`town: streets: "3"`; a town is a whole number of streets from 0 to 100/,
+      ->(town, _) { town["streets"] = -1 } => /`town: streets: -1`/,
+      ->(town, _) { town["streets"] = 101 } => /`town: streets: 101`/,
+      ->(town, _) { town.delete("streets") } => /`town: streets: nil`/,
+      ->(town, _) { town["square"] = "yes" } => /`town: square: "yes"`; it is true or false/,
+      ->(town, _) { town["districts"] = 2 } => /`town:` has districts; there is: streets, square/,
+      ->(_, row) { row["town"] = 3 } => /`town:` must be a map of streets, square, got 3/,
+      ->(_, row) { row["floor"] = { "rooms" => 4 } } => /"Thornwick" is a town and a floor/,
+      ->(_, row) { row["parent"] = "The North Road" } => /"Thornwick" is a town and has `parent: "The North Road"`/,
+      ->(_, row) { row.merge!("x" => 0, "y" => 0, "z" => 0, "width" => 40, "depth" => 40) } => /"Thornwick" is a town and carries x, y, z/
+    }.each do |edit, message|
+      world = town_world
+      row = world["locations"].find { |candidate| candidate["name"] == "Thornwick" }
+      edit.call(row["town"], row)
+
+      error = assert_raises(WorldSeed::Loader::InvalidWorld) { WorldSeed::Loader.new(world).load! }
+      assert_match message, error.message
+    end
+    assert_nil Story.find_by(title: "A Town of Three Streets")
+  end
+
+  test "accepts a town with a footprint of its own" do
+    world = town_world
+    world["locations"].find { |row| row["name"] == "Thornwick" }.merge!("width" => 60, "depth" => 40)
+
+    assert_equal [ 60, 40 ], WorldSeed::Loader.new(world).load!.locations.find_by!(name: "Thornwick").slice(:width, :depth).values
+  end
+
+  test "rejects a location in a town that is neither a building nor a street, and a building's word on a room elsewhere" do
+    world = town_world
+    world["locations"] << { "name" => "A Loose Room", "detail_level" => "stub", "parent" => "Thornwick",
+                            "teaser" => "A room with no shape." }
+    error = assert_raises(WorldSeed::Loader::InvalidWorld) { WorldSeed::Loader.new(world).load! }
+    assert_match(/"A Loose Room" has `parent: "Thornwick"`, which is a town, and no footprint/, error.message)
+
+    world = town_world
+    world["locations"].find { |row| row["name"] == "The Smithy" }["parent"] = "The Shrine"
+    error = assert_raises(WorldSeed::Loader::InvalidWorld) { WorldSeed::Loader.new(world).load! }
+    assert_match(/"The Smithy" has `kind: "smithy"`; there is:/, error.message)
+  end
+
   # WHAT SORT OF PLACE A ROOM IS AND HOW CLUTTERED, on `population`'s terms: an
   # absent key is nobody picked, re-asserted in both directions, and a word the
   # list lacks is refused with the file and the room (`Location::Kind`).
@@ -2321,6 +2416,7 @@ class WorldSeed::LoaderTest < ActiveSupport::TestCase
   def guarded_world = WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-guarded-stair.yml").read)
   def deeper_world = WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-deeper-floor.yml").read)
   def stocked_world = WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-stocked-floor.yml").read)
+  def town_world = WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-town-of-three-streets.yml").read)
 
   # Built fresh on every call so a test can edit it without touching another's.
   def document

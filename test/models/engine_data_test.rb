@@ -13,10 +13,12 @@ class EngineDataTest < ActiveSupport::TestCase
   end
 
   # The engine's data is every engine-owned file this game declares, and
-  # physics, the speech die's table and a lone room's size bands, which only
-  # the engine reads (Ruby asks it for a box, `Location::Generator#own_box!`).
+  # physics, the speech die's table, a lone room's size bands and a town's
+  # lots, which only the engine reads (Ruby asks it for a box,
+  # `Location::Generator#own_box!`, and for a town's layout,
+  # `Playthrough::RustEngine.lay_out_towns`).
   test "the files the engine owns are the engine's own data files" do
-    assert_equal (EngineData::ENGINE_OWNED + [ "location/size", "physics", "playthrough/volition/speech" ]).sort,
+    assert_equal (EngineData::ENGINE_OWNED + [ "location/size", "location/town", "physics", "playthrough/volition/speech" ]).sort,
                  Playthrough::Requests.data.keys.sort
   end
 

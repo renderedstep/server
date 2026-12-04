@@ -70,7 +70,10 @@ class Location::OneRoomFold
     # Never a room's either: a guard is posted to a floor, and a game reaches a
     # floor. Moved for the reason the two above are.
     [ Character, :posted_to_id ],
-    [ Playthrough::FloorReached, :location_id ]
+    [ Playthrough::FloorReached, :location_id ],
+    # Never a room's: a towns row names a town, and a town is never folded
+    # (`#reasons`). Moved for the reason the floor's are.
+    [ Town, :location_id ]
   ].freeze
 
   # What somebody may have put IN the place row itself. Any of it makes the
@@ -122,6 +125,9 @@ class Location::OneRoomFold
       # A floor of one room is laid out so on purpose (`Floor`), and is left
       # alone once it is (VISION principle 7).
       ("#{place.name} is a floor" if place.floor),
+      # So is a town of one street (`Town`): its street is the town's, and
+      # the town place is never written.
+      ("#{place.name} is a town" if place.town),
       ("#{room.name} does not fill the whole of #{place.name}" unless fills_the_place?),
       ("#{room.name} has rooms inside it" if room.child_locations.exists?),
       ("#{room.name} was never written out" unless room.realized?),

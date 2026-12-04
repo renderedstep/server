@@ -1,0 +1,90 @@
+# A town the file gives only its street count and a square, with a road
+# into it, two buildings joined to it by a doorway and one building of it
+# with none. Nothing of the town is written: the engine lays its streets,
+# square and lots out before any of it is (`a-town-laid-out-before-it-is-written.yml`).
+format: 2
+universe:
+  physics: Ordinary physics.
+  technology: Lanterns, iron keys and hand tools.
+  weapons: Short blades and cudgels.
+  geographies: A small town of three streets around a square.
+  civilizations: Townsfolk who keep a shrine, an inn and a forge.
+  history: The shrine is older than the square around it.
+  economics: Coin and barter.
+  politics: A town council keeps the peace.
+  religion: The town leaves candles at the shrine.
+  races:
+  - name: Townsfolk
+    description: Ordinary people of the town.
+story:
+  title: A Town of Three Streets
+  genre: town adventure
+  start_time: '2026-12-03T08:00:00Z'
+  preface: Thornwick is a small town of three streets around a square.
+  summary: Wren walks the streets of Thornwick.
+opening_scene:
+  location: The North Road
+  characters: [Wren]
+  description: You stand on the north road with the roofs of Thornwick ahead.
+  summary: Wren arrives on the north road.
+characters:
+- fullname: Wren
+  nickname: Wren
+  race: Townsfolk
+  age: 31
+  sex: female
+  is_protagonist: true
+  is_companion: false
+  backstory: She grew up on the north road and has never walked all of Thornwick.
+  personality: Curious and careful.
+  appearance: A grey coat and a lantern.
+  likes: Quiet mornings.
+  dislikes: Locked doors.
+  fears: The dark under the shrine.
+  stats: {level: 3, hit_die: 8, strength: 12, dexterity: 12, will: 12}
+locations:
+- name: The North Road
+  detail_level: realized
+  opening: true
+  population: nobody
+  description: A rutted road running south between hedges to the edge of Thornwick.
+  teaser: The road into Thornwick.
+  lore: Carters have used it longer than the town has had a name.
+- name: The Shrine
+  detail_level: stub
+  kind: temple
+  population: nobody
+  width: 12
+  depth: 10
+  teaser: A stone shrine with its door standing open.
+- name: Thornwick
+  detail_level: stub
+  teaser: A small town of three streets around a square.
+  town:
+    streets: 3
+    square: true
+- name: The Inn
+  detail_level: stub
+  kind: inn
+  population: nobody
+  width: 10
+  depth: 9
+  teaser: A low inn with a painted sign over its door.
+- name: The Smithy
+  detail_level: stub
+  kind: smithy
+  population: nobody
+  parent: Thornwick
+  width: 8
+  depth: 8
+  teaser: A smithy with its forge banked for the night.
+connections:
+- between: [The North Road, Thornwick]
+  distance: adjacent
+  travel_method: walking
+- between: [Thornwick, The Shrine]
+  distance: adjacent
+  travel_method: walking
+- between: [Thornwick, The Inn]
+  distance: adjacent
+  travel_method: walking

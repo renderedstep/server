@@ -235,7 +235,31 @@ class Story::Map
 
   # ONE PLANE OF A PLACE THAT HAS AN INSIDE. `z` is a storey index and not a
   # height -- 2.5D, so there is nothing vertical to draw.
-  Storey = Data.define(:z, :rooms, :doorways, :stairs)
+  #
+  # `frontages` is a town's (`Town`), and none for anything else.
+  Storey = Data.define(:z, :rooms, :doorways, :stairs, :frontages) do
+    def initialize(z:, rooms:, doorways:, stairs:, frontages: []) = super
+  end
+
+  # A BUILDING FRONTING A TOWN'S STREET, drawn as a bar on the side of the
+  # street the street's writer was told it fronts (`Town.frontage_side`, the
+  # engine's `plan.rs`), with its name inside the street beside it. The
+  # building has no box of its own -- the engine stands it on the street by a
+  # doorway and nothing more -- so the bar is where it stands, not its size.
+  # Several on one side are spread along it, in id order.
+  #
+  # `anchor` is where the label starts from, SVG's `text-anchor`.
+  Frontage = Data.define(:name, :kind, :street, :side, :x1, :y1, :x2, :y2, :label_x, :label_y, :anchor) do
+    def reading = "#{name}#{" (#{kind})" if kind.present?} fronts #{street} on the #{side} side"
+  end
+
+  # HOW LONG A FRONTAGE'S BAR IS, in paces; how far inside its own street it
+  # is drawn, in pixels, so two buildings fronting the two streets either side
+  # of one wall stay two bars; and how far in from the street's edge its label
+  # sits.
+  FRONTAGE_PACES = 4
+  FRONTAGE_BAR_INSET = 4
+  FRONTAGE_INSET = 14
 
   # A PLACE WITH AN INSIDE, and its storeys, highest first -- which is the order
   # a building is read in and not the order the integers come in.
@@ -543,7 +567,62 @@ class Story::Map
 
     Storey.new(z: z, rooms: drawn,
                doorways: doorways_among(drawn),
-               stairs: stairs_from(drawn))
+               stairs: stairs_from(drawn),
+               frontages: frontages_on(drawn))
+  end
+
+  # --- a town's frontages -----------------------------------------------------
+
+  # EVERY BUILDING FRONTING A STREET OF A TOWN ON THIS STOREY, each on the side
+  # its street's writer is told it stands on. A street of a town is a placed
+  # room whose parent has a `Town`; anything else fronts nothing.
+  def frontages_on(rooms)
+    rooms.flat_map do |room|
+      street = room.node.location
+      next [] unless street.parent_location_id && locations_by_id[street.parent_location_id]&.town
+
+      fronted_from(street).group_by(&:last).flat_map do |side, pairs|
+        pairs.each_with_index.map { |(building, _), index| build_frontage(room, building, side, index, pairs.size) }
+      end
+    end
+  end
+
+  # `[[building, side], ...]` for every building a doorway from `street` leads
+  # into, in id order. The open sides are the street's walls no way out
+  # crosses into another street of the town, as the engine's `plan.rs`
+  # (`front`) reads them, so the side is the one its writer is told.
+  def fronted_from(street)
+    far = neighbours_of(street.id).filter_map { |id| locations_by_id[id] }
+    wall = ->(other) { other.placed? && other.parent_location_id == street.parent_location_id && street.box.wall_towards(other.box) }
+    open = Location::Box::WALLS - far.filter_map(&wall)
+
+    far.reject(&wall).filter_map { |other| Town.building_of(other) }.uniq.sort_by(&:id)
+       .map { |building| [ building, Town.frontage_side(story.id, building.id, open) ] }
+  end
+
+  # The bar `index` of `count` along `side` of `room`, just inside it, and its
+  # label: inside the street beside a north or south bar, and over the end of
+  # a west or east one, clear of the street's own name at its middle.
+  def build_frontage(room, building, side, index, count)
+    along = (index + 1).fdiv(count + 1)
+    half = (FRONTAGE_PACES * PACE) / 2.0
+    case side
+    when Location::Box::NORTH, Location::Box::SOUTH
+      north = side == Location::Box::NORTH
+      x = room.x + (room.width * along)
+      y = north ? room.y + FRONTAGE_BAR_INSET : room.y + room.height - FRONTAGE_BAR_INSET
+      bar = [ x - half, y, x + half, y, x, north ? y + FRONTAGE_INSET : y - (FRONTAGE_INSET / 2.0), "middle" ]
+    else
+      west = side == Location::Box::WEST
+      x = west ? room.x + FRONTAGE_BAR_INSET : room.x + room.width - FRONTAGE_BAR_INSET
+      y = room.y + (room.height * along)
+      bar = [ x, y - half, x, y + half, west ? x + FRONTAGE_BAR_INSET : x - FRONTAGE_BAR_INSET, y - half - FRONTAGE_BAR_INSET,
+              west ? "start" : "end" ]
+    end
+    x1, y1, x2, y2, label_x, label_y, anchor = bar
+
+    Frontage.new(name: building.name, kind: building.kind, street: room.name, side: side,
+                 x1: x1, y1: y1, x2: x2, y2: y2, label_x: label_x, label_y: label_y, anchor: anchor)
   end
 
   def build_room(room, origin_x, origin_y)

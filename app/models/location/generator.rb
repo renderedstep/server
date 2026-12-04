@@ -138,7 +138,14 @@ class Location::Generator
   # its process lock through both model calls and reloads after waiting, so a
   # previously loaded stub cannot overwrite somebody else's completed world.
   # No SQLite transaction is held while a provider answers.
+  #
+  # A TOWN IS NEVER WRITTEN (`Town`): nothing describes it but its streets,
+  # which the engine lays out with no model before any of it is written --
+  # the post-pull step, or the turn somebody first walks into it on the
+  # engine. So the town place is never sent to a model here either, and is
+  # handed back as it stands.
   def realize_serially!
+    return location if location.town.present?
     return location if location.realized? && location.generation_checkpoint.nil?
 
     write_detail_serially!

@@ -344,6 +344,57 @@ class WorldSeed::ExporterTest < ActiveSupport::TestCase
     assert_equal [ 12, 12 ], reloaded.locations.find_by!(name: "The Upper Floor").slice(:width, :depth).values
   end
 
+  # A TOWN IS WRITTEN AS ITS TWO PARAMETERS (`Town`), `square` only when it is
+  # true, and a building of it keeps its building's word and its parent.
+  test "exports a town as its parameters, and a world with a town round-trips" do
+    world = WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-town-of-three-streets.yml").read)
+    story = WorldSeed::Loader.new(world).load!
+
+    document = WorldSeed::Exporter.new(story).document
+    rows = document["locations"].index_by { |row| row["name"] }
+    assert_equal({ "streets" => 3, "square" => true }, rows["Thornwick"]["town"])
+    assert_not rows["Thornwick"].key?("width"), "a town nobody has laid out has no footprint"
+    assert_equal [ "smithy", "Thornwick" ], rows["The Smithy"].values_at("kind", "parent")
+    assert_not rows["The Inn"].key?("town")
+
+    story.locations.find_by!(name: "Thornwick").town.update!(square: false)
+    assert_equal({ "streets" => 3 }, WorldSeed::Exporter.new(story).document["locations"].find { |row| row["name"] == "Thornwick" }["town"])
+
+    document["story"]["title"] = "A Town Again"
+    reloaded = WorldSeed::Loader.new(WorldSeed.parse(WorldSeed.dump(document))).load!
+    assert_equal [ 3, true ], reloaded.locations.find_by!(name: "Thornwick").town.slice(:streets, :square).values
+  end
+
+  # A LAID-OUT TOWN IS WRITTEN AS THE ROWS IT IS: its streets with their boxes,
+  # its footprint and its doorways, so a fresh load is the same town already
+  # laid out, and nothing lays it out again.
+  test "a laid-out town round-trips laid out" do
+    world = WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-town-of-three-streets.yml").read)
+    story = WorldSeed::Loader.new(world).load!
+    town = story.locations.find_by!(name: "Thornwick")
+    town.update!(width: 40, depth: 20)
+    square = create(:location, :stub, story: story, name: "Thornwick room 1", parent_location: town, kind: "square",
+                                      x: 0, y: 0, z: 0, width: 20, depth: 20)
+    street = create(:location, :stub, story: story, name: "Thornwick room 2", parent_location: town, kind: "street",
+                                      x: 20, y: 0, z: 0, width: 20, depth: 20)
+    lot = create(:location, :stub, story: story, name: "Thornwick house 1", parent_location: town, kind: "house",
+                                   width: 6, depth: 6, teaser: "A house in Thornwick.")
+    [ [ square, street ], [ street, lot ] ].each do |one, other|
+      [ [ one, other ], [ other, one ] ].each { |from, to| create(:location_connection, location: from, connected_location: to, distance: "adjacent") }
+    end
+
+    document = WorldSeed::Exporter.new(story).document
+    document["story"]["title"] = "A Town Laid Out Again"
+    reloaded = WorldSeed::Loader.new(WorldSeed.parse(WorldSeed.dump(document))).load!
+    again = reloaded.locations.find_by!(name: "Thornwick")
+
+    assert_predicate again.town, :laid_out?
+    assert_equal [ 40, 20 ], [ again.width, again.depth ]
+    assert_equal [ "Thornwick room 1", "Thornwick room 2" ], again.town.streets_laid_out.map(&:name)
+    assert_equal "house", reloaded.locations.find_by!(name: "Thornwick house 1").kind
+    assert_equal reloaded.locations.find_by!(name: "Thornwick room 1"), Location::Interior.way_in(again)
+  end
+
   # WHO STANDS ON A FLOOR: its monster level, and its guards by full name, each
   # written as the file posted them -- `absent: true`, nowhere, with `stats` --
   # even once the layout has stood them in a room.

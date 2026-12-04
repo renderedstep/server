@@ -77,6 +77,7 @@ class Story::Doctor
       *hazards,
       *geometry,
       *floors,
+      *towns,
       *vitals_rows,
       *arc,
       *event_stream,
@@ -3261,6 +3262,83 @@ class Story::Doctor
       [ *floor_going_down_to_no_floor(floor), *(rooms.any? ? laid_out_floor(floor, place, rooms) : []) ]
     end + posted_guards + floors_reached_that_are_no_floor + floors_fallen_with_no_countdown +
       sanctuaries_with_a_hostile_resident + supplies_with_a_kit_key
+  end
+
+  # ------------------------------------------------------------------------
+  # A TOWN THE ENGINE COULD NOT LAY OUT WHOLE, OR DID NOT (`Town`). A town is
+  # laid out once, before a word of it is written: every way in lands on the
+  # first street with a doorway free, every building it anchors is stood on a
+  # street, and no street passes `Location::ExitsSchema::MAX_EXITS` doorways.
+  # Each of these is reported and never repaired: laying a town out again
+  # would rewrite streets every game in the world has walked (VISION
+  # principle 7). All three are warnings; nothing refuses to play for them.
+  #
+  #   town_doorway_left_on_the_town   a laid-out town's place still leads
+  #                                   somewhere: a way in or a building no
+  #                                   street had a doorway free for, which
+  #                                   the engine left where it was
+  #   town_with_more_than_it_can_front
+  #                                   a town not laid out yet is asked to
+  #                                   front more ways in and buildings than
+  #                                   any layout of it can (`Town.most_frontages`)
+  #   street_past_four_doorways       a street or square of a town leads more
+  #                                   ways out than the engine ever lays one
+  def towns
+    Town.where(location: story.locations).includes(:location).order(:id).flat_map do |town|
+      place = town.location
+      town.laid_out? ? laid_out_town(town, place) : unlaid_town(town, place)
+    end
+  end
+
+  def laid_out_town(town, place)
+    findings = []
+    left = town_neighbours(place)
+    if left.any?
+      findings << finding(:town_doorway_left_on_the_town, :warning,
+                          "#{place.name} is a laid-out town and still leads to #{left.map(&:name).join(", ")} -- a " \
+                          "town's ways in and its buildings are moved onto its streets as it is laid out, and no " \
+                          "street had a doorway free for #{left.one? ? "this one" : "these"}, so the engine left " \
+                          "#{left.one? ? "it" : "them"} on the town place, where nobody stands",
+                          :manual, subject: place)
+    end
+
+    cap = Location::ExitsSchema::MAX_EXITS
+    town.streets_laid_out.each do |street|
+      count = LocationConnection.from_location(street).count
+      next if count <= cap
+
+      findings << finding(:street_past_four_doorways, :warning,
+                          "#{street.name}, a #{street.kind || Town::STREET} of #{place.name}, leads #{count} ways out, " \
+                          "and the engine never lays a town's street out with more than #{cap}",
+                          :manual, subject: street)
+    end
+    findings
+  end
+
+  # WHAT AN UNLAID TOWN IS ASKED TO FRONT, as the engine counts it
+  # (`turn::town::lay_out`): every place a doorway joins the town place to,
+  # and every building of the town no such doorway already stands on a
+  # street.
+  def unlaid_town(town, place)
+    neighbours = town_neighbours(place)
+    fronted = neighbours.filter_map { |neighbour| Town.building_of(neighbour) }
+    buildings = place.child_locations.order(:id).select { |child| Town.building?(child) } - fronted
+    asked = neighbours.size + buildings.size
+    most = Town.most_frontages(town.rooms)
+    return [] if asked <= most
+
+    [ finding(:town_with_more_than_it_can_front, :warning,
+              "#{place.name} is a town of #{town.rooms} room(s), which can front at most #{most} ways in and " \
+              "buildings, and it is asked to front #{asked} -- the engine leaves what no street has a doorway " \
+              "free for on the town place, where nobody stands",
+              :manual, subject: place) ]
+  end
+
+  # Every place a doorway joins the town place to, either way, in id order.
+  def town_neighbours(place)
+    ids = LocationConnection.where(location: place).pluck(:connected_location_id) +
+          LocationConnection.where(connected_location: place).pluck(:location_id)
+    story.locations.where(id: ids.uniq).order(:id).to_a
   end
 
   # A SAFE ROOM WITH SOMEBODY HOSTILE IN IT (`Location#sanctuary`). The engine

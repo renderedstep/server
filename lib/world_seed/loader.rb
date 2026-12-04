@@ -221,6 +221,7 @@ class WorldSeed::Loader
       locations = load_locations!(story)
       load_containment!(locations)
       load_floors!(locations)
+      load_towns!(locations)
       load_characters!(story, universe)
       # AFTER THE ROOMS, THEIR THINGS AND THEIR PEOPLE, because laying a room
       # out gives each of them a spot.
@@ -371,7 +372,7 @@ class WorldSeed::Loader
       # later entry could replay old generated detail over the author's world.
       # Rooms this document does not declare retain their own progress.
       location.assign_attributes(
-        attributes.except("opening", "items", "parent", "floor")
+        attributes.except("opening", "items", "parent", "floor", "town")
                   .merge("name" => written, "danger" => attributes["danger"].presence || Location::SAFE,
                          "generation_checkpoint" => nil,
                          "population" => attributes["population"].presence,
@@ -381,6 +382,7 @@ class WorldSeed::Loader
                          "sanctuary" => attributes["sanctuary"] == true || laid_out_sanctuary?(location))
                   .merge(Location::Box::COLUMNS.to_h { |column| [ column, attributes[column] ] })
                   .merge(floor_footprint(location, attributes["floor"]))
+                  .merge(town_footprint(location, attributes["town"]))
       )
       # A FLOOR IS BUILT BEFORE ITS PLACE IS SAVED, so the place may carry a
       # building's word (`Location#a_building_word_is_a_floors`); every key of
@@ -447,6 +449,42 @@ class WorldSeed::Loader
     end
   end
 
+  # A LAID-OUT TOWN'S FOOTPRINT, which the engine wrote when it laid the town
+  # out (sized from its street count, or the file's own when that held the
+  # grid) and a re-seed never takes back: its streets were laid out in it
+  # (VISION principle 7). Before then the file's own footprint, or none, is
+  # written as any location's is. Nothing for a location that is not a town.
+  def town_footprint(location, town)
+    return {} if town.nil? || !location.persisted? || !location.child_locations.with_a_box.exists?
+
+    { "width" => location.width, "depth" => location.depth }
+  end
+
+  # EVERY TOWN'S ROW, both keys in both directions on every load: an absent
+  # `square` writes false. A place the file no longer marks a town stops being
+  # one. A re-seed that changes either key after the town is laid out changes
+  # this row only; its streets and lots are never laid out again, and
+  # `rake game:doctor` reads the row against them.
+  #
+  # NOT LAID OUT HERE. The engine lays a town out on its own connection
+  # (`Engine::lay_out_towns`), which cannot see the rows this transaction has
+  # not committed; the post-pull step (`Update::Steps::LayOutTowns`) or the
+  # turn somebody first walks into the town does it, from the same seed, to
+  # the same rows.
+  def load_towns!(locations)
+    location_documents.each do |attributes|
+      location = locations.fetch(attributes.fetch("name"))
+      town = attributes["town"]
+      if town.nil?
+        location.town&.destroy!
+        location.association(:town).reset
+        next
+      end
+
+      (location.town || location.build_town).update!(streets: town["streets"], square: town["square"] == true)
+    end
+  end
+
   # A ROOM THE FILE LEAVES STANDING ON ITS OWN IS LAID OUT BY THE RULE A
   # GENERATED ONE IS, so a fresh seed and a database brought up to date
   # (`Update::Steps::LayOutRooms`) agree: a box at the origin of its own plane
@@ -457,9 +495,14 @@ class WorldSeed::Loader
   # the engine's connection cannot see rows it has not committed. A file that
   # lays a room out keeps its own numbers. Every roll is seeded on the story
   # and the row, so a re-seed writes the same answer again.
+  #
+  # A TOWN IS NOT ONE OF THEM, though it stands on its own with no footprint
+  # until it is laid out: its streets are laid out inside it instead
+  # (`load_towns!`), as the engine's `layout::lay_out` skips it.
   def lay_out_rooms!(story)
     story.locations.reload.each do |room|
       next if room.parent_location_id.present? || room.interior? || room.box.present?
+      next if room.town.present?
 
       room.update!(Playthrough::RustEngine.own_box(room))
       unplaced = ->(record) { record.x.nil? || record.y.nil? }
@@ -1192,6 +1235,7 @@ class WorldSeed::Loader
     validate_dangers!
     validate_populations!
     validate_kinds!
+    validate_towns!
     validate_floors!
     validate_hazards!
     validate_boxes!
@@ -1708,6 +1752,81 @@ class WorldSeed::Loader
     end
   end
 
+  # A TOWN THE ENGINE COULD NOT LAY OUT AS THE FILE SAYS. `town:` names the
+  # two parameters the engine's `town.rs` reads (`Town`): `streets`, a whole
+  # number from 0 to `Town::MOST_STREETS` (the engine reads a larger one as
+  # that many, which a file is told rather than left to find out), and
+  # `square`, true or false. A key it does not read is refused rather than
+  # dropped.
+  #
+  # AND A TOWN STANDS AT THE TOP OF ITS OWN PLANE: never a floor too, never
+  # inside anything (`parent`), and never placed (`x`, `y`, `z`), since its
+  # streets are laid out in its own plane. Its footprint is optional: the
+  # engine keeps one that holds the grid and sizes one from the street count
+  # otherwise. A location the file puts inside a town is one of its buildings
+  # (a footprint, which the engine stands on a street) or one of its streets
+  # (a box, as an exported laid-out town carries); anything else the engine
+  # would never stand anywhere, and is refused.
+  TOWN_KEYS = %w[streets square].freeze
+
+  def validate_towns!
+    towns = location_documents.select { |attributes| attributes.key?("town") }
+
+    towns.each do |attributes|
+      town = attributes["town"]
+      name = attributes.fetch("name").inspect
+      raise InvalidWorld, "#{where}: location #{name}'s `town:` must be a map of #{TOWN_KEYS.join(", ")}, got #{town.inspect}" unless town.is_a?(Hash)
+
+      unknown = town.keys - TOWN_KEYS
+      raise InvalidWorld, "#{where}: location #{name}'s `town:` has #{unknown.join(", ")}; there is: #{TOWN_KEYS.join(", ")}" if unknown.any?
+
+      streets = town["streets"]
+      unless streets.is_a?(Integer) && streets.between?(0, Town::MOST_STREETS)
+        raise InvalidWorld, "#{where}: location #{name} has `town: streets: #{streets.inspect}`; a town is a whole number " \
+                            "of streets from 0 to #{Town::MOST_STREETS}"
+      end
+      unless [ nil, true, false ].include?(town["square"])
+        raise InvalidWorld, "#{where}: location #{name} has `town: square: #{town["square"].inspect}`; it is true or false"
+      end
+
+      raise InvalidWorld, "#{where}: location #{name} is a town and a floor; a place is laid out as one or the other" if attributes.key?("floor")
+      if attributes["parent"].present?
+        raise InvalidWorld, "#{where}: location #{name} is a town and has `parent: #{attributes["parent"].inspect}`; a town " \
+                            "stands at the top of its own plane, where its streets are laid out"
+      end
+
+      placed = (Location::Box::POSITION & attributes.keys).reject { |column| attributes[column].nil? }
+      if placed.any?
+        raise InvalidWorld, "#{where}: location #{name} is a town and carries #{placed.join(", ")}; a town is a place, with " \
+                            "a footprint at most, and its streets are laid out in its own plane"
+      end
+    end
+
+    by_key = towns.index_by { |attributes| WorldSeed.natural_key(attributes.fetch("name")) }
+    location_documents.each do |attributes|
+      parent = attributes["parent"]
+      next if parent.blank? || !by_key.key?(WorldSeed.natural_key(parent))
+      next if Location::Box.shape(attributes).in?(%i[footprint box])
+
+      raise InvalidWorld, "#{where}: location #{attributes.fetch("name").inspect} has `parent: #{parent.inspect}`, which " \
+                          "is a town, and no footprint; a location in a town is a building of it (width and depth), " \
+                          "which the engine stands on a street, or one of its streets (a box)"
+    end
+  end
+
+  # WHETHER `attributes` IS A BUILDING OF A TOWN THIS FILE DECLARES: a footprint
+  # and a `parent` that is a `town:` location. It may carry a building's word,
+  # as a place standing on its own may (`#validate_kinds!`): the engine stands
+  # it on a street, and lays it out as that building when somebody walks in.
+  def building_of_a_town?(attributes)
+    parent = attributes["parent"]
+    return false if parent.blank? || Location::Box.shape(attributes) != :footprint
+
+    location_documents.any? do |candidate|
+      candidate.key?("town") && WorldSeed.natural_key(candidate.fetch("name")) == WorldSeed.natural_key(parent)
+    end
+  end
+
   # A FLOOR STOCKED WITH WHAT IT HAS NO ROOM FOR, OR WITH A THING THAT IS NOT
   # ONE. The engine clamps a count to the rooms it can stock and leaves nothing
   # for a healing thing with no name; the file is told instead.
@@ -1851,13 +1970,15 @@ class WorldSeed::Loader
   # lays them out (`Floor`). A PLACE -- a footprint (`width`, `depth`) and no
   # `parent` -- may carry either sort of word: a building's lays its inside out
   # as that building whatever the place call names (`Location::Generator`), and
-  # any other is the room's own sort as before. A room with a parent, or a
-  # location with no footprint, carries only a room's word.
+  # any other is the room's own sort as before. So may A BUILDING OF A TOWN --
+  # a footprint whose `parent` is a town (`#building_of_a_town?`) -- which the
+  # engine stands on a street and lays out as that building. Any other room
+  # with a parent, or a location with no footprint, carries only a room's word.
   def validate_kinds!
     location_documents.each do |attributes|
       kinds = if attributes.key?("floor")
         Location::Kind::BUILDINGS
-      elsif attributes["width"] && attributes["depth"] && attributes["parent"].blank?
+      elsif (attributes["width"] && attributes["depth"] && attributes["parent"].blank?) || building_of_a_town?(attributes)
         Location::Kind::KINDS + Location::Kind::BUILDINGS
       else
         Location::Kind::KINDS

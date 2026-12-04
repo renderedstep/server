@@ -290,6 +290,27 @@ module Playthrough::RustEngine
     ActiveRecord::Base.connection.clear_query_cache
   end
 
+  # EVERY TOWN OF A STORY THAT HAS NO STREETS YET (`Town`), laid out in one
+  # transaction on the engine's connection (`Engine::lay_out_towns`): its
+  # streets and square, their doorways, its ways in and the buildings it
+  # anchors moved onto them, and a lot on every frontage left. Each a hash of
+  # its `location` id, `name`, `streets` and `lots` ids, and its `ways_in` and
+  # `anchors`, each `{ "location", "street" }` with a nil street where none
+  # had a doorway for it. With `dry_run` it is read off a snapshot and
+  # nothing is written. Asks no model; a second run answers nothing.
+  # `Update::Steps::LayOutTowns` is the caller.
+  def self.lay_out_towns(story, dry_run: false)
+    raise unbuilt if extension.nil?
+
+    json = dry_run ? reading { |file| extension.lay_out_towns(file, story.id, true) } : extension.lay_out_towns(database, story.id, false)
+    answer = JSON.parse(json)
+    raise exception_for(answer["error"]) if answer["error"]
+
+    answer["towns"]
+  ensure
+    ActiveRecord::Base.connection.clear_query_cache
+  end
+
   # EVERY THING OF A STORY THAT NAMES NO PLACE ON A BODY AND THAT THE KITS'
   # WEAR TABLE READS AS A GARMENT BY ITS NAME, in the world and in each of its
   # games, given that place in one transaction on the engine's connection

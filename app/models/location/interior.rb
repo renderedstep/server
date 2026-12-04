@@ -284,7 +284,12 @@ class Location::Interior
   # a column, because a place is laid out once and in one order, so the order
   # the rows were written in IS the answer and a column would be a second thing
   # that could disagree with it.
-  def self.entry_room(place) = place.child_locations.order(:id).first
+  #
+  # THE FIRST ROOM WITH A BOX, and not merely the first child: a town's
+  # buildings are places inside it with no box of their own (`Town`), and one
+  # the world declared is a lower id than any street the engine lays out
+  # after it. A building is never a town's way in. The engine's `way_in`.
+  def self.entry_room(place) = place.child_locations.with_a_box.order(:id).first
 
   # WHERE SOMEBODY ARRIVING AT THIS LOCATION ACTUALLY ENDS UP, and there is one
   # of these rather than an `if` at each caller because the captain's ruling of
