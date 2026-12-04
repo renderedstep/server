@@ -29,9 +29,11 @@ class BaseAgent
   # had the model it needed and could not reach it, because a refusal is a
   # 200 OK. See BaseAgent::Refusal and `data/ta-refusal-range/report.md`.
   #
-  # That measurement is also why mistral is now FIRST in REMOTE_MODEL_IDS, and
+  # That measurement is also why mistral was put FIRST in REMOTE_MODEL_IDS, and
   # a rotation off it lands on minimax rather than on a model known to comply.
-  # Read the note on the constant before reasoning about what this rescue buys.
+  # The mistral first in the list today is Mistral Medium 3.5, which this
+  # measurement did not cover. Read the note on the constant before reasoning
+  # about what this rescue buys.
   class RefusalError < UnusableResponseError; end
 
   # Raised when a model answered with real-world crisis resources -- a suicide
@@ -128,7 +130,17 @@ class BaseAgent
   # present. They are an order of magnitude faster than ollama, which matters
   # for the generate-as-you-explore loop.
   #
-  # `mistralai/mistral-medium-3.1` is FIRST because it was measured to be the
+  # `mistralai/mistral-medium-3-5` is FIRST, and it is UNMEASURED here. It
+  # replaced `mistralai/mistral-medium-3.1` on 2026-12-04, when 3.1 had no
+  # OpenRouter endpoints left and had gone from OpenRouter's model list, so
+  # every call fell through to `minimax/minimax-m3` -- which refused prompts
+  # mistral had written. 3.5 is the successor OpenRouter lists, at $1.50 / $7.50
+  # per million input / output tokens against 3.1's $0.40 / $2.00, and its one
+  # endpoint advertises both `response_format` and `structured_outputs`. None of
+  # the figures below has been taken on 3.5; until one is, they say why a
+  # mistral was put first, not what this one does.
+  #
+  # `mistralai/mistral-medium-3.1` was FIRST because it was measured to be the
   # model that writes the turn. Over 51 charged narrator prompts plus 32
   # interaction exchanges, on the app's own prompts and schemas, it refused
   # 0 of 52 cases -- including every one of the 8 `minimax/minimax-m3` refused
@@ -138,7 +150,7 @@ class BaseAgent
   # 2.2-62.5s. See `data/ta-refusal-range/report.md`.
   #
   # THE ACCEPTED COST, written down so nobody rediscovers it as a regression:
-  # mistral writes noticeably thinner prose -- about 60% of minimax's length on
+  # mistral 3.1 wrote noticeably thinner prose -- about 60% of minimax's length on
   # the narrator path (median 614 against 1016 characters). That trade was made
   # on purpose. Do not try to buy the length back by editing prompts without
   # deciding it again.
@@ -160,9 +172,10 @@ class BaseAgent
   # so a refusal reaches a model that will write the turn. With mistral first, a
   # refusal-triggered rotation now lands on minimax -- the model that refuses --
   # so the rotation no longer has a known-compliant model to fall to. That is
-  # acceptable on the measurement (mistral refused nothing in 52 cases) but it
-  # is a real change in what the net buys: the second model is now a fallback
-  # for rate limits and bad days, not a known answer to a refusal.
+  # acceptable on the measurement (mistral 3.1 refused nothing in 52 cases; 3.5
+  # has not been put through those cases) but it is a real change in what the
+  # net buys: the second model is now a fallback for rate limits and bad days,
+  # not a known answer to a refusal.
   #
   # `minimax/minimax-m3` is second.
   #
@@ -184,7 +197,7 @@ class BaseAgent
   # usual offenders: `minimax/minimax-m3` honors schemas while
   # `minimax/minimax-m3:free` silently does not. See #verify_schema_honored!.
   REMOTE_MODEL_IDS = [
-    "mistralai/mistral-medium-3.1",
+    "mistralai/mistral-medium-3-5",
     "minimax/minimax-m3"
   ]
 

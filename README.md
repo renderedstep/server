@@ -23,7 +23,7 @@ Generation needs a model. Either:
   `BaseAgent::LOCAL_MODEL_OPTIONS` — **off unless `TA_LOCAL_MODELS=1`**. Free, but 40–90 seconds per structured call, and a slow local answer is worse than a loud failure. World building, the benches and the labs only: the Rust engine plays turns on the hosted rotation.
 * **Hosted (preferred)** — set `OPENROUTER_API_KEY`, in a gitignored `.env`
   (loaded by `dotenv-rails`) or a gitignored `.envrc` (loaded by direnv). Much
-  faster, and `BaseAgent` prefers it automatically when the key is present. Defaults to `mistralai/mistral-medium-3.1`, falling back to
+  faster, and `BaseAgent` prefers it automatically when the key is present. Defaults to `mistralai/mistral-medium-3-5`, falling back to
   `minimax/minimax-m3`. Override with `OPENROUTER_MODEL`.
 
   Any model you add must support structured outputs — several OpenRouter `:free`

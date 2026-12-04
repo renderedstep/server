@@ -47,6 +47,12 @@ class Eval::Classifier::KeptSetsTest < ActiveSupport::TestCase
   # it; both are history now and each directory carries its own evidence.
   EXAMINE = "classifier-examine-wording-20260918".freeze
 
+  # THE ARM EVERY SINGLE-ARM SET HERE WAS BOUGHT ON: the app's first hosted
+  # model at the time. Named, not read off `BaseAgent::REMOTE_MODEL_IDS`, because
+  # these files record what ran -- the list moved on to Mistral Medium 3.5 on
+  # 2026-12-04 when 3.1 left OpenRouter, and the sets did not.
+  MEASURED_ARM = "mistralai/mistral-medium-3.1".freeze
+
   # Every arm the baseline measured, and the figures the PR body and
   # EVALUATION.md quote for it. If a checked-in file is ever regenerated, this
   # is what says the prose and the files still agree.
@@ -293,7 +299,7 @@ class Eval::Classifier::KeptSetsTest < ActiveSupport::TestCase
     result = load_kept(EXAMINE)
     assert_equal FROZEN_DIGEST, result.corpus_digest
     assert_equal frozen_corpus.size, result.corpus_size
-    assert_equal [ BaseAgent::REMOTE_MODEL_IDS.first ], result.arms
+    assert_equal [ MEASURED_ARM ], result.arms
   end
 
   # THE THROW PAIR, both sides on one corpus and the same arm, either side of
@@ -306,7 +312,7 @@ class Eval::Classifier::KeptSetsTest < ActiveSupport::TestCase
     [ before, after ].each do |result|
       assert_equal THROW_DIGEST, result.corpus_digest
       assert_equal throw_corpus.size, result.corpus_size
-      assert_equal [ BaseAgent::REMOTE_MODEL_IDS.first ], result.arms
+      assert_equal [ MEASURED_ARM ], result.arms
       assert_equal Eval::Noise::MIN_RUNS, result.reps
     end
     assert_equal load_kept(EXAMINE).request_identity, before.request_identity
@@ -316,7 +322,7 @@ class Eval::Classifier::KeptSetsTest < ActiveSupport::TestCase
 
   test "the throw pair's verdict can be recomputed with no key and no calls" do
     comparison = Eval::Classifier::Comparison.new(load_kept(THROW_BEFORE), load_kept(THROW_AFTER))
-    strict = comparison.verdicts(BaseAgent::REMOTE_MODEL_IDS.first).find { |row| row.metric == :strict_accuracy }
+    strict = comparison.verdicts(MEASURED_ARM).find { |row| row.metric == :strict_accuracy }
 
     assert comparison.comparable_corpus?
     assert_predicate strict.verdict, :real?, "the README states REAL on strict_accuracy"
@@ -327,7 +333,7 @@ class Eval::Classifier::KeptSetsTest < ActiveSupport::TestCase
     assert_equal Eval::Classifier.digest(current_corpus), result.corpus_digest
     assert_equal current_corpus.size, result.corpus_size
     assert_equal request_before_use, result.request_identity
-    assert_equal [ BaseAgent::REMOTE_MODEL_IDS.first ], result.arms
+    assert_equal [ MEASURED_ARM ], result.arms
     assert_equal result.arms, result.answered_by
     assert_equal Eval::Noise::MIN_RUNS, result.reps
     assert_includes Eval::MEASUREMENT_FILES, "db/eval/#{CURRENT}/classifier.json"
@@ -362,7 +368,7 @@ class Eval::Classifier::KeptSetsTest < ActiveSupport::TestCase
                              "from another Mistral-alone row of the same arm"
       assert_equal FROZEN_DIGEST, result.corpus_digest, set
       assert_equal frozen_corpus.size, result.corpus_size, set
-      assert_equal [ BaseAgent::REMOTE_MODEL_IDS.first ], result.arms,
+      assert_equal [ MEASURED_ARM ], result.arms,
                    "#{set}'s arm is the escalation target and nothing invents a separate reader arm"
       assert_equal Eval::Noise::MIN_RUNS, result.reps, set
       assert_includes Eval::MEASUREMENT_FILES, "db/eval/#{set}/classifier.json"
@@ -424,7 +430,7 @@ class Eval::Classifier::KeptSetsTest < ActiveSupport::TestCase
 
     assert_not comparison.cross_model?, "one arm measured twice, not two models"
     assert comparison.comparable_corpus?
-    rows = comparison.verdicts(BaseAgent::REMOTE_MODEL_IDS.first)
+    rows = comparison.verdicts(MEASURED_ARM)
     assert_predicate rows, :any?
     rows.each { |row| assert(row.verdict.real? || row.verdict.noise? || row.verdict.inconclusive?) }
   end
@@ -436,7 +442,7 @@ class Eval::Classifier::KeptSetsTest < ActiveSupport::TestCase
   test "the kept cascade set reads ahead of the kept model-alone row it is judged against" do
     cascade = load_kept(CASCADE_KEPT)
     alone = load_kept(EXAMINE)
-    arm = BaseAgent::REMOTE_MODEL_IDS.first
+    arm = MEASURED_ARM
 
     assert_operator cascade.values(:accuracy, arm: arm).min, :>, alone.values(:accuracy, arm: arm).max,
                     "the bands must not overlap, or this is not a reading anybody can act on"
@@ -448,13 +454,13 @@ class Eval::Classifier::KeptSetsTest < ActiveSupport::TestCase
   # of record was chosen on escalates 90-93 lines a repetition; the cascade
   # shipped escalating about 61, and the restored state is what closed it.
   test "the kept cascade set escalates at the rate the design of record was chosen at" do
-    counts = load_kept(CASCADE_KEPT).resolved_by_counts(BaseAgent::REMOTE_MODEL_IDS.first)
+    counts = load_kept(CASCADE_KEPT).resolved_by_counts(MEASURED_ARM)
     escalated = counts.fetch("typed_model_escalated")
     per_rep = escalated.fdiv(Eval::Noise::MIN_RUNS)
 
     assert_in_delta 90, per_rep, 6, "the scored arm escalates 90-93 a repetition and this set must be of that size"
     assert_operator per_rep, :>, load_kept(CASCADE_AFTER)
-      .resolved_by_counts(BaseAgent::REMOTE_MODEL_IDS.first)
+      .resolved_by_counts(MEASURED_ARM)
       .fetch("typed_model_escalated").fdiv(Eval::Noise::MIN_RUNS)
   end
 
@@ -463,7 +469,7 @@ class Eval::Classifier::KeptSetsTest < ActiveSupport::TestCase
     printed = board.lines.join("\n")
 
     assert_equal 2, board.columns.size, "two columns for one arm measured two ways"
-    assert_match(/`#{Regexp.escape(BaseAgent::REMOTE_MODEL_IDS.first)}` \(cascade\)/, printed)
+    assert_match(/`#{Regexp.escape(MEASURED_ARM)}` \(cascade\)/, printed)
     assert_match(/escalation rate.*0\.\d+ escalated/, printed)
   end
 
@@ -533,7 +539,7 @@ class Eval::Classifier::KeptSetsTest < ActiveSupport::TestCase
   test "on the worlds with arcs the cascade is not behind the model call alone" do
     cascade = load_kept(ARC_CASCADE)
     alone = load_kept(ARC_ALONE)
-    arm = BaseAgent::REMOTE_MODEL_IDS.first
+    arm = MEASURED_ARM
 
     assert_operator cascade.spread(:strict_accuracy, arm: arm).median, :>=,
                     alone.spread(:strict_accuracy, arm: arm).median
@@ -554,7 +560,7 @@ class Eval::Classifier::KeptSetsTest < ActiveSupport::TestCase
     assert_equal Eval::Classifier.digest(today_corpus), result.corpus_digest
     assert_equal today_corpus.size, result.corpus_size
     assert_equal request_before_use, result.request_identity
-    assert_equal [ BaseAgent::REMOTE_MODEL_IDS.first ], result.arms
+    assert_equal [ MEASURED_ARM ], result.arms
     assert_equal Eval::Noise::MIN_RUNS, result.reps
     assert_equal Eval::Noise::MIN_RUNS * today_corpus.size, result.rows.size
     assert_equal [ "typesafe_direct" ], result.rows.map { |row| row["system_one_transport"] }.uniq
@@ -602,7 +608,7 @@ class Eval::Classifier::KeptSetsTest < ActiveSupport::TestCase
     assert_equal Eval::Classifier.digest(today_corpus), result.corpus_digest
     assert_equal today_corpus.size, result.corpus_size
     assert_equal request_before_use, result.request_identity
-    assert_equal [ BaseAgent::REMOTE_MODEL_IDS.first ], result.arms
+    assert_equal [ MEASURED_ARM ], result.arms
     assert_equal Eval::Noise::MIN_RUNS, result.reps
     assert_equal Eval::Noise::MIN_RUNS * today_corpus.size, result.rows.size
     assert_equal [ "typesafe_direct" ], result.rows.map { |row| row["system_one_transport"] }.uniq
@@ -637,7 +643,7 @@ class Eval::Classifier::KeptSetsTest < ActiveSupport::TestCase
       assert result.cascade, result.name
       assert_equal Eval::Classifier.digest(use_corpus), result.corpus_digest, result.name
       assert_equal use_corpus.size, result.corpus_size, result.name
-      assert_equal [ BaseAgent::REMOTE_MODEL_IDS.first ], result.arms, result.name
+      assert_equal [ MEASURED_ARM ], result.arms, result.name
       assert_equal Eval::Noise::MIN_RUNS, result.reps, result.name
       assert_equal Eval::Noise::MIN_RUNS * use_corpus.size, result.rows.size, result.name
       assert_equal [ "typesafe_direct" ], result.rows.map { |row| row["system_one_transport"] }.uniq, result.name
@@ -678,7 +684,7 @@ class Eval::Classifier::KeptSetsTest < ActiveSupport::TestCase
       assert result.cascade, result.name
       assert_equal Eval::Classifier.digest(about_corpus), result.corpus_digest, result.name
       assert_equal Eval::Noise::MIN_RUNS * about_corpus.size, result.rows.size, result.name
-      assert_equal [ BaseAgent::REMOTE_MODEL_IDS.first ], result.arms, result.name
+      assert_equal [ MEASURED_ARM ], result.arms, result.name
       assert_equal REQUEST_BEFORE_DRESSING, result.request_identity, result.name
       assert_equal [ "typesafe_direct" ], result.rows.map { |row| row["system_one_transport"] }.uniq, result.name
       result.rows.each do |row|
@@ -733,7 +739,7 @@ class Eval::Classifier::KeptSetsTest < ActiveSupport::TestCase
     assert result.cascade
     assert_equal Eval::Classifier.digest(corpus), result.corpus_digest
     assert_equal Eval::Classifier::Version.offline, result.request_identity
-    assert_equal [ "#{BaseAgent::REMOTE_MODEL_IDS.first}+typesafe-direct" ], result.arms
+    assert_equal [ "#{MEASURED_ARM}+typesafe-direct" ], result.arms
     assert_equal Eval::Noise::MIN_RUNS, result.reps
     assert_equal Eval::Noise::MIN_RUNS * corpus.size, result.rows.size
     # A put-on or take-off is pointed at `/wear` and `/remove` unread
@@ -815,7 +821,7 @@ class Eval::Classifier::KeptSetsTest < ActiveSupport::TestCase
       calls = row.fetch("calls")
       next if row.fetch("request") == requests.fetch(key) && calls.one? &&
               calls.first.fetch("purpose") == "classifier" &&
-              calls.first.fetch("actual_model") == BaseAgent::REMOTE_MODEL_IDS.first
+              calls.first.fetch("actual_model") == MEASURED_ARM
       [ row["rep"], row["id"] ]
     end
     assert_empty mismatches, "every retained reading must have its exact preflight payload and one approved-model call"

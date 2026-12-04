@@ -82,7 +82,7 @@ class Eval::Classifier::ArmTest < ActiveSupport::TestCase
   end
 
   test "the app's defaults are not changed, which is the other half of the instruction" do
-    assert_equal %w[mistralai/mistral-medium-3.1 minimax/minimax-m3], BaseAgent::REMOTE_MODEL_IDS,
+    assert_equal %w[mistralai/mistral-medium-3-5 minimax/minimax-m3], BaseAgent::REMOTE_MODEL_IDS,
                  "the bench must not reorder or extend what a player gets"
     assert_nil ENV["TA_LOCAL_MODELS"],
                "a local arm replaces the rotation rather than joining it, so the gate stays shut"

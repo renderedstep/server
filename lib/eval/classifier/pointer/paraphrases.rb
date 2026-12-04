@@ -38,7 +38,9 @@
 # as is a failed call. The two yes/no readings carry no label: the classifier
 # answers neither, so a row teaches the intent and the two pointers only.
 class Eval::Classifier::Pointer::Paraphrases
-  LABELLER = "mistralai/mistral-medium-3.1".freeze
+  # 3.1 until 2026-12-04, when it left OpenRouter. A row's `source` names the
+  # labeller, so rows labelled on 3.1 stay told apart.
+  LABELLER = "mistralai/mistral-medium-3-5".freeze
   PER_CALL = 25
 
   # The writer's temperature. High on purpose: the point is lines unlike each
