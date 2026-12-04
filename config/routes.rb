@@ -39,6 +39,11 @@ Rails.application.routes.draw do
   # debug view.
   mount PocketKit::Engine, at: "/pocket-kit"
 
+  # A SCENE AS A REN'PY VISUAL NOVEL: the folders `rake renpy:build` wrote,
+  # served as files, with `/renpy/` listing them. Nothing here builds anything;
+  # see `Renpy::Files`.
+  mount Renpy::Files.new, at: "/renpy"
+
   # The browser interface only *plays* stories. Generating them is still
   # `rake game:new[premise]`.
   resources :playthroughs, only: [ :index, :create, :show ] do

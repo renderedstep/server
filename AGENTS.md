@@ -118,9 +118,11 @@ whole reason this rule is a rule (the engine's `data/scene/narrator.yml` and
   `turbo-rails`; no Node, no `package.json`, no watch process.
   `jsbundling-rails`, `cssbundling-rails`, esbuild, Vite and any npm dependency
   are explicitly refused. **If something appears to need one, that is a reason
-  to reconsider the something; stop and ask.** The one approved exception is
+  to reconsider the something; stop and ask.** The first approved exception is
   the Rust engine's extension (`ext/renderedstep`, `bin/rails engine:build`),
   which every turn is played through, so a checkout needs a Rust toolchain.
+  The second is Ren'Py's build tool, run only by `rake renpy:build` from an
+  optional SDK outside the repository (`app/models/renpy.rb`).
 - **Do not bind port 3000.** A long-lived development server may already use it.
   `PORT=3142 bin/dev` moves the whole formation; check a port is free before
   taking it, and never kill anything to free one.

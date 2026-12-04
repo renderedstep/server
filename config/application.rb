@@ -44,5 +44,11 @@ module TextAdventure
     # (bind it to a loopback address), never something this app assumes.
     config.x.hosted_api_only = ENV["TA_HOSTED_API_ONLY"] == "1"
     config.action_cable.mount_path = nil if config.x.hosted_api_only
+
+    # A SCENE AS A REN'PY VISUAL NOVEL (app/models/renpy.rb). Where built
+    # scenes are served from under `/renpy`, and where the optional Ren'Py SDK
+    # is; with no SDK the app runs as before and only `rake renpy:build` says no.
+    config.x.renpy_root = ENV["TA_RENPY_ROOT"].presence || config.root.join("storage/renpy").to_s
+    config.x.renpy_sdk = ENV["TA_RENPY_SDK"].presence
   end
 end
