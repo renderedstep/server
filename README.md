@@ -297,13 +297,28 @@ another. [docs/protocol/relay.md](docs/protocol/relay.md) is the contract.
 A story's opening, or one game's turns, can be written as a Ren'Py project and
 built for the web, then played from the same server at `/renpy/`. Every line is
 narration, one sentence per click; who stands where comes from the scene's cast.
-Pictures are Ren'Py's placeholders. No model is called.
+Exporting and building call no model: a picture nobody has paid for is one of
+Ren'Py's placeholders.
 
 ```bash
 rake 'renpy:export[The Lunar Cartographer]'   # tmp/renpy/story-<id>/game/script.rpy
 rake 'renpy:build[The Lunar Cartographer]'    # ...built into TA_RENPY_ROOT, served at /renpy/
 PLAYTHROUGH=<id or token> rake renpy:build     # one game's turns instead of the opening
 ```
+
+The pictures come from fal's image models, painted once per place and per
+person and kept (`app/models/artwork.rb`). Printing every prompt and the bill is
+free; making them is the one command that spends, and it will not start over
+its cap:
+
+```bash
+rake 'art:prompts[The Lunar Cartographer]'                    # every prompt in full, and the bill
+CAP=0.06 ONLY=c2 rake 'art:generate[The Lunar Cartographer]'  # make what ONLY names; refuses a bill over CAP
+```
+
+The fal key is read from 1Password by `art:generate` alone
+(`app/agents/FalImageAgent.rb`); the pictures stay in `TA_ART_ROOT` (default
+`storage/art`) and are never checked in.
 
 Building needs the Ren'Py 8.6.2 SDK with its web support, outside the
 repository, named by `TA_RENPY_SDK`; [docs/local-deploy.md](docs/local-deploy.md)

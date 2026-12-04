@@ -48,6 +48,8 @@ class Location < ApplicationRecord
   # location leaves its cast nowhere, which is a state `Character` allows and
   # `rake game:doctor` reports.
   has_many :characters, dependent: :nullify
+  # Its background for the Ren'Py export, painted once and kept (Artwork).
+  has_many :artworks, as: :subject, dependent: :destroy
   # A person's per-game whereabouts outlive a demolished room just as the
   # world's character row does. Null means nowhere, never the original room.
   has_many :npc_states, class_name: "Playthrough::NpcState", dependent: :nullify,

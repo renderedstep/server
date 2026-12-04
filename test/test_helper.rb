@@ -95,6 +95,7 @@ require_relative "support/protocol_v1"
 require_relative "support/engine_moment"
 require_relative "support/plays_on_rust"
 require_relative "support/engine_records"
+require_relative "support/fake_fal"
 
 module ActiveSupport
   class TestCase

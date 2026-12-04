@@ -106,7 +106,7 @@ whole reason this rule is a rule (the engine's `data/scene/narrator.yml` and
   `RubyLLM::Schema` — the narration is the one documented exception, because
   a schema and token streaming are mutually exclusive; the engine's
   `data/scene/narrator.yml` says so and says not to "fix" it.
-- **A System One request is the one thing that is not a chat, and it goes
+- **A System One request is not a chat, and it goes
   through `SystemOneAgent`** (`app/agents/SystemOneAgent.rb`). It sends a state
   object and typed questions rather than messages, so it is `BaseAgent`'s
   counterpart and not a kind of it — one provider per file, and neither is ever
@@ -114,6 +114,12 @@ whole reason this rule is a rule (the engine's `data/scene/narrator.yml` and
   not an error. The one other caller is the Rust engine, which plays every
   turn and makes that turn's calls itself under a port of the same policy;
   `app/models/playthrough/rust_engine.rb` says how.
+- **A picture is the third door, and it goes through `FalImageAgent`**
+  (`app/agents/FalImageAgent.rb`): a plain HTTP client for fal's queue API,
+  called only by `rake art:generate`, which refuses a bill over its `CAP`. Its
+  header has where the key lives (1Password, read at run time, never an env
+  file) and the prices. The text it sends is `Artwork::Prompt`, held to stored
+  expected text by its test.
 - **Genuinely zero build step.** `propshaft` + `importmap-rails` +
   `turbo-rails`; no Node, no `package.json`, no watch process.
   `jsbundling-rails`, `cssbundling-rails`, esbuild, Vite and any npm dependency

@@ -50,5 +50,7 @@ module TextAdventure
     # is; with no SDK the app runs as before and only `rake renpy:build` says no.
     config.x.renpy_root = ENV["TA_RENPY_ROOT"].presence || config.root.join("storage/renpy").to_s
     config.x.renpy_sdk = ENV["TA_RENPY_SDK"].presence
+    # Where `rake art:generate` keeps the pictures it paid for (app/models/artwork.rb).
+    config.x.art_root = ENV["TA_ART_ROOT"].presence || config.root.join("storage/art").to_s
   end
 end
