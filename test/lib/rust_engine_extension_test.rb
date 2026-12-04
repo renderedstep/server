@@ -332,6 +332,70 @@ class RustEngineExtensionTest < ActiveSupport::TestCase
     end
   end
 
+  # The post-pull town step on a stored world: a dry run writes nothing, the
+  # run lays every town's streets, square and lots out, a second run finds
+  # nothing, and the room layouts then leave the town alone. Its way in is
+  # its square, never The Smithy, a building of it with a lower id.
+  test "the town step lays out every town once, before the rooms" do
+    Dir.mktmpdir do |directory|
+      file = File.join(directory, "town.sqlite3")
+      EngineSweep::Parity.copy_database!(file)
+      EngineSweep::Parity::InProcess.new(:rust).on_file(file) do
+        story = WorldSeed::Loader.new(WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-town-of-three-streets.yml").read)).load!
+        town = story.locations.find_by!(name: "Thornwick")
+
+        dry = Update::Steps::LayOutTowns.new(dry_run: true).call
+        assert_match(/\A#{story.title}: would lay out Thornwick \(4 streets, \d+ lots\)\z/, dry.lines.sole)
+        assert_not town.town.laid_out?
+
+        assert_equal dry.lines.sole.sub("would lay out", "laid out"), Update::Steps::LayOutTowns.new.call.lines.sole
+        assert_predicate Update::Steps::LayOutTowns.new.call, :nothing_to_do?
+
+        streets = town.town.streets_laid_out.to_a
+        assert_equal [ Town::SQUARE, Town::STREET, Town::STREET, Town::STREET ], streets.map(&:kind)
+        assert_equal streets.first, Location::Interior.way_in(town.reload)
+        assert_includes streets.first.exits.map(&:name), "The North Road"
+        assert_equal [ town.width, town.depth ], [ 40, 40 ]
+
+        Update::Steps::LayOutRooms.new.call
+        assert_nil town.reload.box, "a laid-out town is a place, never a room standing on its own"
+        assert_empty Story::Doctor.new(story).findings.map(&:code) &
+                     %i[town_doorway_left_on_the_town town_with_more_than_it_can_front street_past_four_doorways]
+      end
+    end
+  end
+
+  # THE MAP DRAWS EACH BUILDING WHERE THE STREET'S WRITER IS TOLD IT STANDS.
+  # Laid out on the sweep's own ids (`EngineSweep::Walk.pin_ids!`), the side
+  # is the one the engine's request for the square says (the
+  # a-town-laid-out-before-it-is-written script: "The Shrine, which fronts it
+  # on the north side"), since both roll it on the story and the building.
+  test "the map draws a town's frontages on the sides its streets are told" do
+    script = EngineSweep.scripts.find { |candidate| candidate.name == "a-town-laid-out-before-it-is-written" }
+    Dir.mktmpdir do |directory|
+      file = File.join(directory, "frontages.sqlite3")
+      EngineSweep::Parity.copy_database!(file)
+      EngineSweep::Parity::InProcess.new(:rust).on_file(file) do
+        walk = EngineSweep::Walk.new(script)
+        walk.send(:pin_ids!)
+        story = walk.send(:load_world!)
+        Update::Steps::LayOutTowns.new.call
+
+        interior = Story::Map.new(story).interiors.find { |drawn| drawn.name == "Thornwick" }
+        storey = interior.storeys.sole
+        square = storey.frontages.select { |frontage| frontage.street == "Thornwick room 1" }
+
+        assert_equal [ 4, 4 ], [ storey.rooms.size, storey.doorways.size ], "the serpentine and the one extra door"
+        assert_equal [ [ "The Shrine", "north" ] ], square.map { |frontage| [ frontage.name, frontage.side ] }
+        assert_equal square.first.y1, square.first.y2, "a north frontage lies along the street's north edge"
+        assert_equal storey.rooms.first.y + Story::Map::FRONTAGE_BAR_INSET, square.first.y1, "just inside the square"
+        assert_includes storey.frontages.map(&:name), "The Smithy"
+        assert_includes storey.frontages.map(&:name), "Thornwick shop 1"
+        assert storey.frontages.all? { |frontage| Location::Box::WALLS.include?(frontage.side) }
+      end
+    end
+  end
+
   private
 
   def layout_of(story)

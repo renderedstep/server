@@ -89,6 +89,10 @@ module Update
   #   layouts after the folds,      a place folded back into its room is laid
   #   before repairs                out as the room it now is, and the repairs
   #                                 and the doctor read the laid-out world.
+  #   towns before room layouts     a town stands on its own with no footprint
+  #                                 until it is laid out; laid out first, it is
+  #                                 a place, and the room layouts never give it
+  #                                 a box of its own.
   #   wear marks before repairs     the doctor's wear checks read the marked
   #                                 things.
   #   doctor last                  it reports and never writes, so it is the
@@ -100,6 +104,7 @@ module Update
     Update::Steps::BackfillStatBlocks,
     Update::Steps::StampResolvedBy,
     Update::Steps::FoldOneRoomPlaces,
+    Update::Steps::LayOutTowns,
     Update::Steps::LayOutRooms,
     Update::Steps::MarkWearable,
     Update::Steps::SafeRepairs,

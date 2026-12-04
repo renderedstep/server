@@ -82,6 +82,20 @@
           </line>
         <% end %>
 
+        <%# A BUILDING FRONTING A TOWN'S STREET, on the side its street's
+            writer was told: a bar where it stands, and its name inside the
+            street beside it. A town's buildings have no box of their own, so
+            the bar says where, never how big. %>
+        <% storey.frontages.each do |frontage| %>
+          <line class="frontage" x1="<%= frontage.x1 %>" y1="<%= frontage.y1 %>" x2="<%= frontage.x2 %>" y2="<%= frontage.y2 %>">
+            <title><%= frontage.reading %></title>
+          </line>
+          <text class="frontage-name" x="<%= frontage.label_x %>" y="<%= frontage.label_y %>" text-anchor="<%= frontage.anchor %>">
+            <%= truncate(frontage.name, length: 20) %>
+            <title><%= frontage.reading %></title>
+          </text>
+        <% end %>
+
         <% storey.stairs.each do |stair| %>
           <text class="stair" x="<%= stair.x %>" y="<%= stair.y - 12 %>" text-anchor="middle">
             <%# The arrow is the CHARACTER and not the entity. It is printed

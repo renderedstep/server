@@ -176,6 +176,13 @@ module Roll
   # `CHOICE` is.
   TEAR = 18
   SMASH = 19
+  # 22 IS THE RUST ENGINE'S TOO (as are 20 and 21, which this app never
+  # rolls): which side of a town's street a building fronting it stands on,
+  # seeded on the story and the building's own row and worked out on every
+  # read, never kept (`Town.frontage_side`, the engine's
+  # `town::frontage_side`). The map reads it to draw a frontage where the
+  # street's writer was told it stands.
+  FRONTAGE_SIDE = 22
 
   # THE SEED, FROM FIVE INTEGERS AND NOTHING ELSE. Public because it is the part
   # worth asserting on its own: `RollTest` pins that the same inputs give the

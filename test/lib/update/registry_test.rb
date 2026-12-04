@@ -53,6 +53,13 @@ class Update::RegistryTest < ActiveSupport::TestCase
     assert_operator index_of(Update::Steps::LayOutRooms), :<, index_of(Update::Steps::SafeRepairs)
   end
 
+  # A town stands on its own with no footprint until its streets are laid
+  # out; laid out first, the room layouts never give it a box of its own.
+  test "the towns are laid out before the rooms" do
+    assert_operator index_of(Update::Steps::FoldOneRoomPlaces), :<, index_of(Update::Steps::LayOutTowns)
+    assert_operator index_of(Update::Steps::LayOutTowns), :<, index_of(Update::Steps::LayOutRooms)
+  end
+
   # The doctor's wear checks read the marked things.
   test "the wear marks run before the repairs" do
     assert_operator index_of(Update::Steps::MarkWearable), :<, index_of(Update::Steps::SafeRepairs)

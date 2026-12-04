@@ -18,6 +18,7 @@ class Playthrough::SqlitePackageTest < ActiveSupport::TestCase
                                  distance: "adjacent", travel_method: "walking")
     @cellars = create(:location, :stub, story: @story, name: "The Cellars", width: 12, depth: 12)
     create(:floor, location: @cellars, rooms: 4, danger: "uneasy", monster_level: 4)
+    create(:town, location: create(:location, :stub, story: @story, name: "Thornwick"), streets: 3, square: true)
     create(:character, :posted, story: @story, fullname: "Brask Package", posted_to: @cellars)
     @hero = create(:character, story: @story, fullname: "Ada Package", is_protagonist: true,
                                location: @opening)
@@ -90,6 +91,7 @@ class Playthrough::SqlitePackageTest < ActiveSupport::TestCase
       connection.execute("DELETE FROM scenes WHERE story_id IN (#{list})")
       connection.execute("DELETE FROM location_connections WHERE location_id IN (SELECT id FROM locations WHERE story_id IN (#{list}))")
       connection.execute("DELETE FROM floors WHERE location_id IN (SELECT id FROM locations WHERE story_id IN (#{list}))")
+      connection.execute("DELETE FROM towns WHERE location_id IN (SELECT id FROM locations WHERE story_id IN (#{list}))")
       connection.execute("DELETE FROM locations WHERE story_id IN (#{list})")
       connection.execute("DELETE FROM characters WHERE story_id IN (#{list})")
       connection.execute("DELETE FROM stories WHERE id IN (#{list})")
@@ -131,7 +133,7 @@ class Playthrough::SqlitePackageTest < ActiveSupport::TestCase
       assert_equal "Package Fixture Story", Story.sole.title
       assert_equal 1, Playthrough.count
       assert_equal @playthrough.id, Playthrough.sole.id
-      assert_equal [ "The Cellars", "The Foyer", "The Hall", "The Still Room" ], Location.order(:name).pluck(:name)
+      assert_equal [ "The Cellars", "The Foyer", "The Hall", "The Still Room", "Thornwick" ], Location.order(:name).pluck(:name)
       # A safe room, and the supply lying in it, keep what they are.
       assert_equal [ "The Still Room" ], Location.where(sanctuary: true).pluck(:name)
       assert_equal [ [ "red draught", "floor" ] ], Item.where.not(supply: nil).pluck(:name, :supply)
@@ -139,6 +141,8 @@ class Playthrough::SqlitePackageTest < ActiveSupport::TestCase
       # A floor goes with the place it is.
       assert_equal [ [ "The Cellars", 4, "uneasy", 4 ] ],
                    Floor.includes(:location).map { |floor| [ floor.location.name, floor.rooms, floor.danger, floor.monster_level ] }
+      # And a town with the place it is.
+      assert_equal [ [ "Thornwick", 3, true ] ], Town.includes(:location).map { |town| [ town.location.name, town.streets, town.square ] }
       # And so does the guard posted to it.
       assert_equal "The Cellars", Character.find_by!(fullname: "Brask Package").posted_to.name
       # And the game's reaching it, with the level it raised and when it fell.

@@ -620,6 +620,15 @@ class WorldSeed::Exporter
           document[column] = location[column] unless location[column].nil?
         end
       end
+      # A TOWN IS WRITTEN AS ITS TWO PARAMETERS, `square` only when it is true,
+      # since the loader reads it absent as false. A laid-out town's streets,
+      # lots and their doorways are ordinary rows of the story and are written
+      # as such, with the footprint the engine laid them out in, so a fresh
+      # load is the same town already laid out: the engine lays out only a
+      # town with no street (`Town#laid_out?`), and never this one again.
+      if location.town
+        document["town"] = { "streets" => location.town.streets, "square" => (true if location.town.square) }.compact
+      end
       document["teaser"] = text(location.teaser)
       if location.realized?
         document["description"] = text(location.description)

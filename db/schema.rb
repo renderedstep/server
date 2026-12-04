@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_31_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_140420) do
   create_table "characters", force: :cascade do |t|
     t.integer "story_id", null: false
     t.string "fullname"
@@ -875,6 +875,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_31_180000) do
     t.index ["playthrough_id"], name: "index_system_one_receipts_on_playthrough_id"
   end
 
+  create_table "towns", force: :cascade do |t|
+    t.integer "location_id", null: false
+    t.integer "streets", null: false
+    t.boolean "square", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["location_id"], name: "index_towns_on_location_id", unique: true
+  end
+
   create_table "universes", force: :cascade do |t|
     t.text "physics"
     t.text "technology"
@@ -1015,6 +1024,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_31_180000) do
   add_foreign_key "stories", "universes"
   add_foreign_key "system_one_receipts", "players"
   add_foreign_key "system_one_receipts", "playthroughs"
+  add_foreign_key "towns", "locations", on_delete: :cascade
   add_foreign_key "world_events", "stories"
   add_foreign_key "world_events", "world_mechanics"
   add_foreign_key "world_mechanics", "stories"

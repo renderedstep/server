@@ -2491,6 +2491,71 @@ class Story::DoctorTest < ActiveSupport::TestCase
                  finding(story, :floor_way_down_on_its_entry).message)
   end
 
+  # A TOWN (`Town`), as the engine leaves one: the world file's Thornwick, its
+  # square and three streets drawn by hand in a 2x2 grid of its 40x40
+  # footprint, joined along the serpentine, and the road moved onto the square.
+  def laid_out_town
+    story = WorldSeed::Loader.new(WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-town-of-three-streets.yml").read)).load!
+    town = story.locations.find_by!(name: "Thornwick")
+    town.update!(width: 40, depth: 40)
+    streets = [ [ 0, 0 ], [ 20, 0 ], [ 20, 20 ], [ 0, 20 ] ].each_with_index.map do |(x, y), index|
+      create(:location, :stub, story: story, name: "Thornwick room #{index + 1}", parent_location: town,
+                               kind: index.zero? ? Town::SQUARE : Town::STREET, x: x, y: y, z: 0, width: 20, depth: 20)
+    end
+    streets.each_cons(2) { |one, other| connect(one, other) }
+    road = story.locations.find_by!(name: "The North Road")
+    LocationConnection.where(location: [ town, road ], connected_location: [ town, road ]).delete_all
+    connect(streets.first, road)
+    [ story, town, streets ]
+  end
+
+  def town_codes(story) = codes(story) & %i[town_doorway_left_on_the_town town_with_more_than_it_can_front street_past_four_doorways]
+
+  test "a laid-out town with a doorway still on its place is reported, and one moved onto a street is not" do
+    story, town, streets = laid_out_town
+
+    found = finding(story, :town_doorway_left_on_the_town)
+    assert_equal [ :warning, :manual, town ], [ found.severity, found.remedy, found.subject ]
+    assert_match(/Thornwick is a laid-out town and still leads to The Shrine, The Inn --/, found.message)
+
+    [ "The Shrine", "The Inn" ].each_with_index do |name, index|
+      building = story.locations.find_by!(name: name)
+      LocationConnection.where(location: [ town, building ], connected_location: [ town, building ]).delete_all
+      connect(streets[index + 1], building)
+    end
+    assert_empty town_codes(Story.find(story.id))
+  end
+
+  test "a town asked to front more than any layout of it can is reported before it is laid out" do
+    story = WorldSeed::Loader.new(WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-town-of-three-streets.yml").read)).load!
+    town = story.locations.find_by!(name: "Thornwick")
+    assert_empty town_codes(story), "a road, two joined buildings and one of its own fit four rooms' ten frontages"
+
+    town.town.update!(streets: 0, square: false)
+    assert_empty town_codes(Story.find(story.id)), "the road, the shrine, the inn and the smithy fit one room's four"
+
+    create(:location, :stub, story: story, name: "The Mill", parent_location: town, width: 8, depth: 8)
+    found = finding(Story.find(story.id), :town_with_more_than_it_can_front)
+    assert_equal [ :warning, :manual, town ], [ found.severity, found.remedy, found.subject ]
+    assert_match(/Thornwick is a town of 1 room\(s\), which can front at most 4 ways in and buildings, and it is asked to front 5/,
+                 found.message)
+  end
+
+  test "a street of a town past four doorways is reported" do
+    story, town, streets = laid_out_town
+    [ "The Shrine", "The Inn" ].each do |name|
+      building = story.locations.find_by!(name: name)
+      LocationConnection.where(location: [ town, building ], connected_location: [ town, building ]).delete_all
+    end
+    assert_empty town_codes(Story.find(story.id))
+
+    3.times { |index| connect(streets.first, create(:location, :stub, story: story, name: "Lot #{index}", parent_location: town, width: 6, depth: 6)) }
+    found = finding(Story.find(story.id), :street_past_four_doorways)
+    assert_equal [ :warning, :manual, streets.first ], [ found.severity, found.remedy, found.subject ]
+    assert_match(/Thornwick room 1, a square of Thornwick, leads 5 ways out, and the engine never lays a town's street out with more than 4/,
+                 found.message)
+  end
+
   # A BUILDING WRITTEN OUT IN FULL WITH NOTHING INSIDE IT. The layout and the
   # flip to `realized` are one transaction, so a realized place with a footprint
   # has rooms -- see `Location::Generator#lay_out_interior!`.

@@ -1076,6 +1076,17 @@ class Location::GeneratorTest < ActiveSupport::TestCase
     assert_equal "Two hundred years", location.lore
   end
 
+  # A town place is laid out by the engine and never written (`Town`), so the
+  # Ruby loop never asks a model about it.
+  test "never sends a town place to the model" do
+    town = create(:town, location: stub_location(name: "Thornwick")).location
+    refusing = Object.new
+    def refusing.with_instructions(_) = raise("a town place was sent to the model")
+
+    assert_equal town, realize(town, refusing)
+    assert_predicate town.reload, :stub?
+  end
+
   test "raises when the model call fails" do
     failing = Object.new
     def failing.with_instructions(_) = self

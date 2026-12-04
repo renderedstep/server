@@ -76,6 +76,9 @@ class Location < ApplicationRecord
   # WHETHER THIS PLACE IS A FLOOR, and what it is laid out to (`Floor`). Goes
   # with the place, which the foreign key's cascade says too.
   has_one :floor, dependent: :destroy, inverse_of: :location
+  # WHETHER THIS PLACE IS A TOWN, and what it is laid out with (`Town`). Goes
+  # with the place, which the foreign key's cascade says too.
+  has_one :town, dependent: :destroy, inverse_of: :location
   # WHO THIS FLOOR'S WORLD POSTS TO IT (`Character#posted_to`). Nullified with
   # the place, as the foreign key's `on delete set null` says too: a guard
   # outlives the floor they kept, as anybody outlives a room.
@@ -399,7 +402,12 @@ class Location < ApplicationRecord
   # distinction the whole predicate exists for: a footprint with no rooms is a
   # building waiting for somebody to open the door (`Story::Doctor#places_with_a_footprint_and_no_rooms`
   # says so at length), and the doorway to it is the way in, waiting.
-  def laid_out? = place? && child_locations.exists?
+  #
+  # ROOMS WITH A BOX, which every room a layout writes has: a town's buildings
+  # are places inside it with no box (`Town`), so a town whose only children
+  # are the buildings its world declared in it has not been laid out. The
+  # engine's `way_in` asks the same.
+  def laid_out? = place? && child_locations.with_a_box.exists?
 
   # THE PLACE THIS ROOM IS INSIDE, or nil for a room that is inside nothing --
   # which is every room in every flat world. It is `#place?`'s question asked
