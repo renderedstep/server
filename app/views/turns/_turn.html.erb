@@ -1,4 +1,4 @@
-<%# locals: (turn:, playthrough: nil, verdicts: {}, paragraphs: {}) %>
+<%# locals: (turn:, playthrough: nil, verdicts: {}, paragraphs: {}, writing: false) %>
 <%# ONE TURN OF THE LOG, IN ONE WRAPPER.
 
     `.entry` exists so a turn's prose and the machinery panel beside it are one
@@ -24,14 +24,37 @@
     <% if speakers.any? %>
       <p class="speaking">talking to <%= speakers.to_sentence %></p>
     <% end %>
-    <div class="turn"><%= turn.description %></div>
+    <% paragraph = paragraphs[turn.id] %>
+    <%# WRITING MODE: WHAT THE OWNER DID WITH THE MODEL'S DRAFT. Their version
+        takes the draft's place in the log, which `.turn` keeps dimmed and lit
+        like any other, and the draft is folded beneath it -- kept, never
+        replaced: the scene still holds it and a later prompt is told it.
+        `kept` words are the draft's own, so there is nothing to fold. %>
+    <% if paragraph&.revised? %>
+      <div class="turn" id="<%= dom_id(paragraph) %>"><%= paragraph.text %></div>
+      <p class="revision"><%= paragraph.revision %></p>
+      <% unless paragraph.revision == Playthrough::Paragraph::KEPT %>
+        <details class="draft">
+          <summary>the model's draft</summary>
+          <div class="draft-text"><%= turn.description %></div>
+        </details>
+      <% end %>
+    <% else %>
+      <div class="turn"><%= turn.description %></div>
+    <% end %>
     <%# WHAT THE PLAYER WROTE FOR THIS TURN, in a game they narrate: their
         paragraph under the engine's account of the turn, both kept, and the
         note the check left on it (`Playthrough::Paragraph#notes`). The note is
         the app talking, so it is a `.notice`; it never says the paragraph was
-        refused, because it never is. %>
-    <% if (paragraph = paragraphs[turn.id]) %>
-      <div class="turn" id="<%= dom_id(paragraph) %>"><%= paragraph.text %></div>
+        refused, because it never is.
+
+        IN WRITING MODE THE NOTE IS SHOWN ONLY WHERE IT FOUND SOMETHING: a
+        clean check under every paragraph of the log would bury the few lines
+        that disagree with the records. %>
+    <% if paragraph %>
+      <% unless paragraph.revised? %>
+        <div class="turn" id="<%= dom_id(paragraph) %>"><%= paragraph.text %></div>
+      <% end %>
       <% notes = paragraph.notes %>
       <% if notes&.any? %>
         <div class="notice">
@@ -40,7 +63,7 @@
             <p><%= note.headline %><% if note.evidence.present? %> &mdash; <q><%= note.evidence %></q><% end %></p>
           <% end %>
         </div>
-      <% elsif notes %>
+      <% elsif notes && !paragraph.revised? %>
         <div class="notice"><p>Checked against what the game records for this turn: nothing contradicts it.</p></div>
       <% end %>
     <% end %>
@@ -59,6 +82,13 @@
         <p class="notice" id="<%= dom_id(rest) %>"><%= rest.to_s %></p>
       <% end %>
     <% end %>
+    <%# KEEP, EDIT, REWRITE, under every paragraph a model drafted, in a game no
+        invited player plays (`Playthrough::Paragraph.writing?` and `.draft?`;
+        the engine decides, and refuses the rest). Below the engine's notices,
+        which stay right under the prose they are about. %>
+    <% if playthrough && writing && Playthrough::Paragraph.draft?(turn) %>
+      <%= render "paragraphs/revise", playthrough: playthrough, scene: turn, paragraph: paragraph %>
+    <% end %>
     <%# THE VERDICT ON THIS TURN, and half of the instrument's mark on the game.
         Gated on `Playthrough::Debug.enabled?` -- the same flag as the debug link
         and the machinery panel below, local by default -- so someone handed a
@@ -71,7 +101,7 @@
     <% if playthrough && Playthrough::Debug.enabled? %>
       <%= render "feedbacks/verdict", playthrough: playthrough, scene: turn,
                                       feedback: local_assigns.fetch(:verdicts, {})[turn.id],
-                                      on_paragraph: paragraphs.key?(turn.id) %>
+                                      on_paragraph: paragraph.present? && !paragraph.revised? %>
     <% end %>
   </div>
 

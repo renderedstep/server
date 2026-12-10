@@ -46,7 +46,7 @@ use renderedstep_engine::model::{
     Unavailable, Verify,
 };
 use renderedstep_engine::moment::{Direction, Handled, Moment};
-use renderedstep_engine::narrates::Consent;
+use renderedstep_engine::narrates::{Consent, Revise};
 use renderedstep_engine::outcome::{Outcome, State};
 use renderedstep_engine::playthrough::{Game, Mode};
 use renderedstep_engine::records::Records;
@@ -77,6 +77,7 @@ fn init(ruby: &Ruby) -> Result<(), RubyError> {
     module.define_module_function("act", function!(act, 5))?;
     module.define_module_function("facts_card", function!(facts_card, 3))?;
     module.define_module_function("write_paragraph", function!(write_paragraph, 5))?;
+    module.define_module_function("revise_paragraph", function!(revise_paragraph, 6))?;
     module.define_module_function("noticed_findings", function!(noticed_findings, 2))?;
     module.define_module_function("carry_findings", function!(carry_findings, 2))?;
     module.define_module_function("material_findings", function!(material_findings, 2))?;
@@ -233,6 +234,51 @@ fn write_paragraph(
             Err(error) => return failed(&error),
         };
         match engine.write_paragraph_with_consent(playthrough, scene, &text, consent) {
+            Ok(paragraph) => json!({ "paragraph": paragraph }),
+            Err(error) => failed(&error),
+        }
+    });
+    Ok(answer.to_string())
+}
+
+/// `RenderedStep.revise_paragraph(database, playthrough_id, scene_id,
+/// revision, text, consent)`: writing mode -- keeps what the owner did with a
+/// model's draft of a paragraph of their own game (`Engine::revise_paragraph`),
+/// as `{"paragraph": id}`. `revision` is `kept`, `edited` or `rewritten`
+/// (`narrates::Revise`); `text` is ignored for `kept`, whose row copies the
+/// draft. A revision or consent word the engine does not know is refused as
+/// unsupported; an invited player's game as `invited`, a scene holding no
+/// model's draft of this game as `no_draft`, an edit or rewrite with no words
+/// as `no_words`.
+fn revise_paragraph(
+    database: String,
+    playthrough: i64,
+    scene: i64,
+    revision: String,
+    text: String,
+    consent: String,
+) -> Result<String, RubyError> {
+    let answer = without_gvl(|| {
+        let revise = match revision.as_str() {
+            "kept" => Revise::Keep,
+            "edited" => Revise::Edit(&text),
+            "rewritten" => Revise::Rewrite(&text),
+            other => {
+                return failed(&engine::Error::Unsupported(format!(
+                    "a paragraph revised as {other:?}"
+                )))
+            }
+        };
+        let Some(consent) = Consent::parse(&consent) else {
+            return failed(&engine::Error::Unsupported(format!(
+                "a paragraph kept for {consent:?}"
+            )));
+        };
+        let mut engine = match Engine::open(Path::new(&database)) {
+            Ok(engine) => engine,
+            Err(error) => return failed(&error),
+        };
+        match engine.revise_paragraph(playthrough, scene, revise, consent) {
             Ok(paragraph) => json!({ "paragraph": paragraph }),
             Err(error) => failed(&error),
         }
@@ -1310,6 +1356,9 @@ fn failed(error: &engine::Error) -> Value {
         Stopped(_) => ("stopped", None),
         WrongMode { .. } => ("wrong_mode", None),
         NotChosen { .. } => ("not_chosen", None),
+        Invited { .. } => ("invited", None),
+        NoDraft { .. } => ("no_draft", None),
+        NoWords { .. } => ("no_words", None),
     };
     json!({ "error": { "kind": kind, "failure": failure, "message": error.to_string() } })
 }

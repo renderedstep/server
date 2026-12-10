@@ -89,6 +89,70 @@ class Playthrough::ParagraphTest < ActiveSupport::TestCase
     [ kept_for_the_game, no_request, invited ].each { |paragraph| assert_not_predicate paragraph, :eligible? }
   end
 
+  # A KEPT DRAFT IS A MODEL'S WORDS, so it is never in a set of the owner's
+  # prose -- while a paragraph the player narrated (no revision) and the
+  # owner's edit and rewrite still are. `where.not(revision: "kept")` would
+  # have dropped the first of those in SQL.
+  test "a kept draft is never eligible, and the owner's own words still are" do
+    narrated = create(:playthrough_paragraph, :captured)
+    edited = create(:playthrough_paragraph, :captured, :revised, revision: "edited")
+    rewritten = create(:playthrough_paragraph, :captured, :revised, revision: "rewritten")
+    kept = create(:playthrough_paragraph, :captured, :revised, revision: "kept")
+
+    assert_equal [ narrated, edited, rewritten ], Playthrough::Paragraph.eligible.order(:id).to_a
+    [ narrated, edited, rewritten ].each { |paragraph| assert_predicate paragraph, :eligible? }
+    assert_not_predicate kept, :eligible?
+  end
+
+  test "a revision is one of the three, or none for a paragraph the player narrated" do
+    Playthrough::Paragraph::REVISIONS.each { |revision| assert_predicate build(:playthrough_paragraph, :revised, revision: revision), :valid? }
+    assert_not_predicate build(:playthrough_paragraph), :revised?
+    assert_predicate build(:playthrough_paragraph, :revised), :revised?
+
+    paragraph = build(:playthrough_paragraph, revision: "polished")
+    assert_not_predicate paragraph, :valid?
+    assert_includes paragraph.errors[:revision], "is not included in the list"
+  end
+
+  # AN OPENING SCENE IS SHARED BY EVERY GAME OF ITS STORY, so each game keeps
+  # its own row for it, and one game's row is never another's.
+  test "two games keep their own paragraphs for one shared scene, and one game one" do
+    first = create(:playthrough_paragraph, :revised)
+    other = create(:playthrough, story: first.playthrough.story)
+    second = build(:playthrough_paragraph, :revised, playthrough: other, scene: first.scene)
+    assert_predicate second, :valid?
+    second.save!
+
+    assert_equal [ first ], first.playthrough.paragraphs.for_scenes.to_a
+    again = build(:playthrough_paragraph, :revised, playthrough: other, scene: first.scene)
+    assert_not_predicate again, :valid?
+    assert_raises(ActiveRecord::RecordNotUnique) { again.save!(validate: false) }
+  end
+
+  test "a person's line sits beside the scene's paragraph and is not one of the scene's" do
+    paragraph = create(:playthrough_paragraph, :revised)
+    line = create(:playthrough_paragraph, :revised, playthrough: paragraph.playthrough, scene: paragraph.scene,
+                                                    character: create(:character, story: paragraph.playthrough.story))
+
+    assert_equal [ paragraph ], paragraph.playthrough.paragraphs.for_scenes.to_a
+    assert_equal [ paragraph, line ].sort_by(&:id), paragraph.playthrough.paragraphs.order(:id).to_a
+  end
+
+  test "writing mode is a game a model narrates that nobody was invited to" do
+    assert Playthrough::Paragraph.writing?(build(:playthrough))
+    assert_not Playthrough::Paragraph.writing?(build(:playthrough, player: build(:player)))
+    assert_not Playthrough::Paragraph.writing?(build(:playthrough, mode: "player_narrates"))
+  end
+
+  test "a draft is a scene with a model's words on it" do
+    assert Playthrough::Paragraph.draft?(build(:scene, description: "You stand in the hall."))
+    assert Playthrough::Paragraph.draft?(build(:scene, description: "The story closes.", resolved_action: "ending"))
+    assert_not Playthrough::Paragraph.draft?(build(:scene, description: "  "))
+    assert_not Playthrough::Paragraph.draft?(build(:scene, description: "You strike.", resolved_action: "attack"))
+    assert_not Playthrough::Paragraph.draft?(build(:scene, description: "It ends.", resolved_action: "conclude"))
+    assert_not Playthrough::Paragraph.draft?(build(:scene, description: "You wait.", engine_fallback: true))
+  end
+
   test "it reads back the requests it stands in for, the act's first" do
     paragraph = build(:playthrough_paragraph, :captured)
 

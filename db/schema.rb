@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_143219) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_191031) do
   create_table "artworks", force: :cascade do |t|
     t.string "subject_type", null: false
     t.integer "subject_id", null: false
@@ -517,8 +517,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_143219) do
     t.string "consent", default: "none", null: false
     t.json "requests"
     t.string "prompt_digest"
+    t.string "revision"
+    t.integer "character_id"
+    t.index ["character_id"], name: "index_playthrough_paragraphs_on_character_id"
+    t.index ["playthrough_id", "scene_id", "author", "character_id"], name: "index_playthrough_paragraphs_on_line", unique: true, where: "character_id IS NOT NULL"
+    t.index ["playthrough_id", "scene_id", "author"], name: "index_playthrough_paragraphs_on_paragraph", unique: true, where: "character_id IS NULL"
     t.index ["playthrough_id"], name: "index_playthrough_paragraphs_on_playthrough_id"
-    t.index ["scene_id", "author"], name: "index_playthrough_paragraphs_on_scene_id_and_author", unique: true
+    t.index ["scene_id"], name: "index_playthrough_paragraphs_on_scene_id"
   end
 
   create_table "playthrough_passages", force: :cascade do |t|
@@ -1012,6 +1017,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_143219) do
   add_foreign_key "playthrough_overreaches", "locations"
   add_foreign_key "playthrough_overreaches", "playthroughs"
   add_foreign_key "playthrough_overreaches", "scenes"
+  add_foreign_key "playthrough_paragraphs", "characters"
   add_foreign_key "playthrough_paragraphs", "playthroughs"
   add_foreign_key "playthrough_paragraphs", "scenes"
   add_foreign_key "playthrough_passages", "items", column: "opened_by_item_id", on_delete: :nullify

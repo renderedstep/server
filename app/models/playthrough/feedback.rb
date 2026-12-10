@@ -125,7 +125,7 @@ class Playthrough::Feedback < ApplicationRecord
   def self.record(playthrough:, scene:, verdict:, note: nil)
     feedback = find_or_initialize_by(playthrough: playthrough, scene: scene)
     unless feedback.persisted?
-      written = playthrough.paragraphs.exists?(scene: scene)
+      written = playthrough.paragraphs.written.exists?(scene: scene)
       feedback.assign_attributes(written ? player_provenance : provenance_for(scene))
     end
     feedback.verdict = verdict.to_s

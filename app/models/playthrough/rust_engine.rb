@@ -367,6 +367,28 @@ module Playthrough::RustEngine
     ActiveRecord::Base.connection.clear_query_cache
   end
 
+  # WRITING MODE: KEEPS WHAT THE OWNER DID WITH A MODEL'S DRAFT of a paragraph
+  # of their own game (`Engine::revise_paragraph`), on the engine's own
+  # connection, and answers the row's id. `revision` is one of
+  # `Playthrough::Paragraph::REVISIONS`; for `kept` the engine copies the
+  # draft and `text` is not read. A second revision of the scene replaces the
+  # first and clears its audit. Refused in the engine's words: a game an
+  # invited player plays (`invited`), a scene holding no model's draft of this
+  # game (`no_draft`), an edit or rewrite with no words (`no_words`), a word it
+  # does not know, or a database before the migration (`unsupported`).
+  def self.revise_paragraph(playthrough, scene, revision, text, consent:)
+    unplayable = self.unplayable
+    raise unplayable if unplayable
+
+    answer = JSON.parse(extension.revise_paragraph(database, playthrough.id, scene.id, revision.to_s, text.to_s,
+                                                   consent.to_s))
+    raise exception_for(answer["error"]) if answer["error"]
+
+    answer["paragraph"]
+  ensure
+    ActiveRecord::Base.connection.clear_query_cache
+  end
+
   # "NOT YET" TO THE ENDING THE STORY OFFERS (`Engine::put_off_ending`): the
   # due row is stamped declined, so the offer is not made again, and `/end`
   # still ends the story on it. Writes nothing while no ending is offered.

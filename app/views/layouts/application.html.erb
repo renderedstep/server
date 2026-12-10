@@ -343,6 +343,31 @@
         flex: 0 1 18rem; padding: .05rem .4rem; font-size: 12px; border-color: #2b3238;
       }
 
+      /* WRITING MODE: keep, edit, rewrite under a model's draft, in the
+         verdict's quiet style and out of its colours -- one row of small
+         controls, faint until the entry is hovered, nothing new to read. An
+         open box stays lit. `.revision` names what the owner did, and the
+         folded draft takes the log's dim grey. */
+      .revise {
+        display: flex; flex-wrap: wrap; gap: .4rem; align-items: flex-start;
+        margin: -1rem 0 1.5rem; opacity: .28; transition: opacity .12s;
+      }
+      .revise:hover, .revise:focus-within, .revise:has(details[open]) { opacity: 1; }
+      .revise form.keep { display: inline-flex; margin: 0; }
+      .revise .control {
+        background: none; border: 1px solid #2b3238; color: #6b737b;
+        padding: .05rem .4rem; font: inherit; font-size: 12px; cursor: pointer; list-style: none;
+      }
+      .revise .control::-webkit-details-marker { display: none; }
+      .revise .control:hover { background: #1c2126; color: #cfd3d8; }
+      .revise .control.chosen { border-color: currentColor; color: #7fb2d8; }
+      .revise details[open] { flex-basis: 100%; order: 1; }
+      .revise details[open] > summary { color: #cfd3d8; }
+      .revision { color: #6b737b; font-size: 12px; margin: -1.25rem 0 1.5rem; }
+      .draft { margin: -1rem 0 1.5rem; }
+      .draft > summary { color: #6b737b; cursor: pointer; font-size: 12px; }
+      .draft-text { white-space: pre-wrap; color: #6b737b; margin: .4rem 0 0; }
+
       /* A NOTE TO THE MAINTAINER -- pocket-kit's feedback button, configured in
          config/initializers/pocket_kit.rb. Its stylesheet is linked above this
          block, so these rules win: one muted control at the top right of the
