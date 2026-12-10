@@ -38,6 +38,21 @@
 # for a game with no player. ELIGIBLE asks both -- the word and a game with no
 # player -- so an invited player's paragraph is never in a set, whatever word a
 # row carries, until a per-player opt-in exists.
+#
+# WRITING MODE KEEPS ITS ROWS HERE TOO. In a game a model narrates and no
+# invited player plays, the owner may keep, edit or rewrite a model's draft of
+# any paragraph of the log (`Playthrough::Session#revise_paragraph!`, through
+# the engine's `revise_paragraph`). `revision` says which of the three (`kept`
+# stores a copy of the draft's words); NULL is a paragraph written in a game
+# the player narrates. The scene keeps the draft, and the draft is what a later
+# prompt is told: the owner's words steer no model. A KEPT DRAFT IS A MODEL'S
+# WORDS, so it is never eligible for a reference set of the owner's prose.
+#
+# ONE ROW PER GAME, SCENE AND AUTHOR, AND PERSON. An opening scene is shared by
+# every game of its story, so a lookup of "the paragraph for this scene" is
+# scoped to the game and to `character_id: nil` (`.for_scenes`);
+# `character_id` is for a person's own line on a conversation turn, which
+# nothing writes yet.
 class Playthrough::Paragraph < ApplicationRecord
   self.table_name = "playthrough_paragraphs"
 
@@ -51,26 +66,65 @@ class Playthrough::Paragraph < ApplicationRecord
   OWNER = "owner".freeze
   CONSENTS = [ NONE, OWNER ].freeze
 
+  # WHAT THE OWNER DID WITH A MODEL'S DRAFT, the engine's words
+  # (`narrates::Revise`). NULL is a paragraph written in a game the player
+  # narrates, which no draft stood behind.
+  KEPT = "kept".freeze
+  REVISIONS = [ KEPT, "edited", "rewritten" ].freeze
+
+  # The revisions whose words are the owner's own, and NULL for a paragraph
+  # the player wrote outright -- every row but a kept draft. Spelled out
+  # rather than `where.not(revision: KEPT)`, which SQL would read as dropping
+  # the NULL rows too.
+  OWN_WORDS = [ nil, *(REVISIONS - [ KEPT ]) ].freeze
+
   belongs_to :playthrough, inverse_of: :paragraphs
   belongs_to :scene, inverse_of: :paragraphs
+  belongs_to :character, optional: true
   has_one :player, through: :playthrough
 
-  validates :author, inclusion: { in: AUTHORS }, uniqueness: { scope: :scene_id }
+  validates :author, inclusion: { in: AUTHORS }, uniqueness: { scope: [ :playthrough_id, :scene_id, :character_id ] }
   validates :text, presence: true
   validates :consent, inclusion: { in: CONSENTS }
+  validates :revision, inclusion: { in: REVISIONS }, allow_nil: true
 
   # THE PARAGRAPHS A PRIVATE REFERENCE SET MAY HOLD: the owner's, in a game no
-  # invited player plays, with the request they stand in for on the row.
+  # invited player plays, with the request they stand in for on the row, and
+  # the words the owner's own -- never a model's draft they kept.
   scope :eligible, lambda {
-    where(consent: OWNER, author: "player").where.not(requests: nil)
-                                            .joins(:playthrough).where(playthroughs: { player_id: nil })
+    where(consent: OWNER, author: "player", revision: OWN_WORDS).where.not(requests: nil)
+                                                                .joins(:playthrough).where(playthroughs: { player_id: nil })
   }
+
+  # THE SCENES' OWN PARAGRAPHS, keyed by scene: the rows a log shows under its
+  # turns, a person's line (`character_id`) left out.
+  scope :for_scenes, -> { where(character_id: nil) }
+
+  # THE PARAGRAPHS THE PLAYER WROTE IN A GAME THEY NARRATE, the only ones a
+  # verdict judges in the model's place (`Playthrough::Feedback.record`): a
+  # revised draft leaves the verdict on the draft, which the scene still holds.
+  scope :written, -> { for_scenes.where(revision: nil) }
 
   # The consent a paragraph written in `playthrough` is kept with: the owner's
   # for a game nobody was invited to, nothing for any other.
   def self.consent_for(playthrough) = playthrough.player.nil? ? OWNER : NONE
 
-  def eligible? = consent == OWNER && author == "player" && requests.present? && playthrough.player.nil?
+  # WHETHER A GAME GETS THE WRITING-MODE CONTROLS: one a model narrates that
+  # no invited player plays. The engine refuses every other game anyway
+  # (`invited`, `no_draft`); this only keeps a page from offering what would be
+  # refused.
+  def self.writing?(playthrough) = playthrough.player.nil? && !playthrough.player_narrates?
+
+  # WHETHER A SCENE OF THE LOG HOLDS A MODEL'S DRAFT the owner may revise: words
+  # on it, and none of them the engine's own (`Scene#engine_authored?`) -- the
+  # Ruby reading of the engine's `narrates::draft`, which decides.
+  def self.draft?(scene) = scene.description.present? && !scene.engine_authored?
+
+  def eligible? = consent == OWNER && author == "player" && revision != KEPT && requests.present? && playthrough.player.nil?
+
+  # Whether the row is what the owner did with a model's draft, rather than a
+  # paragraph written in a game they narrate.
+  def revised? = !revision.nil?
 
   # The requests a narrator would have been sent for the turn, in the order a
   # narrated game sends them; empty for a turn played before they were kept.

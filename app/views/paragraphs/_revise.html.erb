@@ -1,0 +1,39 @@
+<%# locals: (playthrough:, scene:, paragraph: nil) %>
+<%# KEEP, EDIT, REWRITE: writing mode's three controls under one paragraph a
+    model drafted. Each is one POST to `ParagraphsController#revise`, and the
+    engine writes the row; nothing here decides what is a draft.
+
+    NO JAVASCRIPT. `keep` is a button. `edit` and `rewrite` are closed
+    `<details>`, each holding its own form: edit opens on the words the log
+    shows now (the owner's, or the draft), rewrite on an empty box. A box being
+    typed in while a turn lands is lost, because `NarrationJob` replaces the
+    whole of `#turn_log` -- the same accepted cost as the verdict's note.
+
+    A `<footer>` like the verdict, NOT a `<div>`, for the same reason the
+    verdict gives: `.entry:last-of-type` and the turn it lights must not depend
+    on what tag sits under a turn. %>
+<footer class="revise" id="<%= dom_id(scene, :paragraph) %>">
+  <%= form_with url: playthrough_paragraph_revision_path(playthrough, scene), class: "keep",
+                html: { aria: { label: "keep these words as yours" } } do |form| %>
+    <%= form.hidden_field :revision, value: "kept", id: nil %>
+    <%= form.submit "keep", class: class_names("control", chosen: paragraph&.revision == "kept") %>
+  <% end %>
+  <details class="edit">
+    <summary class="<%= class_names("control", chosen: paragraph&.revision == "edited") %>">edit</summary>
+    <%= form_with url: playthrough_paragraph_revision_path(playthrough, scene), class: "paragraph-box" do |form| %>
+      <%= form.hidden_field :revision, value: "edited", id: nil %>
+      <%= form.text_area :text, value: paragraph&.text || scene.description, rows: 5, id: nil,
+                                aria: { label: "edit these words" } %>
+      <%= form.submit "keep my edit" %>
+    <% end %>
+  </details>
+  <details class="rewrite">
+    <summary class="<%= class_names("control", chosen: paragraph&.revision == "rewritten") %>">rewrite</summary>
+    <%= form_with url: playthrough_paragraph_revision_path(playthrough, scene), class: "paragraph-box" do |form| %>
+      <%= form.hidden_field :revision, value: "rewritten", id: nil %>
+      <%= form.text_area :text, value: "", rows: 5, id: nil, placeholder: "write it as you would tell it",
+                                aria: { label: "rewrite this paragraph" } %>
+      <%= form.submit "keep my rewrite" %>
+    <% end %>
+  </details>
+</footer>

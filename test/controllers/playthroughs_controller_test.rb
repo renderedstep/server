@@ -876,14 +876,18 @@ class PlaythroughsControllerTest < ActionDispatch::IntegrationTest
   end
 
   # THE ENDING'S OWN PARAGRAPH IS THE LAST ENTRY OF THE LOG, so the notice under
-  # it must not print it a second time.
+  # it must not print it a second time. Writing mode's edit box holds a copy of
+  # the draft to change, folded away unprinted, so it is not a second print.
   test "a concluded playthrough prints its last paragraph once" do
     playthrough = concluded_playthrough
     words = playthrough.current_scene.description
 
     get playthrough_path(playthrough)
 
-    assert_equal 1, response.body.scan(Regexp.new(Regexp.escape(words))).size
+    page = Nokogiri::HTML(response.body)
+    assert_equal 1, page.css("footer.revise details.edit textarea").count { |box| box.text.strip == words }
+    page.css("footer.revise textarea").each(&:remove)
+    assert_equal 1, page.text.scan(Regexp.new(Regexp.escape(words))).size
   end
 
   # A GAME MARKED OVER WITH NEITHER AN ENDING NOR A BODY AT ZERO. It used to be

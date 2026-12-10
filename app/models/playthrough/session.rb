@@ -250,15 +250,33 @@ class Playthrough::Session
     text = text.to_s.strip
     return nil if text.empty?
 
-    before = playthrough.paragraphs.find_by(scene: scene)&.text
+    before = playthrough.paragraphs.for_scenes.find_by(scene: scene)&.text
     id = Playthrough::RustEngine.write_paragraph(playthrough, scene, text,
                                                  consent: Playthrough::Paragraph.consent_for(playthrough))
     paragraph = Playthrough::Paragraph.find(id)
     playthrough.feedbacks.where(scene: scene).destroy_all unless before == text
-    flags = Story::Audit.paragraph(scene, text)
-    paragraph.update!(audit: { "flags" => flags.map { |flag| { "code" => flag.code.to_s, "headline" => flag.headline,
-                                                               "evidence" => flag.evidence_line } } })
-    paragraph
+    check_paragraph!(paragraph, scene)
+  end
+
+  # WRITING MODE: WHAT THE OWNER DID WITH A MODEL'S DRAFT of a paragraph of
+  # this game -- `kept`, `edited` or `rewritten` (`Playthrough::Paragraph::
+  # REVISIONS`) -- kept beside the scene by the engine, which copies the draft
+  # for a keep and refuses a game an invited player plays (`invited`), a scene
+  # holding no model's draft of this game (`no_draft`) and an edit or rewrite
+  # with no words (`no_words`). Then checked against the turn's records by
+  # `Story::Audit`'s own checks, exactly as `#write_paragraph!` checks a
+  # paragraph, and the finding kept on the row as a note: a note, never a gate.
+  # A second revision replaces the first and is checked again. Answers the
+  # `Playthrough::Paragraph`.
+  #
+  # The scene keeps the draft, and a verdict on the turn judged the draft, so
+  # it stands: the verdicts measure models and these controls author the
+  # story. Nothing a model is later handed reads the owner's words.
+  def revise_paragraph!(scene, revision, text = nil)
+    words = text.to_s.strip
+    id = Playthrough::RustEngine.revise_paragraph(playthrough, scene, revision, words,
+                                                  consent: Playthrough::Paragraph.consent_for(playthrough))
+    check_paragraph!(Playthrough::Paragraph.find(id), scene)
   end
 
   # Plays a line through the one loop. `on_start` receives the line as the turn
@@ -391,6 +409,17 @@ class Playthrough::Session
   def glance = Playthrough::Glance.new(playthrough)
 
   private
+
+  # What `Story::Audit`'s checks find in a paragraph's words read in the
+  # scene's place, kept on the row as notes, and the row answered. The engine
+  # clears `audit` whenever it writes the words and cannot run these checks,
+  # so this side always does.
+  def check_paragraph!(paragraph, scene)
+    flags = Story::Audit.paragraph(scene, paragraph.text)
+    paragraph.update!(audit: { "flags" => flags.map { |flag| { "code" => flag.code.to_s, "headline" => flag.headline,
+                                                               "evidence" => flag.evidence_line } } })
+    paragraph
+  end
 
   # A committed turn whose prose fell back to the engine's own words because the
   # app has no narrator to ask. The turn is finished and its effects stand, so

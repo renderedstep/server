@@ -28,6 +28,13 @@ FactoryBot.define do
       end
     end
 
+    # WRITING MODE: what the owner did with a model's draft, in a game a model
+    # narrates that nobody was invited to. `edited` unless a test says which.
+    trait :revised do
+      playthrough { association :playthrough }
+      revision { "edited" }
+    end
+
     trait :flagged do
       audit do
         { "flags" => [ { "code" => "truncated_prose", "headline" => "the narration the player read stops mid-sentence",

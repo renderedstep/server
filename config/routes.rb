@@ -64,6 +64,12 @@ Rails.application.routes.draw do
     # `ParagraphsController`.
     resources :paragraphs, only: [ :create ]
 
+    # WRITING MODE: keep, edit or rewrite a model's draft of one paragraph of
+    # the log, in a game no invited player plays. Addressed by the turn, like
+    # the verdict: there is one such row per (playthrough, scene). See
+    # `ParagraphsController#revise`.
+    post "paragraphs/:scene_id/revision", to: "paragraphs#revise", as: :paragraph_revision
+
     # THE CAPTAIN'S VERDICT ON ONE TURN, addressed by the turn rather than by a
     # row id -- there is at most one per (playthrough, scene), so recording and
     # amending are the same POST and the play page never has to carry an id it

@@ -54,12 +54,16 @@
       partial pay for it once -- and empty when the instrument is off, so a game
       nobody is evaluating pays nothing for it. %>
   <% verdicts = Playthrough::Debug.enabled? ? playthrough.feedback_by_scene : {} %>
-  <%# WHAT THE PLAYER WROTE, in a game they narrate: one query for the whole
-      log, as the verdicts are, and empty in every other game. %>
-  <% paragraphs = playthrough.player_narrates? ? playthrough.paragraphs.index_by(&:scene_id) : {} %>
+  <%# WHAT THE PLAYER WROTE, in a game they narrate, or what the owner did with
+      a model's draft, in writing mode (`Playthrough::Paragraph.writing?`): one
+      query for the whole log, as the verdicts are, scoped to this game and to
+      the scenes' own paragraphs (an opening scene is shared by every game of
+      its story), and empty in every other game. %>
+  <% writing = Playthrough::Paragraph.writing?(playthrough) %>
+  <% paragraphs = playthrough.player_narrates? || writing ? playthrough.paragraphs.for_scenes.index_by(&:scene_id) : {} %>
   <div class="<%= class_names("log", streaming: command) %>">
     <%= render partial: "turns/turn", collection: playthrough.turn_log, as: :turn,
-               locals: { playthrough: playthrough, verdicts: verdicts, paragraphs: paragraphs } %>
+               locals: { playthrough: playthrough, verdicts: verdicts, paragraphs: paragraphs, writing: writing } %>
   </div>
 
   <%# A turn that failed -- a model that would not answer, a schema it ignored,
