@@ -50,9 +50,17 @@
 #
 # ONE ROW PER GAME, SCENE AND AUTHOR, AND PERSON. An opening scene is shared by
 # every game of its story, so a lookup of "the paragraph for this scene" is
-# scoped to the game and to `character_id: nil` (`.for_scenes`);
-# `character_id` is for a person's own line on a conversation turn, which
-# nothing writes yet.
+# scoped to the game and to `character_id: nil` (`.for_scenes`).
+#
+# A PERSON'S LINE IS A ROW WITH `character_id`. A conversation is two model
+# passes: the person answers as themselves (`interactions.action`), then the
+# narrator writes the paragraph around the answer. In writing mode the owner
+# may keep, edit or rewrite that answer as a line of its own
+# (`Playthrough::Session#revise_line!`, through the engine's `revise_line`):
+# one row per game, scene and person (`.lines`), beside the scene's paragraph
+# and never read as it. The interaction keeps the answer as the model wrote
+# it, as the scene keeps its draft. A line answers a person's request, not a
+# narrator's, so it is never in a reference set of the owner's paragraphs.
 class Playthrough::Paragraph < ApplicationRecord
   self.table_name = "playthrough_paragraphs"
 
@@ -90,15 +98,22 @@ class Playthrough::Paragraph < ApplicationRecord
 
   # THE PARAGRAPHS A PRIVATE REFERENCE SET MAY HOLD: the owner's, in a game no
   # invited player plays, with the request they stand in for on the row, and
-  # the words the owner's own -- never a model's draft they kept.
+  # the words the owner's own -- never a model's draft they kept, and never a
+  # person's line, which stands in for no narrator's request (the engine keeps
+  # none beside one; this says so rather than leaning on that).
   scope :eligible, lambda {
-    where(consent: OWNER, author: "player", revision: OWN_WORDS).where.not(requests: nil)
-                                                                .joins(:playthrough).where(playthroughs: { player_id: nil })
+    where(consent: OWNER, author: "player", revision: OWN_WORDS, character_id: nil)
+      .where.not(requests: nil)
+      .joins(:playthrough).where(playthroughs: { player_id: nil })
   }
 
   # THE SCENES' OWN PARAGRAPHS, keyed by scene: the rows a log shows under its
   # turns, a person's line (`character_id`) left out.
   scope :for_scenes, -> { where(character_id: nil) }
+
+  # THE PEOPLE'S LINES: what the owner did with what a person said on a
+  # conversation turn, one per game, scene and person.
+  scope :lines, -> { where.not(character_id: nil) }
 
   # THE PARAGRAPHS THE PLAYER WROTE IN A GAME THEY NARRATE, the only ones a
   # verdict judges in the model's place (`Playthrough::Feedback.record`): a
@@ -120,7 +135,17 @@ class Playthrough::Paragraph < ApplicationRecord
   # Ruby reading of the engine's `narrates::draft`, which decides.
   def self.draft?(scene) = scene.description.present? && !scene.engine_authored?
 
-  def eligible? = consent == OWNER && author == "player" && revision != KEPT && requests.present? && playthrough.player.nil?
+  # WHAT EACH PERSON SAID IN A SCENE OF THE LOG, as a model wrote it: the
+  # first exchange with each person (`interactions.action`), in the order
+  # they answered, and none whose answer is blank -- the Ruby reading of the
+  # engine's `narrates::reply`, which decides. A turn whose narration failed
+  # still has them: the person answered before the narrator ran.
+  def self.replies(scene)
+    scene.interactions.sort_by(&:id).uniq(&:character_id).select { |interaction| interaction.action.present? }
+  end
+
+  def eligible? = consent == OWNER && author == "player" && revision != KEPT && character_id.nil? &&
+                  requests.present? && playthrough.player.nil?
 
   # Whether the row is what the owner did with a model's draft, rather than a
   # paragraph written in a game they narrate.

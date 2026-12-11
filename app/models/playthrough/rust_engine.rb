@@ -389,6 +389,27 @@ module Playthrough::RustEngine
     ActiveRecord::Base.connection.clear_query_cache
   end
 
+  # WRITING MODE: KEEPS WHAT THE OWNER DID WITH WHAT ONE PERSON SAID on a
+  # conversation turn of their own game (`Engine::revise_line`) -- the
+  # person's own answer, `interactions.action`, which the narrator then wrote
+  # the paragraph around -- and answers the row's id: `.revise_paragraph`'s
+  # row with the person's `character_id`, beside the scene's paragraph. For
+  # `kept` the engine copies the answer. The refusals are `.revise_paragraph`'s,
+  # with `no_draft` for a scene where that person gave no answer a model wrote
+  # in this game.
+  def self.revise_line(playthrough, scene, character, revision, text, consent:)
+    unplayable = self.unplayable
+    raise unplayable if unplayable
+
+    answer = JSON.parse(extension.revise_line(database, playthrough.id, scene.id, character.id, revision.to_s,
+                                              text.to_s, consent.to_s))
+    raise exception_for(answer["error"]) if answer["error"]
+
+    answer["paragraph"]
+  ensure
+    ActiveRecord::Base.connection.clear_query_cache
+  end
+
   # "NOT YET" TO THE ENDING THE STORY OFFERS (`Engine::put_off_ending`): the
   # due row is stamped declined, so the offer is not made again, and `/end`
   # still ends the story on it. Writes nothing while no ending is offered.

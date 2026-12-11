@@ -70,6 +70,11 @@ Rails.application.routes.draw do
     # `ParagraphsController#revise`.
     post "paragraphs/:scene_id/revision", to: "paragraphs#revise", as: :paragraph_revision
 
+    # WRITING MODE: keep, edit or rewrite what one person said on a
+    # conversation turn -- one such row per (playthrough, scene, person), so
+    # addressed by the turn and the person. See `ParagraphsController#revise_line`.
+    post "paragraphs/:scene_id/lines/:character_id/revision", to: "paragraphs#revise_line", as: :line_revision
+
     # THE CAPTAIN'S VERDICT ON ONE TURN, addressed by the turn rather than by a
     # row id -- there is at most one per (playthrough, scene), so recording and
     # amending are the same POST and the play page never has to carry an id it

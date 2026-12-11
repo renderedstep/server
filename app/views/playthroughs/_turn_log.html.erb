@@ -61,9 +61,13 @@
       its story), and empty in every other game. %>
   <% writing = Playthrough::Paragraph.writing?(playthrough) %>
   <% paragraphs = playthrough.player_narrates? || writing ? playthrough.paragraphs.for_scenes.index_by(&:scene_id) : {} %>
+  <%# And what the owner did with what each person said on a conversation
+      turn, keyed by scene and person: one more query, in writing mode only. %>
+  <% lines = writing ? playthrough.paragraphs.lines.index_by { |line| [ line.scene_id, line.character_id ] } : {} %>
   <div class="<%= class_names("log", streaming: command) %>">
     <%= render partial: "turns/turn", collection: playthrough.turn_log, as: :turn,
-               locals: { playthrough: playthrough, verdicts: verdicts, paragraphs: paragraphs, writing: writing } %>
+               locals: { playthrough: playthrough, verdicts: verdicts, paragraphs: paragraphs, lines: lines,
+                         writing: writing } %>
   </div>
 
   <%# A turn that failed -- a model that would not answer, a schema it ignored,

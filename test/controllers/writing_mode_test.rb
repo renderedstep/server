@@ -114,7 +114,97 @@ class WritingModeControllerTest < ActionDispatch::IntegrationTest
     assert_select "##{dom_id(opening, :verdict)} form.marks[aria-label=?]", "your verdict on this turn"
   end
 
+  # STAGE 2: WHAT THE PERSON SAID, as a line of its own under "talking to",
+  # above the paragraph the narrator wrote around it.
+  test "a conversation shows what the person said under talking to, above the paragraph, with its own controls" do
+    game, talked, oda = talk_to_oda
+
+    get playthrough_path(game)
+
+    entry = ".entry:last-of-type .said"
+    assert_select "#{entry} > .speaking + .line", SAID
+    assert_select "#{entry} > .line + footer.revise##{dom_id(talked, :"line_#{oda.id}")} + .turn", NARRATED
+    action = playthrough_line_revision_path(game, talked, oda)
+    controls = "footer.revise##{dom_id(talked, :"line_#{oda.id}")}"
+    assert_select "#{controls} form[action=?] input[name=revision][value=kept]", action
+    assert_select "#{controls} details.edit form[action=?] textarea[name=text]", action, text: SAID
+    assert_select "#{controls} details.rewrite textarea[name=text][aria-label=?]", "rewrite what Oda said", text: ""
+    assert_select "footer.revise##{dom_id(talked, :paragraph)}", 1, "the paragraph keeps its own controls"
+    assert_select "#{entry} details.draft", count: 0
+  end
+
+  test "an edited line takes the answer's place, the answer folded beneath it, and the paragraph is untouched" do
+    game, talked, oda = talk_to_oda
+
+    post playthrough_line_revision_path(game, talked, oda), params: { revision: "edited", text: "\"Ask the prior. Now go.\"" }
+    assert_redirected_to playthrough_path(game, anchor: dom_id(talked, :"line_#{oda.id}"))
+
+    line = game.paragraphs.lines.sole
+    assert_equal [ "edited", oda.id ], [ line.revision, line.character_id ]
+    get playthrough_path(game)
+    assert_select "##{dom_id(line)}.line", "\"Ask the prior. Now go.\""
+    assert_select "##{dom_id(line)} + p.revision", "edited"
+    assert_select "##{dom_id(line)} + p.revision + details.draft summary", "what Oda said in the model's draft"
+    assert_select "details.draft .draft-text", SAID
+    assert_select ".entry:last-of-type .turn", NARRATED
+    assert_select ".entry:last-of-type .notice", count: 0, message: "a clean check is not shown under a line"
+  end
+
+  test "a kept line is the answer's words, and a rewrite the records disagree with carries the check's note" do
+    game, talked, oda = talk_to_oda
+
+    post playthrough_line_revision_path(game, talked, oda), params: { revision: "kept" }
+    get playthrough_path(game)
+    assert_select ".entry:last-of-type .line", SAID
+    assert_select ".entry:last-of-type p.revision", "kept"
+    assert_select "details.draft", count: 0
+    assert_select "footer.revise##{dom_id(talked, :"line_#{oda.id}")} input[type=submit].chosen[value=keep]"
+
+    post playthrough_line_revision_path(game, talked, oda), params: { revision: "rewritten", text: "\"Ask the prior and" }
+    get playthrough_path(game)
+    assert_select ".entry:last-of-type .line", "\"Ask the prior and"
+    assert_select ".entry:last-of-type p.revision", "rewritten"
+    assert_select ".entry:last-of-type .line ~ .notice", /stops mid-sentence/
+  end
+
+  test "a line nobody said is refused in the engine's words" do
+    game, talked, = talk_to_oda
+
+    post playthrough_line_revision_path(game, talked, game.story.protagonist), params: { revision: "kept" }
+
+    assert_match(/Those words were not kept/, flash[:alert])
+    assert_empty game.paragraphs
+  end
+
+  test "an invited player's log shows no line and no controls" do
+    invited = Playthrough::Session.begin!(@story, player: create(:player)).playthrough
+    replying(*conversation) { Playthrough::Session.new(invited).play("/talk Oda") }
+
+    get playthrough_path(invited)
+    assert_select ".speaking", /talking to Oda/
+    assert_select ".line", count: 0
+    assert_select "footer.revise", count: 0
+  end
+
   private
+
+  SAID = "Oda leans on her broom. \"The bell? Ask the prior.\"".freeze
+  NARRATED = "Oda leans on her broom and tells you to ask the prior about the bell.".freeze
+
+  def talk_to_oda
+    game = Playthrough::Session.begin!(@story).playthrough
+    talked = EngineSweep.without_a_model { replying(*conversation) { Playthrough::Session.new(game).play("/talk Oda") } }
+    [ game, talked, Playthrough::Paragraph.replies(talked).sole.character ]
+  end
+
+  # A conversation is two passes: the person answers as themselves, then the
+  # narrator writes the paragraph around the answer.
+  def conversation
+    [ reply(:character, { "pre_thought" => "A visitor.", "pre_feeling" => "patient", "action" => SAID,
+                          "post_thought" => "She will not let it lie.", "post_feeling" => "dry",
+                          "inner_resolution" => "I will finish the floor.", "engine_action" => "none" }),
+      reply(:"interaction-narration", NARRATED) ]
+  end
 
   def dom_id(...) = ActionView::RecordIdentifier.dom_id(...)
 end
