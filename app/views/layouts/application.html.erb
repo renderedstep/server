@@ -367,6 +367,16 @@
       .draft { margin: -1rem 0 1.5rem; }
       .draft > summary { color: #6b737b; cursor: pointer; font-size: 12px; }
       .draft-text { white-space: pre-wrap; color: #6b737b; margin: .4rem 0 0; }
+      /* WHAT A PERSON SAID, on a conversation turn in writing mode: a line of
+         its own under the `.speaking` line, set in from the paragraph by a rule the
+         colour of the log's borders, and dimmed and lit with its turn. Not a
+         `.turn`, which counts one paragraph per entry. */
+      .line {
+        white-space: pre-wrap; margin: 0 0 1.5rem; padding-left: .75rem;
+        border-left: 2px solid #2b3238;
+      }
+      .log .line { color: #9aa3ac; }
+      .log:not(.streaming) > .entry:last-of-type .line { color: #cfd3d8; }
 
       /* A NOTE TO THE MAINTAINER -- pocket-kit's feedback button, configured in
          config/initializers/pocket_kit.rb. Its stylesheet is linked above this

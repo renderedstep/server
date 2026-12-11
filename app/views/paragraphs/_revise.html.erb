@@ -1,7 +1,9 @@
-<%# locals: (playthrough:, scene:, paragraph: nil) %>
+<%# locals: (playthrough:, scene:, paragraph: nil, reply: nil) %>
 <%# KEEP, EDIT, REWRITE: writing mode's three controls under one paragraph a
-    model drafted. Each is one POST to `ParagraphsController#revise`, and the
-    engine writes the row; nothing here decides what is a draft.
+    model drafted, or -- given a `reply`, the person's `Interaction` -- under
+    what one person said on a conversation turn. Each is one POST, to
+    `ParagraphsController#revise` or `#revise_line`, and the engine writes the
+    row; nothing here decides what is a draft.
 
     NO JAVASCRIPT. `keep` is a button. `edit` and `rewrite` are closed
     `<details>`, each holding its own form: edit opens on the words the log
@@ -12,27 +14,37 @@
     A `<footer>` like the verdict, NOT a `<div>`, for the same reason the
     verdict gives: `.entry:last-of-type` and the turn it lights must not depend
     on what tag sits under a turn. %>
-<footer class="revise" id="<%= dom_id(scene, :paragraph) %>">
-  <%= form_with url: playthrough_paragraph_revision_path(playthrough, scene), class: "keep",
-                html: { aria: { label: "keep these words as yours" } } do |form| %>
+<% if reply %>
+  <% url = playthrough_line_revision_path(playthrough, scene, reply.character_id) %>
+  <% anchor = dom_id(scene, :"line_#{reply.character_id}") %>
+  <% draft = reply.action %>
+  <% what = "what #{reply.character_name} said" %>
+<% else %>
+  <% url = playthrough_paragraph_revision_path(playthrough, scene) %>
+  <% anchor = dom_id(scene, :paragraph) %>
+  <% draft = scene.description %>
+  <% what = "this paragraph" %>
+<% end %>
+<footer class="revise" id="<%= anchor %>">
+  <%= form_with url: url, class: "keep", html: { aria: { label: "keep these words as yours" } } do |form| %>
     <%= form.hidden_field :revision, value: "kept", id: nil %>
     <%= form.submit "keep", class: class_names("control", chosen: paragraph&.revision == "kept") %>
   <% end %>
   <details class="edit">
     <summary class="<%= class_names("control", chosen: paragraph&.revision == "edited") %>">edit</summary>
-    <%= form_with url: playthrough_paragraph_revision_path(playthrough, scene), class: "paragraph-box" do |form| %>
+    <%= form_with url: url, class: "paragraph-box" do |form| %>
       <%= form.hidden_field :revision, value: "edited", id: nil %>
-      <%= form.text_area :text, value: paragraph&.text || scene.description, rows: 5, id: nil,
+      <%= form.text_area :text, value: paragraph&.text || draft, rows: reply ? 3 : 5, id: nil,
                                 aria: { label: "edit these words" } %>
       <%= form.submit "keep my edit" %>
     <% end %>
   </details>
   <details class="rewrite">
     <summary class="<%= class_names("control", chosen: paragraph&.revision == "rewritten") %>">rewrite</summary>
-    <%= form_with url: playthrough_paragraph_revision_path(playthrough, scene), class: "paragraph-box" do |form| %>
+    <%= form_with url: url, class: "paragraph-box" do |form| %>
       <%= form.hidden_field :revision, value: "rewritten", id: nil %>
-      <%= form.text_area :text, value: "", rows: 5, id: nil, placeholder: "write it as you would tell it",
-                                aria: { label: "rewrite this paragraph" } %>
+      <%= form.text_area :text, value: "", rows: reply ? 3 : 5, id: nil, placeholder: "write it as you would tell it",
+                                aria: { label: "rewrite #{what}" } %>
       <%= form.submit "keep my rewrite" %>
     <% end %>
   </details>

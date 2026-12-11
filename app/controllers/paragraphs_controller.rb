@@ -11,6 +11,12 @@
 # `Playthrough::Session#revise_paragraph!` the same way. A game an invited
 # player plays, a scene with no model's draft and an empty box are the
 # engine's refusals, said back in its words.
+#
+# AND WHAT EACH PERSON SAID (`#revise_line`): on a conversation turn, the
+# person's own answer kept, edited or rewritten as a line of its own, handed to
+# `Playthrough::Session#revise_line!`. A person who gave no answer a model
+# wrote in that scene of this game is the engine's `no_draft`, said back the
+# same way -- the engine, not this controller, decides who answered.
 class ParagraphsController < ApplicationController
   def create
     playthrough = Playthrough.find(params[:playthrough_id])
@@ -29,5 +35,16 @@ class ParagraphsController < ApplicationController
   rescue Playthrough::RustEngine::EngineError => e
     redirect_to playthrough_path(playthrough, anchor: helpers.dom_id(scene, :paragraph)), status: :see_other,
                                                                                          alert: "Those words were not kept: #{e.message}."
+  end
+
+  def revise_line
+    playthrough = Playthrough.find(params[:playthrough_id])
+    scene = playthrough.story.scenes.find(params[:scene_id])
+    character = Character.find(params[:character_id])
+    Playthrough::Session.new(playthrough).revise_line!(scene, character, params[:revision], params[:text])
+    redirect_to playthrough_path(playthrough, anchor: helpers.dom_id(scene, :"line_#{character.id}")), status: :see_other
+  rescue Playthrough::RustEngine::EngineError => e
+    redirect_to playthrough_path(playthrough, anchor: helpers.dom_id(scene, :"line_#{character.id}")), status: :see_other,
+                                                                                                        alert: "Those words were not kept: #{e.message}."
   end
 end

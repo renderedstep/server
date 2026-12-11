@@ -135,7 +135,39 @@ class Playthrough::ParagraphTest < ActiveSupport::TestCase
                                                     character: create(:character, story: paragraph.playthrough.story))
 
     assert_equal [ paragraph ], paragraph.playthrough.paragraphs.for_scenes.to_a
+    assert_equal [ line ], paragraph.playthrough.paragraphs.lines.to_a
     assert_equal [ paragraph, line ].sort_by(&:id), paragraph.playthrough.paragraphs.order(:id).to_a
+  end
+
+  # A PERSON'S LINE ANSWERS A PERSON'S REQUEST, never a narrator's, so it is
+  # never in a set of the owner's paragraphs -- even with a request on the row,
+  # which the engine never writes beside one.
+  test "a person's line is never eligible, however it was revised" do
+    paragraph = create(:playthrough_paragraph, :captured, :revised, revision: "rewritten")
+    lines = %w[kept edited rewritten].map do |revision|
+      create(:playthrough_paragraph, :captured, :revised, revision: revision, playthrough: paragraph.playthrough,
+                                                          scene: paragraph.scene,
+                                                          character: create(:character, story: paragraph.playthrough.story))
+    end
+
+    assert_equal [ paragraph ], Playthrough::Paragraph.eligible.to_a
+    lines.each { |line| assert_not_predicate line, :eligible? }
+  end
+
+  # THE RUBY READING OF THE ENGINE'S `narrates::reply`: each person's first
+  # answer in the scene, in the order they answered, and none that is blank.
+  test "a scene's replies are each person's first answer, and a blank answer is none" do
+    scene = create(:scene)
+    oda = create(:character, story: scene.story)
+    ilse = create(:character, story: scene.story)
+    mute = create(:character, story: scene.story)
+    first = create(:interaction, scene: scene, character: oda, action: "\"Ask the prior.\"")
+    create(:interaction, scene: scene, character: oda, action: "\"I said ask the prior.\"")
+    second = create(:interaction, scene: scene, character: ilse, action: "Ilse nods.")
+    create(:interaction, scene: scene, character: mute).update_column(:action, "  ")
+
+    assert_equal [ first, second ], Playthrough::Paragraph.replies(scene.reload)
+    assert_empty Playthrough::Paragraph.replies(create(:scene))
   end
 
   test "writing mode is a game a model narrates that nobody was invited to" do

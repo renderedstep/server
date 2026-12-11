@@ -78,6 +78,7 @@ fn init(ruby: &Ruby) -> Result<(), RubyError> {
     module.define_module_function("facts_card", function!(facts_card, 3))?;
     module.define_module_function("write_paragraph", function!(write_paragraph, 5))?;
     module.define_module_function("revise_paragraph", function!(revise_paragraph, 6))?;
+    module.define_module_function("revise_line", function!(revise_line, 7))?;
     module.define_module_function("noticed_findings", function!(noticed_findings, 2))?;
     module.define_module_function("carry_findings", function!(carry_findings, 2))?;
     module.define_module_function("material_findings", function!(material_findings, 2))?;
@@ -259,20 +260,9 @@ fn revise_paragraph(
     consent: String,
 ) -> Result<String, RubyError> {
     let answer = without_gvl(|| {
-        let revise = match revision.as_str() {
-            "kept" => Revise::Keep,
-            "edited" => Revise::Edit(&text),
-            "rewritten" => Revise::Rewrite(&text),
-            other => {
-                return failed(&engine::Error::Unsupported(format!(
-                    "a paragraph revised as {other:?}"
-                )))
-            }
-        };
-        let Some(consent) = Consent::parse(&consent) else {
-            return failed(&engine::Error::Unsupported(format!(
-                "a paragraph kept for {consent:?}"
-            )));
+        let (revise, consent) = match revising(&revision, &text, &consent, "a paragraph") {
+            Ok(words) => words,
+            Err(refused) => return refused,
         };
         let mut engine = match Engine::open(Path::new(&database)) {
             Ok(engine) => engine,
@@ -284,6 +274,68 @@ fn revise_paragraph(
         }
     });
     Ok(answer.to_string())
+}
+
+/// `RenderedStep.revise_line(database, playthrough_id, scene_id,
+/// character_id, revision, text, consent)`: writing mode, stage 2 -- keeps
+/// what the owner did with what one person said on a conversation turn of
+/// their own game (`Engine::revise_line`), as `{"paragraph": id}`: the row
+/// beside the scene with that person's `character_id`, apart from the
+/// scene's paragraph. The words are `revise_paragraph`'s, and so are the
+/// refusals; `no_draft` here is a scene where that person gave no answer a
+/// model wrote in this game. The engine adds no refusal of its own for a
+/// line, so `failed` has no arm for one.
+fn revise_line(
+    database: String,
+    playthrough: i64,
+    scene: i64,
+    character: i64,
+    revision: String,
+    text: String,
+    consent: String,
+) -> Result<String, RubyError> {
+    let answer = without_gvl(|| {
+        let (revise, consent) = match revising(&revision, &text, &consent, "a line") {
+            Ok(words) => words,
+            Err(refused) => return refused,
+        };
+        let mut engine = match Engine::open(Path::new(&database)) {
+            Ok(engine) => engine,
+            Err(error) => return failed(&error),
+        };
+        match engine.revise_line(playthrough, scene, character, revise, consent) {
+            Ok(paragraph) => json!({ "paragraph": paragraph }),
+            Err(error) => failed(&error),
+        }
+    });
+    Ok(answer.to_string())
+}
+
+/// The engine's words for a revision and a consent, or the refusal of one
+/// it does not know, as unsupported. `what` names the thing revised, for
+/// the refusal's message.
+fn revising<'a>(
+    revision: &str,
+    text: &'a str,
+    consent: &str,
+    what: &str,
+) -> Result<(Revise<'a>, Consent), Value> {
+    let revise = match revision {
+        "kept" => Revise::Keep,
+        "edited" => Revise::Edit(text),
+        "rewritten" => Revise::Rewrite(text),
+        other => {
+            return Err(failed(&engine::Error::Unsupported(format!(
+                "{what} revised as {other:?}"
+            ))))
+        }
+    };
+    let Some(consent) = Consent::parse(consent) else {
+        return Err(failed(&engine::Error::Unsupported(format!(
+            "{what} kept for {consent:?}"
+        ))));
+    };
+    Ok((revise, consent))
 }
 
 /// `RenderedStep.start(database, story_id, mode)`: starts a game of a story

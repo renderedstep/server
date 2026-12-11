@@ -1,4 +1,4 @@
-<%# locals: (turn:, playthrough: nil, verdicts: {}, paragraphs: {}, writing: false) %>
+<%# locals: (turn:, playthrough: nil, verdicts: {}, paragraphs: {}, lines: {}, writing: false) %>
 <%# ONE TURN OF THE LOG, IN ONE WRAPPER.
 
     `.entry` exists so a turn's prose and the machinery panel beside it are one
@@ -23,6 +23,33 @@
     <% speakers = turn.interactions.map(&:character_name).uniq %>
     <% if speakers.any? %>
       <p class="speaking">talking to <%= speakers.to_sentence %></p>
+    <% end %>
+    <%# WRITING MODE, WHAT EACH PERSON SAID: on a conversation turn, the
+        person's own answer (`interactions.action`, the first of the two model
+        passes; `Playthrough::Paragraph.replies`) as a line of its own, under
+        "talking to" and above the paragraph the narrator wrote around it, with
+        the same three controls and the same handling as the paragraph: the
+        owner's version in the draft's place, the draft folded beneath it, and
+        the check's note only where it found something. Shown only in a game
+        that gets the controls, so an invited player's log is as it was. %>
+    <% if playthrough && writing %>
+      <% Playthrough::Paragraph.replies(turn).each do |reply| %>
+        <% line = lines[[ turn.id, reply.character_id ]] %>
+        <% if line&.revised? %>
+          <div class="line" id="<%= dom_id(line) %>"><%= line.text %></div>
+          <p class="revision"><%= line.revision %></p>
+          <% unless line.revision == Playthrough::Paragraph::KEPT %>
+            <details class="draft">
+              <summary>what <%= reply.character_name %> said in the model's draft</summary>
+              <div class="draft-text"><%= reply.action %></div>
+            </details>
+          <% end %>
+          <%= render "paragraphs/notes", notes: line.notes %>
+        <% else %>
+          <div class="line"><%= reply.action %></div>
+        <% end %>
+        <%= render "paragraphs/revise", playthrough: playthrough, scene: turn, paragraph: line, reply: reply %>
+      <% end %>
     <% end %>
     <% paragraph = paragraphs[turn.id] %>
     <%# WRITING MODE: WHAT THE OWNER DID WITH THE MODEL'S DRAFT. Their version
@@ -57,12 +84,7 @@
       <% end %>
       <% notes = paragraph.notes %>
       <% if notes&.any? %>
-        <div class="notice">
-          <p>Checked against what the game records for this turn:</p>
-          <% notes.each do |note| %>
-            <p><%= note.headline %><% if note.evidence.present? %> &mdash; <q><%= note.evidence %></q><% end %></p>
-          <% end %>
-        </div>
+        <%= render "paragraphs/notes", notes: notes %>
       <% elsif notes && !paragraph.revised? %>
         <div class="notice"><p>Checked against what the game records for this turn: nothing contradicts it.</p></div>
       <% end %>

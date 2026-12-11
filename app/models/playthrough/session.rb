@@ -279,6 +279,27 @@ class Playthrough::Session
     check_paragraph!(Playthrough::Paragraph.find(id), scene)
   end
 
+  # WRITING MODE: WHAT THE OWNER DID WITH WHAT ONE PERSON SAID on a
+  # conversation turn of this game -- the person's own answer
+  # (`interactions.action`), kept, edited or rewritten as a line of its own
+  # beside the scene's paragraph. The engine writes the row
+  # (`Engine::revise_line`) and refuses what `#revise_paragraph!` refuses,
+  # with `no_draft` for a scene where `character` gave no answer a model wrote
+  # in this game. Then checked exactly as a paragraph is: `Story::Audit.paragraph`
+  # reads the line in the scene's place, unchanged, and its flags are kept as a
+  # note, never a gate. A line makes fewer claims than a paragraph, so it trips
+  # fewer checks, and the checks for something missing compare records with
+  # the receipt and never read the words. Answers the `Playthrough::Paragraph`.
+  #
+  # The person's answer stays as the model wrote it, and that is what the
+  # person and the narrator are later handed.
+  def revise_line!(scene, character, revision, text = nil)
+    words = text.to_s.strip
+    id = Playthrough::RustEngine.revise_line(playthrough, scene, character, revision, words,
+                                             consent: Playthrough::Paragraph.consent_for(playthrough))
+    check_paragraph!(Playthrough::Paragraph.find(id), scene)
+  end
+
   # Plays a line through the one loop. `on_start` receives the line as the turn
   # begins; `on_finish` receives an `Ending` exactly once, when the turn ended
   # either way -- including when it raised, in which case the error still

@@ -1,0 +1,13 @@
+<%# locals: (notes:) %>
+<%# WHAT THE CHECK FOUND in the player's words (`Playthrough::Paragraph#notes`),
+    under a paragraph or a person's line. The app talking, so a `.notice`; it
+    never says the words were refused, because they never are. Nothing when it
+    found nothing, or when the words were never checked. %>
+<% if notes&.any? %>
+  <div class="notice">
+    <p>Checked against what the game records for this turn:</p>
+    <% notes.each do |note| %>
+      <p><%= note.headline %><% if note.evidence.present? %> &mdash; <q><%= note.evidence %></q><% end %></p>
+    <% end %>
+  </div>
+<% end %>
