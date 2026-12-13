@@ -156,9 +156,28 @@ class Playthrough::MakerLineTest < ActiveSupport::TestCase
   end
 
   test "each kind offers its own buttons, and only those" do
-    assert_equal %w[undo carry_on], build(:playthrough_maker_line, :done).buttons
+    assert_equal %w[undo carry_on from_the_door from_here], build(:playthrough_maker_line, :done).buttons
     assert_equal %w[keep_old take_new both], build(:playthrough_maker_line, :clash).buttons
     %i[noted queued cannot].each { |kind| assert_empty build(:playthrough_maker_line, kind).buttons, kind }
+  end
+
+  # The two ways back are offered only once there is an arrival to go back to:
+  # "From here" the newest before the line was said, "From the door" the one
+  # before that.
+  test "a done answer offers each way back only with a checkpoint behind it" do
+    game = create(:playthrough, :in_scene)
+    door = Playthrough::Checkpoint.take!(game)
+    early = create(:playthrough_maker_line, :done, playthrough: game)
+    assert_equal %w[undo carry_on from_here], early.offered
+    assert_equal door, early.checkpoint_for("from_here")
+    assert_nil early.checkpoint_for("from_the_door")
+    assert_nil early.checkpoint_for("undo")
+    assert_raises(Playthrough::MakerLine::Refused) { early.press!("from_the_door") }
+
+    here = Playthrough::Checkpoint.take!(game)
+    late = create(:playthrough_maker_line, :done, playthrough: game)
+    assert_equal %w[undo carry_on from_the_door from_here], late.offered
+    assert_equal [ here, door ], %w[from_here from_the_door].map { |button| late.checkpoint_for(button) }
   end
 
   test "a press is kept as a record, once, and only out of the kind's buttons" do

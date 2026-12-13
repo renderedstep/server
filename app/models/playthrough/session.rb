@@ -439,6 +439,31 @@ class Playthrough::Session
     end
   end
 
+  # PUTTING THE GAME BACK AT ONE OF ITS CHECKPOINTS, by id: the game's rows made
+  # what they were at that arrival, and every turn since left standing as a
+  # dead branch (`Playthrough::Checkpoint::Restore`, which takes the game's
+  # lock). Answers the game, reloaded. Raises
+  # `Playthrough::Checkpoint::Restore::Refused` having written nothing, and
+  # RecordNotFound for a checkpoint that does not exist.
+  def restore!(checkpoint_id)
+    Playthrough::Checkpoint::Restore.restore!(playthrough, Playthrough::Checkpoint.find(checkpoint_id))
+  end
+
+  # A PRESS ON ONE OF THE MAKER'S ANSWERS, by the line's id: kept on the line
+  # and posted to the letterbox (`Playthrough::MakerLine#press!`). A press that
+  # goes back -- "From here", "From the door" on a `done` -- puts the game back
+  # at its checkpoint first (`#restore!`), and is kept only once it is back.
+  # Raises `Playthrough::MakerLine::Refused` or
+  # `Playthrough::Checkpoint::Restore::Refused`, having written nothing.
+  def press!(maker_line_id, button)
+    maker_line = playthrough.maker_lines.find(maker_line_id)
+    maker_line.press!(button) { |checkpoint| restore!(checkpoint.id) }
+  end
+
+  # THE ARRIVALS THIS GAME CAN BE PUT BACK TO, newest first: its live
+  # checkpoints, each with its room. Reads only.
+  def checkpoints = playthrough.checkpoints.live.includes(:location).order(id: :desc)
+
   # WHAT THE LAST TURN LEFT THE PLAYER TOLD, rebuilt from its submission row so
   # a reload says what the broadcast said: the refusal, the crisis notice, the
   # setup or failure copy. Only the newest finished submission speaks, and only

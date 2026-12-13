@@ -116,17 +116,28 @@ class Playthrough::MakerLine < ApplicationRecord
 
   # THE BUTTONS EACH KIND OFFERS, and the only presses a row will take. A kind
   # with none offers none, and a `talk` offers its two only when it proposed
-  # something. Two more join `done` once there is a checkpoint to go back to;
-  # they are not offered before they can mean anything.
+  # something. Two more join `done` where there is a checkpoint to go back to
+  # (`GOING_BACK`); they are not offered before they can mean anything.
   BUTTONS = {
     "done" => %w[undo carry_on],
     "clash" => %w[keep_old take_new both],
     "talk" => %w[make_it_so not_yet]
   }.freeze
 
+  # THE PRESSES THAT PUT THE GAME BACK, on a `done`: each names which of
+  # `Playthrough::Checkpoint.here_and_door` it goes back to, as of when the line
+  # was said. A changed room's words show from the next arrival there, so
+  # "From the door" goes back to the arrival before this room's -- walking back
+  # in tells the changed room afresh -- and "From here" to this room's own,
+  # whose arrival paragraph is the old one. The restore is the driver's
+  # (`Playthrough::Session#press!`); nothing waits on the Maker.
+  GOING_BACK = { "from_the_door" => 1, "from_here" => 0 }.freeze
+
   LABELS = {
     "undo" => "Undo",
     "carry_on" => "Carry on",
+    "from_the_door" => "From the door",
+    "from_here" => "From here",
     "keep_old" => "Keep old",
     "take_new" => "Take new",
     "both" => "Both",
@@ -314,11 +325,18 @@ class Playthrough::MakerLine < ApplicationRecord
     return [] unless answered?
     return [] if reply_kind == PROPOSING && reply_proposal.blank?
 
-    BUTTONS.fetch(reply_kind, [])
+    BUTTONS.fetch(reply_kind, []) + (reply_kind == "done" ? GOING_BACK.keys : [])
   end
 
-  # THE BUTTONS STILL TO PRESS: the kind's, until one is pressed.
-  def offered = press.nil? ? buttons : []
+  # THE BUTTONS STILL TO PRESS: the kind's, until one is pressed -- and of the
+  # going-back two, only those whose checkpoint is still on the game's own line,
+  # so neither is offered before it can mean anything or after a restore has
+  # left it behind. A press already kept stays valid whatever is offered now.
+  def offered
+    return [] if press
+
+    buttons.select { |button| !GOING_BACK.key?(button) || checkpoint_for(button) }
+  end
 
   # THE OWNER'S PRESS, kept as a record and posted to the letterbox like the
   # line was, so whatever reads it hears the press without a reload of anything.
@@ -327,11 +345,16 @@ class Playthrough::MakerLine < ApplicationRecord
   # transaction, whose text is the proposal's sentence and whose `proposed_in`
   # is this line; it is posted like any line and takes the ordinary path. The
   # press and the line are written together or not at all.
+  #
+  # A PRESS THAT GOES BACK ("From here", "From the door") is kept here like any
+  # other, and the restore it asks for is the driver's
+  # (`Playthrough::Session#press!`): the block is handed the checkpoint, read
+  # before anything moves, and the press is kept only once the block has put
+  # the game back. A block that raises keeps nothing.
   def press!(button)
     button = button.to_s
-    raise Refused, "line #{id} is not answered yet" unless answered?
-    raise Refused, "line #{id} already has a press: #{LABELS.fetch(press, press)}" if press
-    raise Refused, "a #{reply_kind} answer offers no #{button.inspect}" unless buttons.include?(button)
+    pressable!(button)
+    yield checkpoint_for(button) if block_given? && GOING_BACK.key?(button)
 
     transaction do
       update!(press: button, pressed_at: Time.current)
@@ -340,6 +363,26 @@ class Playthrough::MakerLine < ApplicationRecord
     Letterbox.post_press(self)
     Letterbox.post(made) if made
     self
+  end
+
+  # RAISES `Refused`, having written nothing, for a press this line will not
+  # take: on a line nobody has answered, a second press, or a button its
+  # answer does not offer.
+  def pressable!(button)
+    button = button.to_s
+    raise Refused, "line #{id} is not answered yet" unless answered?
+    raise Refused, "line #{id} already has a press: #{LABELS.fetch(press, press)}" if press
+    raise Refused, "a #{reply_kind} answer offers no #{button.inspect}" unless offered.include?(button)
+
+    true
+  end
+
+  # THE CHECKPOINT A GOING-BACK PRESS PUTS THE GAME BACK AT, as of when the line
+  # was said (`Playthrough::Checkpoint.here_and_door`), or nil for any other
+  # press and for one with no checkpoint behind it.
+  def checkpoint_for(button)
+    index = GOING_BACK[button.to_s]
+    Playthrough::Checkpoint.here_and_door(playthrough, created_at)[index] if index
   end
 
   # WHETHER A PRESS IS WAITING FOR THE MAKER to say it is done.

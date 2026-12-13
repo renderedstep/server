@@ -80,9 +80,13 @@ export default class extends Controller {
   //
   // A hidden field is a battle button's fixed line: it is echoed and never
   // cleared, because clearing it would disarm the button.
+  //
+  // A PRESS ON A MAKER ANSWER IN THE LOG is not a line, so a press refused is
+  // not "that line was not taken": the answer is redrawn with its own reason
+  // (`MakerLinesController#press`), and the box's copy stays out of it.
   acknowledgeSubmission(event) {
     if (!event.detail?.success) {
-      this.reject(event.detail?.fetchResponse?.statusCode)
+      if (!event.detail?.formSubmission?.body?.get?.("press")) this.reject(event.detail?.fetchResponse?.statusCode)
       return
     }
     if (this.hasRejectedTarget) this.rejectedTarget.hidden = true
@@ -152,6 +156,11 @@ export default class extends Controller {
         else this.clearRecovery()
       }
       this.follow()
+      // A STREAM THAT NAMES ITS OWN FOCUS keeps it: a Maker answer redrawn
+      // with why a press was refused (`playthroughs/_maker_line`) is focused
+      // by Turbo, so the reader turns to its page, and the box does not take
+      // the cursor back.
+      if (streamElement.templateElement?.content?.querySelector?.("[autofocus]")) return
       this.refocus()
     }
   }

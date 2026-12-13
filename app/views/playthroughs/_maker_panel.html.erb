@@ -49,6 +49,12 @@
     <a href="#" class="maker-pane-close" data-maker-panel-close aria-label="Close the Maker">&times;</a>
   </div>
   <%= render "playthroughs/maker_seat", playthrough: playthrough %>
+  <%# THE ARRIVALS THIS GAME CAN GO BACK TO, folded away until asked for, so
+      the thread keeps the pane. %>
+  <details class="maker-checkpoints">
+    <summary>Go back to an arrival</summary>
+    <%= render "playthroughs/maker_checkpoints", playthrough: playthrough %>
+  </details>
   <div class="maker-thread" id="<%= Playthrough::MakerLine::THREAD %>" data-maker-panel-target="thread">
     <p class="empty maker-empty">Nothing said yet. Think something through here, or tell the Maker what is wrong with the app; a line beginning // is a direction.</p>
     <%= render partial: "playthroughs/maker_line", collection: playthrough.maker_lines.order(:id), as: :maker_line,

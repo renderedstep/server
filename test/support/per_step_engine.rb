@@ -32,7 +32,7 @@ module PerStepEngine
     database = arguments[arguments.index("--database") + 1]
     script = EngineSweep::Script.load(arguments.last)
     step = script.steps.find { |candidate| candidate.index == step_index }
-    raise EngineSweep::InvalidScript, "#{script.name} has no step #{step_index}" if step.nil? || step.reseed?
+    raise EngineSweep::InvalidScript, "#{script.name} has no step #{step_index}" if step.nil? || step.reseed? || step.restore?
 
     dump = EngineSweep::Parity.on_database(database) do
       EngineSweep.without_a_model do

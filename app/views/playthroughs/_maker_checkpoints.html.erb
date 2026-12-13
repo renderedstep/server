@@ -1,0 +1,37 @@
+<%# locals: (playthrough:, refusal: nil) %>
+<%# THIS GAME'S CHECKPOINTS, in the Maker pane: every arrival it can be put
+    back to, newest first (`Playthrough::Session#checkpoints`), each with a
+    button that does it (`CheckpointsController#restore`). The newest is the
+    room the game stands in, so going back to it is "from here".
+
+    REDRAWN WHERE IT STANDS: the end of every turn replaces this element
+    (`NarrationJob#finish`), so an arrival just made is on the list without a
+    reload, and the `<details>` around it in the pane keeps whether it is
+    open. `refusal` is why a restore was not taken, drawn over the list and
+    focused, since the button pressed went with the redraw.
+
+    A restore leaves the turns since as a dead branch, and a checkpoint on it
+    is not offered again: the list is only the game's own line. %>
+<div class="maker-checkpoint-list" id="<%= Playthrough::Checkpoint::LIST %>">
+  <% if refusal %>
+    <%= tag.p refusal, class: "alert maker-refusal", tabindex: -1, autofocus: true %>
+  <% end %>
+  <% checkpoints = Playthrough::Session.new(playthrough).checkpoints.to_a %>
+  <% if checkpoints.empty? %>
+    <p class="empty">No arrivals kept yet. Every room you walk into is kept here.</p>
+  <% else %>
+    <ol>
+      <% checkpoints.each_with_index do |checkpoint, index| %>
+        <li id="<%= dom_id(checkpoint) %>">
+          <span class="maker-checkpoint-room"><%= checkpoint.location.name %></span>
+          <span class="maker-checkpoint-when">
+            <%= index.zero? ? "where you are" : "arrived #{Playthrough::MakerLine.since(checkpoint.created_at)}" %>
+          </span>
+          <%= button_to "Go back", playthrough_checkpoint_restore_path(playthrough, checkpoint),
+                        class: "maker-go-back", form_class: "maker-checkpoint-restore",
+                        title: "Go back to arriving in #{checkpoint.location.name}" %>
+        </li>
+      <% end %>
+    </ol>
+  <% end %>
+</div>

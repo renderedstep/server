@@ -100,7 +100,10 @@ class EngineSweep::Walk
         steps += 1
         game = games[step.player] ||= playthrough_for(story)
 
-        if step.reseed?
+        if step.restore?
+          raise EngineSweep::InvalidScript, "#{script.path}: #{step.label} restores a checkpoint, and only the Rust " \
+                                            "walk takes them; the Ruby loop takes none"
+        elsif step.reseed?
           note = reseed!(step.renames)
           # EVERY CACHED ENGINE IS READING STALE ROWS after a load: the loader
           # has put items back where the file says they belong and may have
@@ -153,7 +156,9 @@ class EngineSweep::Walk
     mechanics = engine_for(game_of(step.player))
     realization = before_realization(mechanics.playthrough.story, step) if @loaded
     lines = lines_before(mechanics.playthrough)
+    mark = checkpoint_mark(step)
     report, counts = measure(mechanics, step)
+    remember_checkpoint!(step, mark)
     record_realization!(realization) if realization
     @unmet&.concat(failures(step, report, **counts), arrival_cast_failures(mechanics.playthrough, step, report),
                    line_failures(mechanics.playthrough, step, report, lines))
@@ -165,6 +170,52 @@ class EngineSweep::Walk
     report = engine_for(game_of(step.player)).read(note: note)
     @unmet&.concat(failures(step, report, drifts: 0))
     EngineSweep::Dump.new(report, drifts: 0)
+  end
+
+  # A `restore:` STEP: the player's game put back at the checkpoint the named
+  # step took, through the driver every front end restores through
+  # (`Playthrough::Session#restore!`), and the records read back with nothing
+  # else having happened -- as `#reseed_step` reads them after a load. A step
+  # that moved nobody took no checkpoint, and naming one fails the walk.
+  def restore_step(step)
+    game = game_of(step.player)
+    checkpoint = (@checkpoints ||= {})[step.restore]
+    if checkpoint.nil?
+      raise EngineSweep::InvalidScript, "#{script.path}: #{step.label} restores #{step.restore.inspect}, " \
+                                        "which walked into no room and so took no checkpoint"
+    end
+
+    Playthrough::Session.new(game).restore!(checkpoint)
+    report = engine_for(game.reload).read
+    @unmet&.concat(failures(step, report, drifts: 0))
+    EngineSweep::Dump.new(report, drifts: 0)
+  end
+
+  # WHERE THINGS STOOD BEFORE `step` IS PLAYED: the newest checkpoint id and
+  # the room the player's game stands in, for `#remember_checkpoint!` to
+  # compare against afterwards. Nil for a step no `restore:` could name.
+  def checkpoint_mark(step)
+    return nil if step.id.blank?
+
+    [ Playthrough::Checkpoint.maximum(:id).to_i, Playthrough::RustEngine.standing_in(game_of(step.player)) ]
+  end
+
+  # WHICH CHECKPOINT A STEP TOOK, kept by the step's `id` for a later
+  # `restore:` to name: the newest one its player's game has, if it is newer
+  # than the mark. A step that moved nobody took none and keeps nothing.
+  #
+  # `take: true` is for a typed step a command engine played: an engine behind
+  # a subprocess knows nothing of checkpoints, so when the line left none the
+  # one the extension would have taken is taken here, by the same rule
+  # (`Playthrough::RustEngine.arrived!`).
+  def remember_checkpoint!(step, mark, take: false)
+    return if mark.nil?
+
+    newest, from = mark
+    game = game_of(step.player)
+    taken = -> { game.checkpoints.where("id > ?", newest).maximum(:id) }
+    Playthrough::RustEngine.arrived!(game, from) if take && taken.call.nil?
+    (@checkpoints ||= {})[step.id] = taken.call if taken.call
   end
 
   # The world file as last loaded, which the invariants are checked against.
