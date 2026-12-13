@@ -502,6 +502,14 @@
         position: absolute; inset: 0; overflow: hidden; padding-top: .75rem;
         column-count: 1; column-gap: 2rem; column-fill: auto; touch-action: pinch-zoom;
       }
+      /* THE KEYBOARD IS UP (`paged-keyboard`): the flow keeps the height it
+         had without it, so the pages are the pages they were and no more of
+         them, and the pages box scrolls up and down to the rest of the one
+         showing. The reader says why. */
+      html.paged-keyboard .reader-pages { overflow: hidden auto; overscroll-behavior: contain; }
+      html.paged-keyboard .reader-flow {
+        bottom: auto; height: var(--reader-page); box-sizing: border-box; touch-action: pan-y pinch-zoom;
+      }
       html.paged .reader-flow :is(.log > .entry, .log > .maker-line, [data-reader-block]) {
         break-before: column; -webkit-column-break-before: always;
       }
