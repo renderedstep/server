@@ -222,10 +222,12 @@
         <p><%= paragraph %></p>
       <% end %>
       <%# The same POST the index's Play button makes, so there is exactly one
-          way a playthrough is created and this is not a second one. %>
+          way a playthrough is created and this is not a second one. In a
+          copy that does not start the ended game's mode (`WritingMode`), the
+          new one is narrated. %>
       <%= form_with url: playthroughs_path do |form| %>
         <%= form.hidden_field :story_id, value: playthrough.story_id %>
-        <%= form.hidden_field :mode, value: playthrough.mode %>
+        <%= form.hidden_field :mode, value: playthrough.mode.presence_in(WritingMode.modes) || "narrated" %>
         <%= form.submit "Start a new playthrough" %>
       <% end %>
     </div>

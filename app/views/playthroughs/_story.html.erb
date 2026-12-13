@@ -39,11 +39,15 @@
 <% else %>
   <%# HOW THE GAME IS TOLD, chosen here and kept on the game for good
       (`Playthrough::MODES`). Narrated is checked: it is the game as it
-      has always been, and the other way round is the secondary mode. %>
+      has always been, and the other way round is the secondary mode. A copy
+      that offers only narrated play (`WritingMode`) shows no choice and sends
+      no mode, which `create` reads as narrated. %>
   <%= form_with url: playthroughs_path, class: "play-mode" do |form| %>
     <%= form.hidden_field :story_id, value: story.id %>
-    <label><%= form.radio_button :mode, "narrated", checked: true %> you type, the narrator writes</label>
-    <label><%= form.radio_button :mode, "player_narrates" %> the game acts, you write</label>
+    <% if WritingMode.on? %>
+      <label><%= form.radio_button :mode, "narrated", checked: true %> you type, the narrator writes</label>
+      <label><%= form.radio_button :mode, "player_narrates" %> the game acts, you write</label>
+    <% end %>
     <%= form.submit "Play" %>
   <% end %>
 <% end %>

@@ -30,8 +30,11 @@ class PlaythroughsController < ApplicationController
   # it, or sends the player back with the sentence that says why not. The mode
   # is the player's choice at Play, and a value that is not one of
   # `Playthrough::MODES` -- or none, as every older form sends -- is narrated.
+  # A mode this copy does not start (`WritingMode`) is a 404.
   def create
     mode = params[:mode].presence_in(Playthrough::MODES) || "narrated"
+    raise ActionController::RoutingError, "Not Found" unless mode.in?(WritingMode.modes)
+
     start = Playthrough::Session.begin!(Story.find(params[:story_id]), mode: mode)
     unless start.started?
       redirect_to stories_home_path, alert: start.refusal

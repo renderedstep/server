@@ -240,6 +240,13 @@ panel, writing mode, the story so far and the debug view behave as without it.
 A title the database does not have leaves the start page saying so. Unset,
 nothing changes and `/start` is a 404. See `SingleStory`.
 
+`WRITING_MODE=off` takes the game the player narrates ("the game acts, you
+write") off Play: the story list and the start page show no mode choice, every
+new game is narrated, and a request to start one the player narrates is a 404.
+Nothing stored changes; an existing game of that kind still opens. Revising a
+model's draft and the story so far are untouched. Unset, or any other value,
+nothing changes. See `WritingMode`.
+
 ### Talk to the Maker from inside play
 
 In a game nobody was invited to, a line that begins `//` is a direction to the
