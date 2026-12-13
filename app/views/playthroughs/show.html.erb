@@ -34,6 +34,12 @@
         so a player who was handed a playthrough link is never shown one. %>
     <p class="nav">
       <%= link_to "&larr; all stories".html_safe, root_path %>
+      <%# WRITING MODE'S PAGE OF THIS GAME, in a game that gets the controls
+          (`Playthrough::Paragraph.writing?`); `StorySoFarController` refuses
+          every other. %>
+      <% if Playthrough::Paragraph.writing?(@playthrough) %>
+        &middot; <%= link_to "your story so far", playthrough_story_so_far_path(@playthrough) %>
+      <% end %>
       <% if Playthrough::Debug.enabled? %>
         &middot; <%= link_to "debug", playthrough_debug_path(@playthrough) %>
       <% end %>

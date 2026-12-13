@@ -1,4 +1,4 @@
-<%# locals: (playthrough:, scene:, paragraph: nil, reply: nil) %>
+<%# locals: (playthrough:, scene:, paragraph: nil, reply: nil, from: nil) %>
 <%# KEEP, EDIT, REWRITE: writing mode's three controls under one paragraph a
     model drafted, or -- given a `reply`, the person's `Interaction` -- under
     what one person said on a conversation turn. Each is one POST, to
@@ -13,7 +13,11 @@
 
     A `<footer>` like the verdict, NOT a `<div>`, for the same reason the
     verdict gives: `.entry:last-of-type` and the turn it lights must not depend
-    on what tag sits under a turn. %>
+    on what tag sits under a turn.
+
+    `from` is the page the controls stand on when it is not the log: the
+    story so far passes `story_so_far`, and the controller sends the owner
+    back there (`ParagraphsController#back_to`). %>
 <% if reply %>
   <% url = playthrough_line_revision_path(playthrough, scene, reply.character_id) %>
   <% anchor = dom_id(scene, :"line_#{reply.character_id}") %>
@@ -28,12 +32,14 @@
 <footer class="revise" id="<%= anchor %>">
   <%= form_with url: url, class: "keep", html: { aria: { label: "keep these words as yours" } } do |form| %>
     <%= form.hidden_field :revision, value: "kept", id: nil %>
+    <%= form.hidden_field :from, value: from, id: nil if from %>
     <%= form.submit "keep", class: class_names("control", chosen: paragraph&.revision == "kept") %>
   <% end %>
   <details class="edit">
     <summary class="<%= class_names("control", chosen: paragraph&.revision == "edited") %>">edit</summary>
     <%= form_with url: url, class: "paragraph-box" do |form| %>
       <%= form.hidden_field :revision, value: "edited", id: nil %>
+      <%= form.hidden_field :from, value: from, id: nil if from %>
       <%= form.text_area :text, value: paragraph&.text || draft, rows: reply ? 3 : 5, id: nil,
                                 aria: { label: "edit these words" } %>
       <%= form.submit "keep my edit" %>
@@ -43,6 +49,7 @@
     <summary class="<%= class_names("control", chosen: paragraph&.revision == "rewritten") %>">rewrite</summary>
     <%= form_with url: url, class: "paragraph-box" do |form| %>
       <%= form.hidden_field :revision, value: "rewritten", id: nil %>
+      <%= form.hidden_field :from, value: from, id: nil if from %>
       <%= form.text_area :text, value: "", rows: reply ? 3 : 5, id: nil, placeholder: "write it as you would tell it",
                                 aria: { label: "rewrite #{what}" } %>
       <%= form.submit "keep my rewrite" %>

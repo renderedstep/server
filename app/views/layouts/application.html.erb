@@ -377,6 +377,13 @@
       }
       .log .line { color: #9aa3ac; }
       .log:not(.streaming) > .entry:last-of-type .line { color: #cfd3d8; }
+      /* THE STORY SO FAR: a place per section under the log's rule, the voice
+         in the place line's grey, and a line still a draft in the log's dim
+         grey so the owner's own lines stand out. Out of what is here. */
+      .story-place { border-top: 1px solid #262b31; padding-top: 1rem; margin-top: 1.5rem; }
+      .story-place h3.voice { font-size: 1rem; font-weight: normal; color: #8b939b; margin: 1rem 0 .5rem; }
+      .only-drafts { color: #6b737b; font-size: 12px; margin: 0 0 .5rem; }
+      .story-line.drafted .turn, .story-line.drafted .line { color: #9aa3ac; }
 
       /* A NOTE TO THE MAINTAINER -- pocket-kit's feedback button, configured in
          config/initializers/pocket_kit.rb. Its stylesheet is linked above this
