@@ -111,6 +111,30 @@ class NarrationJobTest < ActiveJob::TestCase
     assert_match "what do you do?", replace.to_html
   end
 
+  # THE PAGED READER'S MARKS, on both pages a turn broadcasts
+  # (`reader_controller.js`): the turn in flight is a block of its own with
+  # its `>` line on top and the prose streaming under it, and the finished
+  # turn that replaces it is keyed by its scene, so the reader can tell it is
+  # the same block and keep the page the player had reached. Both pages keep
+  # the reading flow and the dock apart.
+  test "the turn in flight and the turn that lands are blocks the reader can follow" do
+    playthrough = create(:playthrough, :started)
+    streams = play(playthrough, "open the ledger", not_a_move, narration)
+
+    pending = Nokogiri::HTML.fragment(streams.first.to_html)
+    echo = pending.at_css(".reader-flow p.command[data-reader-block=pending]")
+    assert_equal "> open the ledger", echo&.text
+    assert_equal "stream", echo.next_element["id"]
+    assert_nil pending.at_css(".reader-dock input[name=command]")
+
+    landed = Nokogiri::HTML.fragment(streams.last.to_html)
+    scene = playthrough.reload.current_scene
+    assert landed.at_css(".reader-flow .log > .entry[data-reader-key=#{ActionView::RecordIdentifier.dom_id(scene)}]")
+    assert_nil landed.at_css("[data-reader-block=pending]")
+    assert landed.at_css(".reader-dock input[name=command]")
+    assert_nil landed.at_css(".reader-flow input[name=command]")
+  end
+
   # THE VERDICT IS AVAILABLE ON THE TURN THAT JUST LANDED, which is the whole
   # point of it being unobtrusive: judging a turn is a click on the paragraph he
   # has just finished reading, with no reload to wait for. The broadcast carries
