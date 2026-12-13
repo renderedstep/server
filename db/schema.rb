@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_220850) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_232659) do
   create_table "artworks", force: :cascade do |t|
     t.string "subject_type", null: false
     t.integer "subject_id", null: false
@@ -389,6 +389,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_220850) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "abandoned_at"
+    t.boolean "arrival", default: false, null: false
     t.index ["playthrough_id", "id"], name: "index_playthrough_checkpoints_on_playthrough"
   end
 

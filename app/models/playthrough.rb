@@ -121,7 +121,7 @@ class Playthrough < ApplicationRecord
   # each with its answer and any press; see `Playthrough::MakerLine`.
   has_many :maker_lines, class_name: "Playthrough::MakerLine", dependent: :destroy,
                          inverse_of: :playthrough
-  # THIS GAME AS IT STOOD AT EACH ARRIVAL, oldest first by id; see
+  # THIS GAME AS IT STOOD AFTER EACH TURN, oldest first by id; see
   # `Playthrough::Checkpoint`. Deleted with the game without loading a payload
   # apiece: nothing else points at one.
   has_many :checkpoints, class_name: "Playthrough::Checkpoint", dependent: :delete_all,

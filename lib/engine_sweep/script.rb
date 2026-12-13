@@ -51,14 +51,14 @@
 #       here: [ward stamp]
 #
 # `restore:` IS THE THIRD, and the same kind of reason: putting a game back at
-# an arrival is a thing the owner does from inside a game
+# a turn is a thing the owner does from inside a game
 # (`Playthrough::Checkpoint::Restore`), and a restore changes what the next
 # turn plays from. It names the `id` of an earlier typed step of the same
-# player that walked into a room, puts that player's game back at the
-# checkpoint the step took, and then reads the records back with nothing else
-# having happened -- so every expectation under it is a statement about what
-# the restore did. A step that moved nobody took no checkpoint, and naming it
-# fails the walk. Only the Rust walk takes checkpoints, so only it can play one.
+# player, puts that player's game back at the checkpoint the step took, and
+# then reads the records back with nothing else having happened -- so every
+# expectation under it is a statement about what the restore did. A step that
+# played no turn (a refused line) took no checkpoint, and naming it fails the
+# walk. Only the Rust walk takes checkpoints, so only it can play one.
 #
 #   - id: into-the-house
 #     type: go to the Counting House

@@ -118,8 +118,8 @@ class NarrationJob < ApplicationJob
       locals: { playthrough: playthrough.reload, command: nil, error: ending.error,
                 safety_notice: ending.safety_notice, refusal: ending.refusal }
     )
-    # AND THE MAKER PANE'S LIST OF ARRIVALS, where the page has the pane: a
-    # turn that walked into a room has just kept one (`Playthrough::Checkpoint`).
+    # AND THE MAKER PANE'S LIST OF TURNS, where the page has the pane: a turn
+    # just played has just kept one (`Playthrough::Checkpoint`).
     return unless Playthrough::MakerLine.paned?(playthrough)
 
     Turbo::StreamsChannel.broadcast_replace_to(

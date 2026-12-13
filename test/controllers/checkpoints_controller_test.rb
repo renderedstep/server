@@ -1,23 +1,24 @@
 require "test_helper"
 
-# Going back to an arrival in the browser: the Maker pane's list of this game's
+# Going back to a turn in the browser: the Maker pane's list of this game's
 # checkpoints, and the two buttons on a `done` answer -- "From the door" and
 # "From here". What a restore writes is `Playthrough::Checkpoint::RestoreTest`'s;
 # this is the page and its two routes.
 class CheckpointsControllerTest < ActionDispatch::IntegrationTest
   Letterbox = Playthrough::MakerLine::Letterbox
 
-  # The Maker is on, and the game arrived in the yard, then walked into the
-  # counting house: two checkpoints, the yard's the door before this one.
+  # The Maker is on, and the game opened in the yard, asked Maren something
+  # there, walked into the counting house and took the ledger: four
+  # checkpoints, the question in the yard the door before this room.
   setup do
     @game = create(:playthrough, :in_scene)
     @yard = @game.current_location
     @yard.update!(name: "The Yard")
-    @door = Playthrough::Checkpoint.take!(@game)
+    @opening = Playthrough::Checkpoint.take!(@game, arrival: true)
+    @door = turn!(@yard, "ask Maren about the ford")
     @house = create(:location, story: @game.story, name: "The Counting House")
-    inside = create(:scene, story: @game.story, location: @house, previous_scene: @game.current_scene)
-    @game.update!(current_location: @house, current_scene: inside)
-    @here = Playthrough::Checkpoint.take!(@game)
+    @arrived = turn!(@house, "go to the Counting House", arrival: true)
+    @here = turn!(@house, "take the ledger")
 
     @letterbox = Pathname.new(Dir.mktmpdir("letterbox"))
     @env = ENV.to_h.slice(Letterbox::VARIABLE)
@@ -29,30 +30,70 @@ class CheckpointsControllerTest < ActionDispatch::IntegrationTest
     FileUtils.remove_entry(@letterbox)
   end
 
-  def turn_in_hand! = create(:playthrough_command, playthrough: @game, status: "pending")
-
-  test "the pane lists the game's arrivals newest first, the newest where it stands" do
-    get playthrough_path(@game)
-
-    assert_select "#maker_panel details.maker-checkpoints ##{Playthrough::Checkpoint::LIST} li", count: 2
-    assert_select "##{Playthrough::Checkpoint::LIST} li:first-child" do
-      assert_select ".maker-checkpoint-room", text: "The Counting House"
-      assert_select ".maker-checkpoint-when", text: "where you are"
-      assert_select "form[action=?] button", playthrough_checkpoint_restore_path(@game, @here), text: "Go back"
-    end
-    assert_select "##{Playthrough::Checkpoint::LIST} li:last-child .maker-checkpoint-room", text: "The Yard"
+  # One turn played in `room`, typed as `typed`, kept the way the engine keeps
+  # one after it (`Playthrough::RustEngine.turned!`).
+  def turn!(room, typed, arrival: false)
+    scene = create(:scene, story: @game.story, location: room, previous_scene: @game.current_scene, typed: typed)
+    @game.update!(current_location: room, current_scene: scene)
+    Playthrough::Checkpoint.take!(@game, arrival: arrival)
   end
 
-  test "going back puts the game at the arrival and sends the page to itself" do
+  def turn_in_hand! = create(:playthrough_command, playthrough: @game, status: "pending")
+
+  def list = "##{Playthrough::Checkpoint::LIST}"
+
+  test "the pane lists the game's turns newest first, under the room each was played in" do
+    get playthrough_path(@game)
+
+    assert_select "#maker_panel details.maker-checkpoints summary", text: "Go back to a turn"
+    assert_select "#maker_panel details.maker-checkpoints #{list} li", count: 4
+    assert_select "#{list} .maker-checkpoint-room", count: 2
+    assert_select "#{list} section:first-of-type" do
+      assert_select ".maker-checkpoint-room", text: "The Counting House"
+      assert_select "li .maker-checkpoint-label", count: 2
+      assert_select "li:first-child" do
+        assert_select ".maker-checkpoint-label", text: "take the ledger"
+        assert_select ".maker-checkpoint-when", text: "where you are"
+        assert_select "form[action=?] button[title=?]", playthrough_checkpoint_restore_path(@game, @here),
+                      "Go back to just after “take the ledger”", text: "Go back"
+      end
+      assert_select "li.arrival:last-child .maker-checkpoint-label", text: "arrived in The Counting House"
+    end
+    assert_select "#{list} section:last-of-type" do
+      assert_select ".maker-checkpoint-room", text: "The Yard"
+      assert_select "li .maker-checkpoint-label", text: "ask Maren about the ford"
+      assert_select "li.arrival .maker-checkpoint-label", text: "arrived in The Yard"
+    end
+    assert_select "#{list} details.maker-checkpoint-earlier", count: 0
+  end
+
+  test "past the newest few, the earlier turns fold under Show earlier, still under their rooms" do
+    Playthrough::Checkpoint::RECENT.times { |n| turn!(@house, "count coin #{n + 1}") }
+
+    get playthrough_path(@game)
+
+    assert_select "#{list} > section li", count: Playthrough::Checkpoint::RECENT
+    assert_select "#{list} > section .maker-checkpoint-room", text: "The Counting House"
+    assert_select "#{list} > details.maker-checkpoint-earlier" do
+      assert_select "summary", text: "Show earlier (4)"
+      assert_select "li", count: 4
+      assert_select "section .maker-checkpoint-room", text: "The Counting House"
+      assert_select "section .maker-checkpoint-room", text: "The Yard"
+    end
+  end
+
+  test "going back to a turn in the middle of a room puts the game there and sends the page to itself" do
     post playthrough_checkpoint_restore_path(@game, @door)
 
     assert_redirected_to playthrough_path(@game)
     assert_response :see_other
-    assert_equal @yard, @game.reload.current_location
-    assert @here.reload.abandoned?, "the arrival after it is on the dead branch"
+    assert_equal [ @yard, @door.scene ], [ @game.reload.current_location, @game.current_scene ]
+    assert @arrived.reload.abandoned?, "the arrival after it is on the dead branch"
+    assert @here.reload.abandoned?
 
     follow_redirect!
-    assert_select "##{Playthrough::Checkpoint::LIST} li", count: 1
+    assert_select "#{list} li", count: 2
+    assert_select "#{list} li:first-child .maker-checkpoint-when", text: "where you are"
   end
 
   test "a turn in hand refuses the restore, writes nothing, and the list says why" do
@@ -69,7 +110,7 @@ class CheckpointsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a game with no pane, or another game's checkpoint, is not found" do
-    other = Playthrough::Checkpoint.take!(create(:playthrough, :in_scene))
+    other = Playthrough::Checkpoint.take!(create(:playthrough, :in_scene), arrival: true)
     post playthrough_checkpoint_restore_path(@game, other)
     assert_response :not_found
 
@@ -88,25 +129,26 @@ class CheckpointsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "##{line.dom_id_in(:thread)} .sheet-actions" do
       assert_select "input[type=submit]", count: 4
-      assert_select "input.maker-go-back[value=?][title=?]", "From the door", "Go back to arriving in The Yard"
-      assert_select "input.maker-go-back[value=?][title=?]", "From here", "Go back to arriving in The Counting House"
+      assert_select "input.maker-go-back[value=?][title=?]", "From the door", "Go back to just after “ask Maren about the ford”"
+      assert_select "input.maker-go-back[value=?][title=?]", "From here", "Go back to just after “take the ledger”"
     end
   end
 
-  test "From the door goes back to the arrival before this one, and the press is kept" do
+  test "From the door goes back to the turn before this room was walked into, and the press is kept" do
     line = create(:playthrough_maker_line, :done, playthrough: @game)
 
     post playthrough_maker_line_press_path(@game, line), params: { press: "from_the_door" }, as: :turbo_stream
 
     assert_redirected_to playthrough_path(@game)
     assert_equal "from_the_door", line.reload.press
-    assert_equal @yard, @game.reload.current_location
-    assert @here.reload.abandoned?
+    assert_equal [ @yard, @door.scene ], [ @game.reload.current_location, @game.current_scene ]
+    assert @arrived.reload.abandoned?
   end
 
-  test "From here goes back to the arrival the game stands in" do
+  test "From here goes back to the turn just before the line was said" do
     line = create(:playthrough_maker_line, :done, playthrough: @game)
-    @game.update!(current_scene: create(:scene, story: @game.story, location: @house, previous_scene: @game.current_scene))
+    travel 1.minute
+    turn!(@house, "read the ledger")
 
     post playthrough_maker_line_press_path(@game, line), params: { press: "from_here" }
 
@@ -115,9 +157,19 @@ class CheckpointsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ @house, @here.scene ], [ @game.reload.current_location, @game.current_scene ]
   end
 
-  test "an answer with no arrival before it offers no way back, and refuses one" do
+  test "a line said in the room the game opened in offers From here and no door" do
     line = create(:playthrough_maker_line, :done, playthrough: @game)
-    line.update_columns(created_at: @door.created_at - 1.minute)
+    line.update_columns(created_at: @door.created_at)
+
+    get playthrough_path(@game)
+    assert_select "##{line.dom_id_in(:thread)} input.maker-go-back[value=?][title=?]", "From here",
+                  "Go back to just after “ask Maren about the ford”"
+    assert_select "##{line.dom_id_in(:thread)} input.maker-go-back[value=?]", "From the door", count: 0
+  end
+
+  test "an answer with no checkpoint before it offers no way back, and refuses one" do
+    line = create(:playthrough_maker_line, :done, playthrough: @game)
+    line.update_columns(created_at: @opening.created_at - 1.minute)
 
     get playthrough_path(@game)
     assert_select "##{line.dom_id_in(:thread)} .sheet-actions input[type=submit]", count: 2

@@ -126,10 +126,10 @@ class Playthrough::MakerLine < ApplicationRecord
 
   # THE PRESSES THAT PUT THE GAME BACK, on a `done`: each names which of
   # `Playthrough::Checkpoint.here_and_door` it goes back to, as of when the line
-  # was said. A changed room's words show from the next arrival there, so
-  # "From the door" goes back to the arrival before this room's -- walking back
-  # in tells the changed room afresh -- and "From here" to this room's own,
-  # whose arrival paragraph is the old one. The restore is the driver's
+  # was said. "From here" goes back to the turn just before the line. A
+  # changed room's words show from the next arrival there, so "From the door"
+  # goes back to the turn just before this room's arrival -- walking back in
+  # tells the changed room afresh. The restore is the driver's
   # (`Playthrough::Session#press!`); nothing waits on the Maker.
   GOING_BACK = { "from_the_door" => 1, "from_here" => 0 }.freeze
 

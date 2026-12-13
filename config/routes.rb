@@ -90,7 +90,7 @@ Rails.application.routes.draw do
     post "maker_lines", to: "maker_lines#create", as: :maker_lines
     post "maker_lines/seat", to: "maker_lines#seat", as: :maker_seat
 
-    # PUTTING THE GAME BACK AT ONE OF ITS ARRIVALS, from the Maker pane's list.
+    # PUTTING THE GAME BACK AT ONE OF ITS TURNS, from the Maker pane's list.
     # See `CheckpointsController`.
     post "checkpoints/:id/restore", to: "checkpoints#restore", as: :checkpoint_restore
 

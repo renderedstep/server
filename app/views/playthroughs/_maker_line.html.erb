@@ -24,8 +24,8 @@
     else: nothing answers it.
 
     "FROM THE DOOR" AND "FROM HERE" on a `done` put the game back at a
-    checkpoint (`Playthrough::MakerLine::GOING_BACK`), each naming the room it
-    goes back to; `refusal` is why a press of one was not taken, drawn over
+    checkpoint (`Playthrough::MakerLine::GOING_BACK`), each naming the turn it
+    goes back to (`Playthrough::Checkpoint#going_back`); `refusal` is why a press of one was not taken, drawn over
     the buttons it leaves in place (`MakerLinesController#press`), and
     focused: the pressed button is gone with the redraw, so Turbo focuses the
     first `autofocus` in the streams, which the controller sends for the place
@@ -72,8 +72,7 @@
                   word, so the press is a decision the owner can read. %>
               <% label = Playthrough::MakerLine::LABELS.fetch(button) %>
               <% if (checkpoint = maker_line.checkpoint_for(button)) %>
-                <%= form.submit label, class: "maker-go-back",
-                                       title: "Go back to arriving in #{checkpoint.location.name}" %>
+                <%= form.submit label, class: "maker-go-back", title: checkpoint.going_back %>
               <% else %>
                 <%= form.submit button == Playthrough::MakerLine::MAKE_IT_SO ? "#{label}: #{maker_line.reply_proposal}" : label,
                                 class: ("maker-make-it-so" if button == Playthrough::MakerLine::MAKE_IT_SO) %>

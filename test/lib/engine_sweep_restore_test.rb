@@ -67,8 +67,21 @@ class EngineSweepRestoreTest < ActiveSupport::TestCase
     assert_equal :abandoned, error.reason
   end
 
-  test "a step that moved nobody took no checkpoint, and restoring it fails the walk" do
-    steps = [ { "id" => "look", "type" => "look" }, { "restore" => "look" } ]
+  test "a restore to a turn in the middle of a room stands the game as that turn left it" do
+    steps = [ { "type" => "go to the Counting House" },
+              { "id" => "taken", "type" => "take the ledger" },
+              { "type" => "go to the Yard" },
+              { "restore" => "taken",
+                "expect" => { "location" => "The Counting House (realized)", "carrying" => [ "ledger" ], "here" => [] } },
+              { "type" => "go to the Yard", "expect" => { "location" => "The Yard (realized)", "carrying" => [ "ledger" ] } } ]
+    walked = written(steps)
+
+    result = EngineSweep.run([ walked ]).sole
+    assert result.passed?, result.failures.map(&:to_s).join("\n")
+  end
+
+  test "a step that played no turn took no checkpoint, and restoring it fails the walk" do
+    steps = [ { "id" => "nowhere", "type" => "go to the moon" }, { "restore" => "nowhere" } ]
 
     error = assert_raises(EngineSweep::InvalidScript) { EngineSweep::Parity::InProcess.new(:rust).play(written(steps)) }
     assert_match(/took no checkpoint/, error.message)
