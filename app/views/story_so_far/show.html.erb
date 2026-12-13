@@ -1,0 +1,47 @@
+<%# YOUR STORY SO FAR: every line of this game a model drafted, by place and
+    then by person (`Playthrough::StorySoFar`), the owner's lines and the
+    remaining drafts in full, each with keep / edit / rewrite. Only a game that
+    gets writing mode's controls reaches this page (`StorySoFarController`).
+
+    The header is pinned by the layout, like the play page's, so the way back
+    to the game stays at hand on a long story. %>
+<% content_for :header do %>
+  <h1><%= @playthrough.story.title %></h1>
+  <p class="nav">
+    <%= link_to "&larr; back to the game".html_safe, playthrough_path(@playthrough, anchor: "bottom") %>
+    &middot; <%= link_to "all stories", root_path %>
+  </p>
+<% end %>
+
+<h2>Your story so far</h2>
+
+<% if @story.places.empty? %>
+  <p class="empty">No model has written a line of this game yet.</p>
+<% else %>
+  <%# WHICH PLACES STILL HOLD ONLY DRAFTS, at the top where the owner looks
+      first: a first look at the gaps, read off the rows, not a search for
+      them. The app talking, so a `.notice`. %>
+  <% bare = @story.only_drafts %>
+  <div class="notice" id="only_drafts">
+    <% if bare.any? %>
+      <p>Still only drafts here: <%= safe_join(bare.map { |place| link_to(place.name, "##{dom_id(place.location, :story)}") }, ", ") %>.</p>
+    <% else %>
+      <p>Every place holds at least one line of yours.</p>
+    <% end %>
+  </div>
+
+  <% @story.places.each do |place| %>
+    <section class="story-place" id="<%= dom_id(place.location, :story) %>">
+      <h2><%= place.name %></h2>
+      <% if place.only_drafts? %>
+        <p class="only-drafts">only drafts here</p>
+      <% end %>
+      <% place.voices.each do |voice| %>
+        <h3 class="voice"><%= voice.narrator? ? "the narrator" : voice.character.fullname %></h3>
+        <% voice.lines.each do |line| %>
+          <%= render "story_so_far/line", playthrough: @playthrough, line: line %>
+        <% end %>
+      <% end %>
+    </section>
+  <% end %>
+<% end %>

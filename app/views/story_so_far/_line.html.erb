@@ -1,0 +1,24 @@
+<%# locals: (playthrough:, line:) %>
+<%# ONE LINE OF THE STORY SO FAR (`Playthrough::StorySoFar::Line`), drawn as
+    the log draws it: the owner's version in the draft's place with what they
+    did and the draft folded beneath it, or the draft in full marked as one;
+    the check's note only where it found something (`paragraphs/_notes`); and
+    the log's own three controls (`paragraphs/_revise`), which bring the owner
+    back here. A paragraph is a `.turn` and a person's line a `.line`, as in
+    the log, and a paragraph carries the line the player typed for it. %>
+<div class="<%= class_names("story-line", drafted: !line.owned?) %>">
+  <% if line.reply.nil? && line.scene.typed.present? %>
+    <p class="command rr-mask">&gt; <%= line.scene.typed %></p>
+  <% end %>
+  <div class="<%= line.reply ? "line" : "turn" %>"<% if line.owned? %> id="<%= dom_id(line.row) %>"<% end %>><%= line.text %></div>
+  <p class="revision"><%= line.revision || "draft" %></p>
+  <% if line.owned? && line.revision != Playthrough::Paragraph::KEPT %>
+    <details class="draft">
+      <summary><%= line.reply ? "what #{line.reply.character_name} said in the model's draft" : "the model's draft" %></summary>
+      <div class="draft-text"><%= line.draft %></div>
+    </details>
+  <% end %>
+  <%= render "paragraphs/notes", notes: line.row&.notes %>
+  <%= render "paragraphs/revise", playthrough: playthrough, scene: line.scene, paragraph: line.row, reply: line.reply,
+                                  from: "story_so_far" %>
+</div>

@@ -17,6 +17,10 @@
 # `Playthrough::Session#revise_line!`. A person who gave no answer a model
 # wrote in that scene of this game is the engine's `no_draft`, said back the
 # same way -- the engine, not this controller, decides who answered.
+#
+# FROM THE LOG OR FROM THE STORY SO FAR: both pages draw the same controls
+# (`paragraphs/_revise`) and post here, and the owner is sent back to the page
+# they acted on (`#back_to`).
 class ParagraphsController < ApplicationController
   def create
     playthrough = Playthrough.find(params[:playthrough_id])
@@ -31,10 +35,10 @@ class ParagraphsController < ApplicationController
     playthrough = Playthrough.find(params[:playthrough_id])
     scene = playthrough.story.scenes.find(params[:scene_id])
     Playthrough::Session.new(playthrough).revise_paragraph!(scene, params[:revision], params[:text])
-    redirect_to playthrough_path(playthrough, anchor: helpers.dom_id(scene, :paragraph)), status: :see_other
+    redirect_to back_to(playthrough, helpers.dom_id(scene, :paragraph)), status: :see_other
   rescue Playthrough::RustEngine::EngineError => e
-    redirect_to playthrough_path(playthrough, anchor: helpers.dom_id(scene, :paragraph)), status: :see_other,
-                                                                                         alert: "Those words were not kept: #{e.message}."
+    redirect_to back_to(playthrough, helpers.dom_id(scene, :paragraph)), status: :see_other,
+                                                                         alert: "Those words were not kept: #{e.message}."
   end
 
   def revise_line
@@ -42,9 +46,23 @@ class ParagraphsController < ApplicationController
     scene = playthrough.story.scenes.find(params[:scene_id])
     character = Character.find(params[:character_id])
     Playthrough::Session.new(playthrough).revise_line!(scene, character, params[:revision], params[:text])
-    redirect_to playthrough_path(playthrough, anchor: helpers.dom_id(scene, :"line_#{character.id}")), status: :see_other
+    redirect_to back_to(playthrough, helpers.dom_id(scene, :"line_#{character.id}")), status: :see_other
   rescue Playthrough::RustEngine::EngineError => e
-    redirect_to playthrough_path(playthrough, anchor: helpers.dom_id(scene, :"line_#{character.id}")), status: :see_other,
-                                                                                                        alert: "Those words were not kept: #{e.message}."
+    redirect_to back_to(playthrough, helpers.dom_id(scene, :"line_#{character.id}")), status: :see_other,
+                                                                                        alert: "Those words were not kept: #{e.message}."
+  end
+
+  private
+
+  # WHERE THE OWNER ACTED ON THE LINE, at the line's controls: the story so far
+  # when the form says it stood there (`from=story_so_far`,
+  # `StorySoFarController`), the log otherwise. A closed choice, never a URL
+  # the request supplies.
+  def back_to(playthrough, anchor)
+    if params[:from] == "story_so_far"
+      playthrough_story_so_far_path(playthrough, anchor: anchor)
+    else
+      playthrough_path(playthrough, anchor: anchor)
+    end
   end
 end

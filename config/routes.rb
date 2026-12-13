@@ -75,6 +75,11 @@ Rails.application.routes.draw do
     # addressed by the turn and the person. See `ParagraphsController#revise_line`.
     post "paragraphs/:scene_id/lines/:character_id/revision", to: "paragraphs#revise_line", as: :line_revision
 
+    # WRITING MODE: the owner's story so far -- every line of the game by
+    # place and then by person, each with the same three controls, which post
+    # to the two routes above. See `StorySoFarController`.
+    get "story-so-far", to: "story_so_far#show", as: :story_so_far
+
     # THE CAPTAIN'S VERDICT ON ONE TURN, addressed by the turn rather than by a
     # row id -- there is at most one per (playthrough, scene), so recording and
     # amending are the same POST and the play page never has to carry an id it
