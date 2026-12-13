@@ -1,0 +1,11 @@
+<%# THE MAKER PANE'S TOGGLE (`playthroughs/_maker_panel`): one small control in
+    the header's corner, where pocket-kit's feedback button sits on a page
+    with no pane, in that button's quiet style. A link to the pane, so it
+    opens on `:target` without script; with script the pane's controller
+    takes the click (`maker_panel_controller.js#clicked`), keeps
+    `aria-expanded` true while the pane is open, and lights the dot while an
+    answer has come in that the owner has not seen. %>
+<a href="#maker_panel" class="maker-toggle" data-maker-panel-toggle aria-controls="maker_panel" aria-expanded="false"
+   title="The Maker"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none"
+   stroke="currentColor" stroke-width="1.4"><path d="M2 3h12v8H7l-3 3v-3H2z"/></svg><span>Maker</span><span
+   class="maker-toggle-dot" aria-hidden="true"></span></a>

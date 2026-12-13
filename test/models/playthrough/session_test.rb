@@ -141,6 +141,9 @@ class Playthrough::SessionTest < ActiveSupport::TestCase
 
     assert_equal %w[chat direction], [ chat.channel, direction.channel ]
     assert_nil session.talk_to_maker!("  ", "form-2")
+
+    noted = session.talk_to_maker!("the box hides", "form-3", context: { "screen" => "375x667" })
+    assert_equal({ "screen" => "375x667" }, noted.reload.context)
   end
 
   test "the sit-down switch is a session line, and neither it nor a message is taken in an invited player's game" do

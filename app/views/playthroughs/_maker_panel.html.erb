@@ -1,5 +1,11 @@
 <%# locals: (playthrough:) %>
-<%# THE CHAT PANEL: a conversation with the Maker, beside the story.
+<%# THE MAKER PANE: a conversation with the Maker, slid in from the right edge
+    over the play page. The owner's call of 2026-12-13, from the phone: the
+    feedback button becomes "a full chat pane that can slide in from the
+    right", and everything typed in it goes to the Maker, who answers story
+    talk and takes app bugs and notes alike. So where there is a pane there is
+    no feedback button (the layout's corner), and each message carries the
+    screen it was sent from, as the button's notes did.
 
     A THREAD, NEWEST AT THE FOOT, OF EVERY LINE OF THIS GAME from either door
     -- the `//` lines typed in play, the messages typed here, the sit-down
@@ -10,36 +16,58 @@
     and it is drawn by its own broadcast like a `//` line is, into
     `Playthrough::MakerLine::THREAD`.
 
-    ONLY IN A GAME NOBODY WAS INVITED TO (`Playthrough::MakerLine.taken_in?`);
-    the play page does not render this anywhere else.
+    ONLY WHERE THE MAKER IS ON (`Playthrough::MakerLine.paned?`): a game
+    nobody was invited to, on a copy with a letterbox. The play page draws
+    neither this nor its toggle anywhere else.
+
+    THE SCREEN IT WAS SENT FROM. The form's device and replay fields are
+    empty in the page and filled as it is sent, from pocket-kit's own browser
+    core (`maker_panel_controller.js#describe`); the field names are the
+    feedback form's, so the server checks them with pocket-kit's own rules
+    (`Playthrough::MakerLine::Context`).
 
     OUTSIDE `#turn_log`, because the end of every turn replaces that element,
     and a half-typed message must not go with it; and outside the play
     controller's scope, because what it does with a submission (echo it as a
-    turn, or say it was not taken) is a turn's, not a message's. The panel's
+    turn, or say it was not taken) is a turn's, not a message's. The pane's
     own controller clears its box and says when a message was not taken.
 
-    WHERE IT SITS is the stylesheet's: in the right-hand gutter on a wide
-    screen, stacked under the log on a narrow one, where it starts folded so
-    the foot of the page is still the turn the player is reading. %>
-<details class="maker-panel" id="maker_panel" data-controller="maker-panel"
-         data-action="turbo:submit-end->maker-panel#acknowledge toggle->maker-panel#toFoot">
-  <summary>The Maker</summary>
-  <div class="maker-panel-body">
-    <%= render "playthroughs/maker_seat", playthrough: playthrough %>
-    <div class="maker-thread" id="<%= Playthrough::MakerLine::THREAD %>" data-maker-panel-target="thread">
-      <p class="empty maker-empty">Nothing said yet. Think something through here; a line beginning // is a direction.</p>
-      <%= render partial: "playthroughs/maker_line", collection: playthrough.maker_lines.order(:id), as: :maker_line,
-                 locals: { place: :thread } %>
-    </div>
-    <p class="alert" data-maker-panel-target="rejected" hidden>That message was not taken. Send it again.</p>
-    <%= form_with url: playthrough_maker_lines_path(playthrough), class: "maker-say" do |form| %>
-      <%= render "turns/request_token", token: SecureRandom.uuid %>
-      <%= text_field_tag :line, nil, id: "maker_line_field", autocomplete: "off",
-                                     placeholder: "think it through (// to direct)",
-                                     aria: { label: "A message to the Maker" },
-                                     data: { maker_panel_target: "field" } %>
-      <%= form.submit "Send" %>
-    <% end %>
+    OPENED BY ITS TOGGLE (`playthroughs/_maker_toggle`, in the header) and
+    closed by its close control, a swipe right, or Escape. Without script the
+    toggle and the close are links to `#maker_panel` and away from it, and
+    the stylesheet opens the pane on `:target`. %>
+<aside class="maker-panel" id="maker_panel" aria-label="The Maker" tabindex="-1" data-controller="maker-panel"
+       data-action="turbo:submit-end->maker-panel#acknowledge
+                    click@document->maker-panel#clicked
+                    keydown@document->maker-panel#key
+                    keydown->maker-panel#hold
+                    touchstart->maker-panel#touchstart
+                    touchend->maker-panel#touchend
+                    resize@window->maker-panel#fit">
+  <div class="maker-pane-head">
+    <h2>The Maker</h2>
+    <a href="#" class="maker-pane-close" data-maker-panel-close aria-label="Close the Maker">&times;</a>
   </div>
-</details>
+  <%= render "playthroughs/maker_seat", playthrough: playthrough %>
+  <div class="maker-thread" id="<%= Playthrough::MakerLine::THREAD %>" data-maker-panel-target="thread">
+    <p class="empty maker-empty">Nothing said yet. Think something through here, or tell the Maker what is wrong with the app; a line beginning // is a direction.</p>
+    <%= render partial: "playthroughs/maker_line", collection: playthrough.maker_lines.order(:id), as: :maker_line,
+               locals: { place: :thread } %>
+  </div>
+  <p class="alert" data-maker-panel-target="rejected" hidden>That message was not taken. Send it again.</p>
+  <%= form_with url: playthrough_maker_lines_path(playthrough), class: "maker-say",
+                data: { action: "maker-panel#describe" } do |form| %>
+    <%= render "turns/request_token", token: SecureRandom.uuid %>
+    <% PocketKit::Feedback::DEVICE_FIELDS.each_key do |field| %>
+      <%= hidden_field_tag "device[#{field}]", "", id: nil, data: { maker_panel_target: "device", field: field } %>
+    <% end %>
+    <% if PocketKit::Replay.enabled? %>
+      <%= hidden_field_tag :replay, "", id: nil, data: { maker_panel_target: "replay" } %>
+    <% end %>
+    <%= text_field_tag :line, nil, id: "maker_line_field", autocomplete: "off",
+                                   placeholder: "think it through (// to direct)",
+                                   aria: { label: "A message to the Maker" },
+                                   data: { maker_panel_target: "field" } %>
+    <%= form.submit "Send" %>
+  <% end %>
+</aside>

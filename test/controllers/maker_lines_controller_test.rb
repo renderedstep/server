@@ -8,9 +8,20 @@ require "turbo/broadcastable/test_helper"
 class MakerLinesControllerTest < ActionDispatch::IntegrationTest
   include Turbo::Broadcastable::TestHelper
 
+  Letterbox = Playthrough::MakerLine::Letterbox
+
+  # The Maker is on: a letterbox is named, so the play page has the pane.
   setup do
     @game = create(:playthrough, :in_scene)
     @game.current_scene.update!(description: "The kitchen is warm and close.")
+    @letterbox = Pathname.new(Dir.mktmpdir("letterbox"))
+    @env = ENV.to_h.slice(Letterbox::VARIABLE, "FEEDBACK_COMMAND")
+    ENV[Letterbox::VARIABLE] = @letterbox.to_s
+  end
+
+  teardown do
+    [ Letterbox::VARIABLE, "FEEDBACK_COMMAND" ].each { |name| @env.key?(name) ? ENV[name] = @env[name] : ENV.delete(name) }
+    FileUtils.remove_entry(@letterbox)
   end
 
   test "a // line is kept and drawn over the cable, and no turn is enqueued" do
@@ -150,16 +161,16 @@ class MakerLinesControllerTest < ActionDispatch::IntegrationTest
     assert_nil other.reload.press
   end
 
-  # THE CHAT PANEL.
+  # THE MAKER PANE.
 
-  test "the panel's thread draws every line of the game from either door, and the log only the directions" do
+  test "the pane's thread draws every line of the game from either door, and the log only the directions" do
     direction = create(:playthrough_maker_line, :done, playthrough: @game)
     chat = create(:playthrough_maker_line, :talk, playthrough: @game)
     seat = create(:playthrough_maker_line, :session, playthrough: @game)
 
     get playthrough_path(@game)
 
-    assert_select "details.maker-panel#maker_panel", count: 1 do
+    assert_select "aside.maker-panel#maker_panel[data-controller=maker-panel]", count: 1 do
       assert_select "##{Playthrough::MakerLine::THREAD} > aside.maker-line", count: 3
       assert_select "##{direction.dom_id_in(:thread)} p.maker-said", text: "// there should be a window over the stove"
       assert_select "##{chat.dom_id_in(:thread)} p.maker-said", text: chat.text
@@ -169,6 +180,82 @@ class MakerLinesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".log aside.maker-line", count: 1
     assert_select ".log ##{direction.dom_id_in(:log)}"
     assert_select "#turn_log .maker-panel", count: 0
+    assert_select ".reader .maker-panel", count: 0
+  end
+
+  # The owner's call: the feedback button becomes the pane, so where there is
+  # a pane its toggle takes the button's corner and there is no button.
+  test "the pane's toggle takes the header's corner, and the feedback button is not drawn" do
+    ENV["FEEDBACK_COMMAND"] = "/bin/true"
+
+    get playthrough_path(@game)
+
+    assert_select "header.page-header a.maker-toggle[href='#maker_panel'][aria-controls=maker_panel]", count: 1
+    assert_select "#pocket_kit_feedback", count: 0
+    assert_select ".pk-feedback", count: 0
+  end
+
+  test "a copy with no letterbox has no pane, keeps the feedback button, and takes no message" do
+    ENV.delete(Letterbox::VARIABLE)
+    ENV["FEEDBACK_COMMAND"] = "/bin/true"
+
+    get playthrough_path(@game)
+    assert_select ".maker-panel", count: 0
+    assert_select ".maker-toggle", count: 0
+    assert_select "header.page-header #pocket_kit_feedback dialog.pk-feedback-dialog", count: 1
+
+    post playthrough_maker_lines_path(@game), params: { line: "hello", request_token: "t-1" }, as: :turbo_stream
+    assert_response :not_found
+    post playthrough_maker_seat_path(@game), params: { move: "sit_down", request_token: "t-1" }, as: :turbo_stream
+    assert_response :not_found
+    assert_equal 0, @game.maker_lines.count
+  end
+
+  test "the pane's form carries pocket-kit's device fields and its replay, empty until it is sent" do
+    get playthrough_path(@game)
+
+    assert_select "#maker_panel form.maker-say[data-action='maker-panel#describe']" do
+      PocketKit::Feedback::DEVICE_FIELDS.each_key do |field|
+        assert_select "input[type=hidden][name=?][value=''][data-maker-panel-target=device][data-field=?]",
+                      "device[#{field}]", field.to_s
+      end
+      assert_select "input[type=hidden][name=replay][value=''][data-maker-panel-target=replay]"
+    end
+  end
+
+  test "a message from the pane keeps the screen it was sent from, and posts it under context" do
+    replays = Dir.mktmpdir("replays")
+    directory = PocketKit.replay.directory
+    PocketKit.replay.directory = replays
+    replay = [ { "type" => 4, "timestamp" => 1, "data" => {} }, { "type" => 2, "timestamp" => 2, "data" => {} } ]
+
+    post playthrough_maker_lines_path(@game),
+         params: { line: "the box hides under the keyboard", request_token: "t-1", replay: replay.to_json,
+                   device: { screen: "375x667", viewport: "375x524", visual_viewport: "375x346",
+                             standalone: "true", color_scheme: "dark" } },
+         as: :turbo_stream
+
+    assert_response :success
+    line = @game.maker_lines.sole
+    context = line.context
+    assert_equal({ "screen" => "375x667", "viewport" => "375x524", "visual_viewport" => "375x346",
+                   "standalone" => "true", "color_scheme" => "dark" }, context.except("replay"))
+    assert_equal File.join(replays, "#{context.dig('replay', 'id')}.json"), context.dig("replay", "path")
+    assert_equal replay, JSON.parse(File.read(context.dig("replay", "path")))
+    assert_equal "/pocket-kit/replays/#{context.dig('replay', 'id')}", context.dig("replay", "viewer")
+    assert_equal context, JSON.parse(Letterbox.line_path(line).read)["context"]
+  ensure
+    PocketKit.replay.directory = directory
+    FileUtils.remove_entry(replays) if replays
+  end
+
+  test "a // line from the command bar carries no context" do
+    post playthrough_turns_path(@game), params: { command: "// a window", request_token: "t-1" }, as: :turbo_stream
+
+    line = @game.maker_lines.sole
+    assert_nil line.context
+    assert_includes JSON.parse(Letterbox.line_path(line).read), "context"
+    assert_nil JSON.parse(Letterbox.line_path(line).read)["context"]
   end
 
   test "a game somebody was invited to has no panel and takes no message" do

@@ -1,4 +1,4 @@
-# THE PLAY PAGE'S CHAT PANEL AND THE PRESSES ON THE MAKER'S ANSWERS. Nothing
+# THE PLAY PAGE'S MAKER PANE AND THE PRESSES ON THE MAKER'S ANSWERS. Nothing
 # here plays a turn or asks a model anything: every action keeps a
 # `Playthrough::MakerLine` row through the driver (`Playthrough::Session`) or
 # the row itself, posts it to the letterbox, and draws it.
@@ -12,15 +12,19 @@
 class MakerLinesController < ApplicationController
   before_action :set_playthrough
 
-  # A MESSAGE FROM THE CHAT PANEL: a chat line, or a direction when it begins
+  # A MESSAGE FROM THE CHAT PANE: a chat line, or a direction when it begins
   # with `//`. The answer spends the page's submission tokens, as a turn's does
   # (`turns/create.turbo_stream`), and names the line in the same header, so
-  # the panel clears its box only for the line that was taken. A game somebody
-  # was invited to has no panel and takes nothing here.
+  # the pane clears its box only for the line that was taken. It carries what
+  # the owner's screen said as it was sent (`Playthrough::MakerLine::Context`).
+  # Where the page draws no pane -- a game somebody was invited to, or a copy
+  # with no letterbox (`Playthrough::MakerLine.paned?`) -- nothing is taken here.
   def create
-    return head(:not_found) unless Playthrough::MakerLine.taken_in?(@playthrough)
+    return head(:not_found) unless Playthrough::MakerLine.paned?(@playthrough)
 
-    maker_line = Playthrough::Session.new(@playthrough).talk_to_maker!(params[:line], params[:request_token])
+    context = Playthrough::MakerLine::Context.from(params, viewer: ->(id) { pocket_kit.replay_path(id) })
+    maker_line = Playthrough::Session.new(@playthrough).talk_to_maker!(params[:line], params[:request_token],
+                                                                       context: context)
     return redirect_to(playthrough_path(@playthrough, anchor: "maker_panel")) if maker_line.nil?
 
     maker_line.broadcast_drawn! if maker_line.previously_new_record?
@@ -33,7 +37,7 @@ class MakerLinesController < ApplicationController
   # THE SIT-DOWN SWITCH. The form names the move it offers, so a resend cannot
   # flip it twice; a move it is already in writes nothing and only redraws it.
   def seat
-    return head(:not_found) unless Playthrough::MakerLine.taken_in?(@playthrough)
+    return head(:not_found) unless Playthrough::MakerLine.paned?(@playthrough)
 
     maker_line = Playthrough::Session.new(@playthrough).switch_seat!(params[:move], params[:request_token])
     maker_line.broadcast_drawn! if maker_line&.previously_new_record?

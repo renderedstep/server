@@ -9,7 +9,9 @@
 # GATED TWICE. Absent and 404 unless `FEEDBACK_COMMAND` is set, and absent and
 # 404 unless `Playthrough::Debug.enabled?` -- the app's one answer to "is the
 # person at this keyboard the one building the game" -- so a player handed a
-# playthrough link is not shown it.
+# playthrough link is not shown it. And not drawn on a play page with the
+# Maker pane (`Playthrough::MakerLine.paned?`): there the pane is where a note
+# about the app goes, and its toggle takes the button's corner.
 #
 # ON A GAME SCREEN the playthrough's id rides with the form and the room is
 # looked up here, so the page cannot put anything else in the message: no
@@ -51,8 +53,10 @@ PocketKit.configure do |config|
   config.errors.sent_exit_codes = [ 0, 3 ]
 
   # A SESSION REPLAY -- about the last 30 seconds of the page, held in memory
-  # by pocket-kit's rrweb recorder -- rides with a feedback note or a page
-  # error report, and with nothing else. The layout's pocket_kit_replay_tag is
+  # by pocket-kit's rrweb recorder -- rides with a feedback note, a page error
+  # report, or a message from the Maker pane (`Playthrough::MakerLine::Context`,
+  # which saves it with pocket-kit's own `Replay.store`), and with nothing
+  # else. The layout's pocket_kit_replay_tag is
   # absent wherever neither of the two above could send, so with no command
   # set nothing is recorded. Typed text stays masked (`show_typed_text` is
   # left false): rrweb masks every input, textarea and select, and the views

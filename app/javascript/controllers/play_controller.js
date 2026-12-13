@@ -177,12 +177,14 @@ export default class extends Controller {
   // So focus is restored here instead, with `preventScroll`, and a player who
   // scrolled up to re-read something stays where they are.
   //
-  // Never out of the chat panel: a turn landing while the owner is typing to
-  // the Maker leaves the cursor where they are typing.
+  // Never out of the Maker pane, nor behind it while it is open: a turn
+  // landing while the owner is typing to the Maker, or reading its answer,
+  // leaves the cursor where it was.
   refocus() {
     if (!this.hasCommandTarget) return
     if (document.activeElement === this.commandTarget) return
     if (document.activeElement?.closest?.(".maker-panel")) return
+    if (document.querySelector(".maker-panel[data-open]")) return
 
     this.commandTarget.focus({ preventScroll: true })
   }
