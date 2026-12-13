@@ -36,6 +36,16 @@ import { Controller } from "@hotwired/stimulus"
 // browser reflows the columns, and the reader keeps its place by the first
 // paragraph on the page it was on.
 //
+// THE DOCK IS FOR THE NEWEST TURN ONLY. "The command bar should only be there
+// on the latest turn. You can't take actions on previous turns" -- the
+// owner's call. On a page before the newest turn's block the shell is marked
+// `reader-past` and the layout hides the dock (the box, the receipt, a saved
+// turn's button); the pages take its height, so the resize lays them out
+// again and the reader keeps its paragraph. The newest turn is the last
+// `.entry` or the turn in flight; a `//` line or a refusal after it is read
+// with it, and on a game with nothing but its opening the preface counts too,
+// since the player has taken no turn to be behind.
+//
 // WITHOUT SCRIPT NONE OF THIS RUNS: `html.paged` is set here, so the page is
 // the scrolling log, the box under it, and nothing to page.
 //
@@ -43,6 +53,8 @@ import { Controller } from "@hotwired/stimulus"
 // `test/javascript/reader_controller_test.rb` can drive this file in a real
 // browser with nothing but a stand-in `Controller`.
 const BLOCK = ".log > .entry, .log > .maker-line, [data-reader-block]"
+// A block that is a turn, as against a `//` line or a notice read with one.
+const TURN = ".log > .entry, [data-reader-block=pending]"
 const ANCHOR = ".para, p, li, blockquote, h2, h3, form, .sheet-line, .sheet, .notice, .entry"
 // Prose a model wrote as one run of text, paragraphs apart by a blank line.
 const SPLIT = ".preface, .turn, .line"
@@ -67,6 +79,7 @@ export default class extends Controller {
     this.blocks = []
     this.keys = []
     this.starts = []
+    this.current = 0
     this.anchors = []
     this.position = null
     this.jump = false
@@ -116,6 +129,7 @@ export default class extends Controller {
     this.element.removeEventListener("focusin", this.focused)
     this.flow?.removeEventListener("scroll", this.scrolled)
     this.root.classList.remove("paged", "paged-short")
+    this.element.classList.remove("reader-past")
     this.root.style.removeProperty("--reader-top")
     this.root.style.removeProperty("--reader-height")
     if (this.bar) this.bar.hidden = true
@@ -335,6 +349,10 @@ export default class extends Controller {
       this.keys = [ "" ]
       this.starts = [ 0 ]
     }
+    // The first block the dock is shown on: the newest turn's.
+    const turn = this.blocks.findLastIndex((block) => block.matches(TURN))
+    const opening = this.blocks.slice(0, turn).every((block) => block.dataset.readerBlock === "preface")
+    this.current = turn < 0 || opening ? 0 : turn
     this.anchors = [ ...flow.querySelectorAll(ANCHOR) ]
       .map((element) => [ element, this.pageOf(element) ])
       .filter(([ , page ]) => page !== null)
@@ -360,8 +378,14 @@ export default class extends Controller {
     this.mark(index)
   }
 
-  // The marker, the ends of the book, and "newest" only away from it.
+  // The dock only from the newest turn on; the marker, the ends of the book,
+  // and "newest" only away from it. A box that had focus as its page went
+  // is let go, so the arrow keys turn pages rather than talking to nothing.
   mark(index) {
+    const past = index < this.current
+    this.element.classList.toggle("reader-past", past)
+    if (past && document.activeElement?.closest?.(".reader-dock")) document.activeElement.blur()
+
     if (!this.bar) return
 
     const marker = this.bar.querySelector(".reader-marker")
