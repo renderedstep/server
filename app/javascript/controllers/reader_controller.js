@@ -48,6 +48,25 @@ import { Controller } from "@hotwired/stimulus"
 // count does not move. When the keyboard goes the hold is let go, and since
 // nothing was laid out again the reader is on the page it was on.
 //
+// THE KEYBOARD COMES IN TWO SHAPES, and the shell has to know it in both. In
+// Safari in a tab the layout viewport keeps its height and only the visual
+// one shrinks and pans down, so the keyboard is `innerHeight` less the
+// visible height. In the home-screen app (the owner's iPhone, iOS 18.7, on
+// 2026-12-13) the layout viewport shrinks with it -- both 375x346 -- so that
+// difference is 0, yet iOS has already scrolled the document 301px, to show
+// the field where it stood on the 667px screen. Measured against `innerHeight`
+// the keyboard was nothing: the hold never came, so the book was laid out
+// again to 346px, and the shell stayed at the layout top, 301px above the
+// screen, its last 45px -- the box -- "at the top of the screen" with nothing
+// under it. So the keyboard is measured against the tallest height seen at
+// this width as well, counted only while a field has focus on a touch screen,
+// since a desktop window made shorter is not a keyboard.
+//
+// AND THE DOCUMENT DOES NOT SCROLL. The shell is fixed and the document has
+// nothing of its own to show, so whatever scrolled it (iOS revealing a field,
+// in either shape) is undone, and the visible area and the shell meet at the
+// top. Should iOS not let it go, the shell still follows the visible area down.
+//
 // THE DOCK IS FOR THE NEWEST TURN ONLY. "The command bar should only be there
 // on the latest turn. You can't take actions on previous turns" -- the
 // owner's call. On a page before the newest turn's block the shell is marked
@@ -83,6 +102,9 @@ const TAP = 10
 // px of visible height under which the header folds to one line: an iPhone
 // with its keyboard up, not one without it.
 const SHORT = 480
+// A screen with a mouse or trackpad has a keyboard of its own, not one that
+// comes up over the page (`maker_panel_controller.js` asks the same).
+const FINE = "(hover: hover) and (pointer: fine)"
 
 export default class extends Controller {
   connect() {
@@ -100,6 +122,7 @@ export default class extends Controller {
     this.position = null
     this.jump = false
     this.held = null
+    this.tallest = null
 
     for (const name of [ "fit", "changed", "key", "click", "touchstart", "touchend", "focused", "scrolled" ]) {
       this[name] = this[name].bind(this)
@@ -113,6 +136,7 @@ export default class extends Controller {
     this.viewport?.addEventListener("resize", this.fit)
     this.viewport?.addEventListener("scroll", this.fit)
     window.addEventListener("resize", this.fit)
+    window.addEventListener("scroll", this.fit)
     document.addEventListener("keydown", this.key)
     this.element.addEventListener("click", this.click)
     this.element.addEventListener("touchstart", this.touchstart, { passive: true })
@@ -139,6 +163,7 @@ export default class extends Controller {
     this.viewport?.removeEventListener("resize", this.fit)
     this.viewport?.removeEventListener("scroll", this.fit)
     window.removeEventListener("resize", this.fit)
+    window.removeEventListener("scroll", this.fit)
     document.removeEventListener("keydown", this.key)
     this.element.removeEventListener("click", this.click)
     this.element.removeEventListener("touchstart", this.touchstart)
@@ -275,17 +300,33 @@ export default class extends Controller {
 
   // --- the shell ---------------------------------------------------------
 
-  // The shell's top and height are the visual viewport's. Never lower than
-  // the keyboard took it: pulled past the bottom, iOS grows `offsetTop` by the
-  // pull as well (`viewport_pin_controller.js` has the measurement).
+  // The shell's top and height are the visual viewport's, with the document
+  // first put back at its top. Never lower than the keyboard took it: pulled
+  // past the bottom, iOS grows `offsetTop` by the pull as well
+  // (`viewport_pin_controller.js` has the measurement).
   fit() {
+    if (window.scrollY > 0) window.scrollTo(window.scrollX, 0)
     const height = this.viewport ? this.viewport.height : window.innerHeight
-    const keyboard = Math.max(0, window.innerHeight - height)
+    const keyboard = this.keyboard(height)
     const top = this.viewport ? Math.min(Math.max(0, this.viewport.offsetTop), keyboard) : 0
     this.hold(keyboard > 0 && (this.viewport?.scale ?? 1) === 1)
     this.root.style.setProperty("--reader-top", `${top}px`)
     this.root.style.setProperty("--reader-height", `${height}px`)
     this.root.classList.toggle("paged-short", height < SHORT)
+  }
+
+  // How much of the screen the keyboard has, in either shape: what the
+  // layout viewport has over the visible area, or -- where the layout
+  // viewport shrank with it -- what the tallest height seen at this width
+  // has, while a field is focused on a touch screen.
+  keyboard(height) {
+    const width = window.innerWidth
+    if (this.tallest?.width !== width) this.tallest = { width, height: window.innerHeight }
+    this.tallest.height = Math.max(this.tallest.height, window.innerHeight)
+
+    const touch = !window.matchMedia?.(FINE).matches
+    const resized = touch && this.typing(document.activeElement) ? this.tallest.height - height : 0
+    return Math.max(0, window.innerHeight - height, resized)
   }
 
   // The flow's height from before the keyboard came, read before the shell
