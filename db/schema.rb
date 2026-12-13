@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_203529) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_214451) do
   create_table "artworks", force: :cascade do |t|
     t.string "subject_type", null: false
     t.integer "subject_id", null: false
@@ -378,6 +378,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_203529) do
     t.index ["playthrough_id"], name: "index_playthrough_blows_on_playthrough_id"
     t.index ["scene_id"], name: "index_playthrough_blows_on_scene_id"
     t.index ["target_id"], name: "index_playthrough_blows_on_target_id"
+  end
+
+  create_table "playthrough_checkpoints", force: :cascade do |t|
+    t.integer "playthrough_id", null: false
+    t.integer "location_id", null: false
+    t.integer "scene_id"
+    t.datetime "story_timestamp"
+    t.json "payload", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["playthrough_id", "id"], name: "index_playthrough_checkpoints_on_playthrough"
   end
 
   create_table "playthrough_commands", force: :cascade do |t|

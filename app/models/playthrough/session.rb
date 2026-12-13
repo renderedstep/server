@@ -144,6 +144,13 @@ class Playthrough::Session
     # defect `Location#time_since_last_visit` used to have, one layer up.
     location.mark_protagonist_visit!(story.clock)
 
+    # AND THE OPENING IS AN ARRIVAL, so it is the game's first checkpoint
+    # (`Playthrough::Checkpoint`): the place a restore can always go back to.
+    # Every later one is taken after the line that moved the party
+    # (`Playthrough::RustEngine.arrived!`). Nobody else holds this game yet,
+    # so no lock is needed.
+    Playthrough::Checkpoint.take!(playthrough)
+
     Start.new(playthrough: playthrough, refusal: nil)
   end
 

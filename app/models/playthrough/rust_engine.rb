@@ -144,9 +144,11 @@ module Playthrough::RustEngine
   # the engine's document, parsed; the block receives prose as it streams.
   def self.submit(playthrough, line, request_token, &block)
     document = replay_document || models
+    from = standing_in(playthrough)
     answer = JSON.parse(extension.submit(database, playthrough.id, line, request_token, document.to_json, &block))
     replayed!(answer["replay"]) if answer.key?("replay")
     stood!(playthrough)
+    arrived!(playthrough, from) unless answer["error"]
     answer
   ensure
     # The engine wrote on another connection: nothing this one cached is true.
@@ -168,9 +170,11 @@ module Playthrough::RustEngine
     replay = replay_document
     unwritten = replay ? replay.fetch(:unwritten, false) : model_configured?
     document = replay || (unwritten ? models : NO_MODELS)
+    from = standing_in(playthrough)
     answer = JSON.parse(extension.act(database, playthrough.id, request_token, unwritten, document.to_json, &block))
     replayed!(answer["replay"]) if answer.key?("replay")
     stood!(playthrough)
+    arrived!(playthrough, from) unless answer["error"]
     answer
   ensure
     ActiveRecord::Base.connection.clear_query_cache
@@ -430,8 +434,10 @@ module Playthrough::RustEngine
   # standing in for what a person answers when it is a conversation. The
   # engine sweep's typed steps; no front end plays this way.
   def self.play(playthrough, line, decision: nil)
+    from = standing_in(playthrough)
     answer = JSON.parse(extension.play(database, playthrough.id, line, decision))
     stood!(playthrough)
+    arrived!(playthrough, from) unless answer["error"]
     answer
   ensure
     ActiveRecord::Base.connection.clear_query_cache
@@ -447,6 +453,24 @@ module Playthrough::RustEngine
     ActiveRecord::Base.connection.clear_query_cache
     game = Playthrough.find_by(id: playthrough.id)
     Playthrough::Visit.record!(game, game&.current_location)
+  end
+
+  # THE ROOM THE GAME STANDS IN BEFORE A LINE IS HANDED OVER, read fresh, so
+  # `.arrived!` can tell afterwards whether the line moved the party.
+  def self.standing_in(playthrough)
+    ActiveRecord::Base.connection.clear_query_cache
+    Playthrough.where(id: playthrough.id).pick(:current_location_id)
+  end
+
+  # A LINE THAT LEFT THE PARTY IN ANOTHER ROOM IS AN ARRIVAL, and every arrival
+  # is kept as a `Playthrough::Checkpoint`. Asked only of a line the engine
+  # answered without an error, after the visit, from the room the game stood
+  # in before it (`.standing_in`). A look, a refusal and a redelivered line
+  # leave the party where it was and take nothing.
+  def self.arrived!(playthrough, from)
+    ActiveRecord::Base.connection.clear_query_cache
+    now = Playthrough.where(id: playthrough.id).pick(:current_location_id)
+    Playthrough::Checkpoint.take!(playthrough) if now && now != from
   end
 
   # WHAT A FRONT END'S PANELS SHOW BETWEEN TURNS, as the engine reads it off

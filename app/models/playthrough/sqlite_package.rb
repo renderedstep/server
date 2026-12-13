@@ -23,10 +23,14 @@ class Playthrough::SqlitePackage
   METADATA_SUFFIX = ".meta.json"
   DIRECTORY = Rails.root.join("tmp/playthrough-packages")
 
-  # Tables that belong to this playthrough by `playthrough_id`.
+  # Tables that belong to this playthrough by `playthrough_id`. The closed list
+  # of what a game's own state is: `Playthrough::Checkpoint` sorts every table
+  # on it by what a restore does with its rows, and a table added here and not
+  # sorted there fails that model's test.
   PLAYTHROUGH_TABLES = %w[
     playthrough_beats
     playthrough_blows
+    playthrough_checkpoints
     playthrough_commands
     playthrough_drifts
     playthrough_due_endings
