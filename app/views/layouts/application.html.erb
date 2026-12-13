@@ -485,6 +485,12 @@
          finished turn is laid out on, and nothing reflows as it lands. */
       html.paged .reader-dock { order: 4; padding: .4rem 0 .6rem; min-height: 2.75rem; }
       html.paged .reader-dock .notice { margin: 0 0 .5rem; }
+      /* AN EARLIER TURN IS READ, NOT ANSWERED. The owner's call: "The command
+         bar should only be there on the latest turn. You can't take actions on
+         previous turns". The reader marks the shell `reader-past` on any page
+         before the newest turn's block, the dock goes, and its height is
+         given to the pages. */
+      html.paged .reader.reader-past .reader-dock { display: none; }
 
       /* THE PAGES: one column as wide as the flow (the reader sets its width
          in px), as tall as the space between header and bar, and every column

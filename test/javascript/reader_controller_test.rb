@@ -60,6 +60,19 @@ class ReaderControllerTest < ActiveSupport::TestCase
     assert_operator result["streamPages"], :>, 1, "the streamed prose should run on to a second page"
   end
 
+  test "the dock is there on the newest turn only, and its room goes to the pages" do
+    result = run_harness
+    assert result["dockAtNewest"], "no box on the newest turn: #{result}"
+    refute result["dockOnEarlier"], "the box is offered on an earlier turn: #{result}"
+    assert result["boxLetGo"], "the hidden box kept focus"
+    assert result["pagesGrew"], "the pages did not take the dock's room: #{result}"
+    assert_equal "scene_1", result["earlierKept"], "the reflow moved the reader off the turn: #{result}"
+    assert_equal 1, result["arrowWhileHidden"], "an arrow did not turn the page with the box hidden"
+    assert result["dockAfterNewest"], "the jump to the newest did not bring the box back"
+    assert result["pagesBack"], "the pages did not give the room back: #{result}"
+    assert result["dockOnOpeningPreface"], "a game with only its opening hid the box on the preface"
+  end
+
   test "a shorter page keeps the reader on the paragraph they were reading" do
     result = run_harness
     assert result["anchorKept"], "resizing lost the reader's place: #{result}"
@@ -187,6 +200,26 @@ class ReaderControllerTest < ActiveSupport::TestCase
           out.afterStream = page()
           out.streamPages = reader.total - reader.starts.at(-1)
 
+          // The dock on the newest turn only, its height given to the pages.
+          const dock = document.querySelector(".reader-dock")
+          const docked = () => getComputedStyle(dock).display !== "none"
+          out.dockAtNewest = docked()
+          const tall = flow().clientHeight
+          box.focus()
+          reader.show(reader.starts[1])
+          await settle()
+          out.dockOnEarlier = docked()
+          out.boxLetGo = document.activeElement !== box
+          out.pagesGrew = flow().clientHeight > tall
+          out.earlierKept = reader.keys[reader.blockAt(page())]
+          const before = page()
+          key(document.body, "ArrowRight")
+          out.arrowWhileHidden = page() - before
+          reader.newest()
+          await settle()
+          out.dockAfterNewest = docked()
+          out.pagesBack = flow().clientHeight === tall
+
           // Read the second paragraph of the long turn, then shrink the pages.
           const second = paras[2]
           reader.show(reader.pageOf(second))
@@ -194,6 +227,14 @@ class ReaderControllerTest < ActiveSupport::TestCase
           document.querySelector(".reader-pages").style.flex = "0 0 160px"
           await settle()
           out.anchorKept = Boolean(anchor) && reader.pageOf(anchor) === page()
+
+          // A game with nothing but its opening: the preface is not behind.
+          document.querySelector(".reader-pages").style.flex = ""
+          for (const gone of document.querySelectorAll('[data-reader-key="scene_2"], [data-reader-key="scene_3"], [data-reader-block="pending"], #stream')) gone.remove()
+          await settle()
+          reader.show(0)
+          await settle()
+          out.dockOnOpeningPreface = docked()
         } catch (error) {
           out.error = String(error && error.stack || error)
         }
