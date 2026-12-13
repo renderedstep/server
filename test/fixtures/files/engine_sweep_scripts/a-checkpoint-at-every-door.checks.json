@@ -1,0 +1,47 @@
+{
+  "script": "a-checkpoint-at-every-door",
+  "doctor": {
+    "headline": "playable, 3 warnings",
+    "findings": [
+      [
+        "room_without_a_layout",
+        "warning",
+        "\"The Yard\" has no layout: nobody can be given a spot in it, so what is within reach there cannot be measured",
+        "manual"
+      ],
+      [
+        "room_without_a_layout",
+        "warning",
+        "\"The Counting House\" has no layout: nobody can be given a spot in it, so what is within reach there cannot be measured",
+        "manual"
+      ],
+      [
+        "room_without_a_layout",
+        "warning",
+        "\"The Back Lane\" has no layout: nobody can be given a spot in it, so what is within reach there cannot be measured",
+        "manual"
+      ]
+    ]
+  },
+  "audit": {
+    "headline": "3 scenes, nothing to report",
+    "flags": [],
+    "unjudged": [
+      [
+        "third_person_protagonist",
+        1000000001,
+        "this story has no protagonist on record, so there is no name to check the narration against"
+      ],
+      [
+        "third_person_protagonist",
+        1000000002,
+        "this story has no protagonist on record, so there is no name to check the narration against"
+      ],
+      [
+        "third_person_protagonist",
+        1000000003,
+        "this story has no protagonist on record, so there is no name to check the narration against"
+      ]
+    ]
+  }
+}

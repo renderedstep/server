@@ -50,7 +50,25 @@
 #       carrying: []              # the file put the stamp back on the floor
 #       here: [ward stamp]
 #
-# A step carries `type` or `reseed`, never both and never neither.
+# `restore:` IS THE THIRD, and the same kind of reason: putting a game back at
+# an arrival is a thing the owner does from inside a game
+# (`Playthrough::Checkpoint::Restore`), and a restore changes what the next
+# turn plays from. It names the `id` of an earlier typed step of the same
+# player that walked into a room, puts that player's game back at the
+# checkpoint the step took, and then reads the records back with nothing else
+# having happened -- so every expectation under it is a statement about what
+# the restore did. A step that moved nobody took no checkpoint, and naming it
+# fails the walk. Only the Rust walk takes checkpoints, so only it can play one.
+#
+#   - id: into-the-house
+#     type: go to the Counting House
+#   - type: take the ledger
+#   - restore: into-the-house
+#     expect:
+#       carrying: []              # the ledger is back on the counting-house floor
+#       here: [ledger]
+#
+# A step carries one of `type`, `reseed` and `restore`, never two and never none.
 #
 # `browser:` PLAYS ONE SUBMISSION THE WAY THE BROWSER DOES, with a token and
 # fixed provider answers, and `accepted_first` is what the player typed while
@@ -89,12 +107,16 @@ class EngineSweep::Script
   # npc_action supplies one fixed character choice on a talk turn. It replaces
   # the model's decision, never the engine writer: Conversation applies it
   # through the same NpcAction gate as the exchange before the riposte.
-  Step = Data.define(:index, :id, :typed, :why, :player, :reseed, :npc_action, :browser, :expectation) do
+  Step = Data.define(:index, :id, :typed, :why, :player, :reseed, :restore, :npc_action, :browser, :expectation) do
     # How a step is named when it fails. The number is always there because a
     # script may type the same line twice on purpose.
     def label = "step #{index}#{" #{id}" if id.present?}#{" (#{player})" unless player == DEFAULT_PLAYER}"
 
     def reseed? = !reseed.nil?
+
+    # The `id` of the earlier step whose checkpoint this step puts the game
+    # back at, or nil on a step that is not a restore.
+    def restore? = !restore.nil?
 
     # `{ "locations" => {...}, "items" => {...} }`, and empty for a plain
     # `reseed: true` -- the same file loaded again.
@@ -122,32 +144,52 @@ class EngineSweep::Script
   def self.read_steps(rows, path)
     raise EngineSweep::InvalidScript, "#{path}: \"steps\" is not a list" unless rows.is_a?(Array)
 
-    rows.each_with_index.map do |row, offset|
+    steps = []
+    rows.each_with_index do |row, offset|
       raise EngineSweep::InvalidScript, "#{path}: step #{offset + 1} is not a mapping" unless row.is_a?(Hash)
 
-      unknown = row.keys - %w[id type why player reseed npc_action browser expect]
+      unknown = row.keys - %w[id type why player reseed restore npc_action browser expect]
       raise EngineSweep::InvalidScript, "#{path}: step #{offset + 1} has unknown key(s) #{unknown.inspect}" if unknown.any?
 
       reseed = read_reseed(row["reseed"], "#{path}: step #{offset + 1}") if row.key?("reseed")
+      kinds = %w[type reseed restore].select { |key| row.key?(key) }
 
-      if reseed && row.key?("type")
-        raise EngineSweep::InvalidScript, "#{path}: step #{offset + 1} is both a typed line and a `reseed`, and it can only be one"
+      if kinds.size > 1
+        raise EngineSweep::InvalidScript, "#{path}: step #{offset + 1} is #{kinds.map { |kind| "a `#{kind}`" }.join(" and ")}, " \
+                                          "and it can only be one"
       end
-      unless reseed || row.key?("type")
-        raise EngineSweep::InvalidScript, "#{path}: step #{offset + 1} has no \"type\" and is not a `reseed`"
+      if kinds.empty?
+        raise EngineSweep::InvalidScript, "#{path}: step #{offset + 1} has no \"type\" and is not a `reseed` or a `restore`"
       end
-      if row.key?("npc_action") && (!row["npc_action"].is_a?(String) || row["npc_action"].blank? || reseed)
+      if row.key?("npc_action") && (!row["npc_action"].is_a?(String) || row["npc_action"].blank? || !row.key?("type"))
         raise EngineSweep::InvalidScript, "#{path}: step #{offset + 1} npc_action must be a nonempty choice on a typed line"
       end
       browser = read_browser(row["browser"], "#{path}: step #{offset + 1}") if row.key?("browser")
-      if browser && (reseed || row.key?("npc_action"))
-        raise EngineSweep::InvalidScript, "#{path}: step #{offset + 1} browser cannot combine with reseed or npc_action"
+      if browser && (!row.key?("type") || row.key?("npc_action"))
+        raise EngineSweep::InvalidScript, "#{path}: step #{offset + 1} browser cannot combine with reseed, restore or npc_action"
       end
 
-      Step.new(index: offset + 1, id: row["id"], typed: row["type"], why: row["why"],
-               player: row["player"].presence || DEFAULT_PLAYER, reseed: reseed, npc_action: row["npc_action"], browser: browser,
-               expectation: EngineSweep::Expectation.read(row["expect"], "#{path}: step #{offset + 1}"))
+      player = row["player"].presence || DEFAULT_PLAYER
+      restore = read_restore(row["restore"], player, steps, "#{path}: step #{offset + 1}") if row.key?("restore")
+
+      steps << Step.new(index: offset + 1, id: row["id"], typed: row["type"], why: row["why"],
+                        player: player, reseed: reseed, restore: restore, npc_action: row["npc_action"], browser: browser,
+                        expectation: EngineSweep::Expectation.read(row["expect"], "#{path}: step #{offset + 1}"))
     end
+    steps
+  end
+
+  # THE EARLIER STEP A `restore:` NAMES, by its `id`: a typed line of the same
+  # player, before this one. Anything else could only ever fail the walk, so it
+  # fails the script as it is read.
+  def self.read_restore(value, player, earlier, where)
+    named = earlier.find { |step| value.is_a?(String) && step.id == value }
+    unless named&.typed && named.player == player
+      raise EngineSweep::InvalidScript, "#{where}: \"restore\" names the id of an earlier typed step of the same player, " \
+                                        "got #{value.inspect}"
+    end
+
+    value
   end
 
   # A browser submission with a failed renderer, a duplicate token, or ordered
@@ -263,7 +305,7 @@ class EngineSweep::Script
     value
   end
 
-  private_class_method :fetch!, :read_steps, :read_reseed, :read_browser
+  private_class_method :fetch!, :read_steps, :read_reseed, :read_restore, :read_browser
 
   def initialize(path:, story:, steps:, why: nil)
     @path = path

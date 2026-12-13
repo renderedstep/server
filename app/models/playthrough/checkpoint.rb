@@ -49,6 +49,9 @@
 # game's lock, after the engine has written on its own connection and before
 # the turn is answered; one Ruby transaction, so the copy is of one moment.
 #
+# PUT BACK by `Playthrough::Checkpoint::Restore`, which leaves the turns played
+# since as a dead branch and marks every later checkpoint `abandoned_at`.
+#
 # THE ENGINE NEVER READS THIS TABLE, so adding it needed no engine change.
 #
 # NO MODEL, NO NETWORK.
@@ -90,6 +93,10 @@ class Playthrough::Checkpoint < ApplicationRecord
   ITEMS = "items"
   WORLD_EVENTS = "world_events"
 
+  # The element the Maker pane lists them in (`playthroughs/_maker_checkpoints`),
+  # replaced where it stands at the end of every turn.
+  LIST = "maker_checkpoint_list".freeze
+
   # The columns of the playthrough row a turn moves.
   PLAYTHROUGH_COLUMNS = %w[current_location_id current_scene_id ended_at].freeze
 
@@ -98,6 +105,25 @@ class Playthrough::Checkpoint < ApplicationRecord
   belongs_to :scene, optional: true
 
   validates :payload, presence: true
+
+  # THE CHECKPOINTS STILL ON THE GAME'S OWN LINE: every one a restore has not
+  # taken the game back past (`abandoned_at`, written by
+  # `Playthrough::Checkpoint::Restore`). Only these are offered.
+  scope :live, -> { where(abandoned_at: nil) }
+
+  def abandoned? = abandoned_at.present?
+
+  # PUTS THE GAME BACK HERE; see `Playthrough::Checkpoint::Restore`.
+  def restore! = Restore.restore!(playthrough, self)
+
+  # "FROM HERE" AND "FROM THE DOOR", as of `moment`: the game's last live
+  # checkpoint taken by then, which is the arrival into the room it stood in,
+  # and the live one before that, the arrival it walked in from. Either may be
+  # nil: a game with one arrival has no door behind it.
+  def self.here_and_door(playthrough, moment)
+    here, door = playthrough.checkpoints.live.where(created_at: ..moment).order(id: :desc).limit(2).to_a
+    [ here, door ]
+  end
 
   # The package's tables that none of the three lists above sorts, and the
   # names the three lists hold that the package does not: both empty, always.

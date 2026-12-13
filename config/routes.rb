@@ -90,6 +90,10 @@ Rails.application.routes.draw do
     post "maker_lines", to: "maker_lines#create", as: :maker_lines
     post "maker_lines/seat", to: "maker_lines#seat", as: :maker_seat
 
+    # PUTTING THE GAME BACK AT ONE OF ITS ARRIVALS, from the Maker pane's list.
+    # See `CheckpointsController`.
+    post "checkpoints/:id/restore", to: "checkpoints#restore", as: :checkpoint_restore
+
     # THE CAPTAIN'S VERDICT ON ONE TURN, addressed by the turn rather than by a
     # row id -- there is at most one per (playthrough, scene), so recording and
     # amending are the same POST and the play page never has to carry an id it

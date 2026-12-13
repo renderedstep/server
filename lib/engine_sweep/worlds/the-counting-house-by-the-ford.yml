@@ -1,0 +1,121 @@
+# A small world for putting a game back at an arrival
+# (`Playthrough::Checkpoint::Restore`). Everything a restore has to undo is in
+# three rooms: the counting house floods (`hazard: flooded`, paid on arrival),
+# so walking in costs hit points; its ledger can be taken; Maren follows only on
+# a talk the walk supplies (`npc_action: follow`); the arc has a beat at the
+# counting house and one at the lane; and the lane's lantern is copied into the
+# game the first time anybody stands there, so walking in again after a
+# restore copies it afresh. No model decides anything here.
+format: 2
+universe:
+  physics: Ordinary physics.
+  technology: Ledgers, lanterns and locks.
+  weapons: Wooden staves.
+  geographies: A ford, the counting house above it and a lane behind.
+  civilizations: A river town that weighs what crosses.
+  history: The counting house has kept the ford's tolls for a century.
+  economics: Goods weighed and taxed at the ford.
+  politics: The ford-reeve keeps the peace.
+  religion: The town keeps its own festivals.
+  races:
+  - name: Townsfolk
+    description: Ordinary people of the town.
+story:
+  title: The Counting House by the Ford
+  genre: town adventure
+  start_time: '2026-09-08T12:00:00Z'
+  preface: The river is up, and the counting house ledger has to be carried out the back way.
+  summary: Cal fetches the ledger from the flooding counting house and takes it out by the lane.
+opening_scene:
+  location: The Yard
+  characters: [Cal, Maren]
+  description: You stand in the yard with Maren, the counting house door ahead and the water already at its step.
+  summary: Cal meets Maren in the yard before the counting house.
+characters:
+- fullname: Cal
+  nickname: Cal
+  race: Townsfolk
+  age: 30
+  sex: male
+  is_protagonist: true
+  is_companion: false
+  backstory: A clerk sent to fetch the ledger.
+  personality: Patient and practical.
+  appearance: A travel-worn coat.
+  likes: A balanced page.
+  dislikes: Wet boots.
+  fears: Losing the ledger.
+  # Fragile and clumsy, so the flooded floor costs him something to cross.
+  stats: {level: 1, hit_die: 8, strength: 8, dexterity: 6, will: 10}
+- fullname: Maren
+  nickname: Maren
+  race: Townsfolk
+  location: The Yard
+  age: 32
+  sex: female
+  is_protagonist: false
+  is_companion: false
+  backstory: The ford-reeve's deputy, who knows the back lane.
+  personality: Willing to listen and keep a promise.
+  appearance: A blue coat and a wooden staff.
+  likes: Clear agreements.
+  dislikes: Deception.
+  fears: The river.
+  stats: {level: 10, hit_die: 8, strength: 12, dexterity: 12, will: 12}
+locations:
+- name: The Yard
+  detail_level: realized
+  opening: true
+  description: A cobbled yard between the ford and the counting house door.
+  teaser: A cobbled yard.
+  lore: Carts wait here to be weighed.
+- name: The Counting House
+  detail_level: realized
+  hazard: flooded
+  hazard_die: 4
+  description: A low room of desks and scales, the river already over its floor.
+  teaser: The counting house.
+  lore: Every toll the ford has taken is written in its ledger.
+  items:
+  - name: ledger
+    description: The counting house ledger, bound in calf.
+    bulk: light
+    properties: '{}'
+- name: The Back Lane
+  detail_level: realized
+  description: A narrow lane climbing away from the river behind the counting house.
+  teaser: A narrow lane.
+  lore: The dry way out when the ford is up.
+  items:
+  - name: lantern
+    description: A storm lantern hung on a hook by the lane's gate.
+    bulk: light
+    properties: '{}'
+connections:
+- between: [The Yard, The Counting House]
+  distance: adjacent
+  travel_method: walking
+- between: [The Counting House, The Back Lane]
+  distance: adjacent
+  travel_method: walking
+quests:
+- title: The Ledger Out
+  premise: Fetch the ledger from the counting house and take it out by the back lane.
+  status: open
+  contributes: true
+  steps:
+  - summary: Reach the counting house.
+    trigger: reach_location
+    target: The Counting House
+  - summary: Take the back lane out.
+    trigger: reach_location
+    target: The Back Lane
+  outcomes:
+  - name: alone
+    summary: Cal carries the ledger out alone.
+    default: true
+  - name: together
+    summary: Cal and Maren carry the ledger out together.
+    default: false
+    when: with_you
+    alive: Maren

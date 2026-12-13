@@ -225,6 +225,22 @@
       .maker-chat .maker-said { color: #cfd3d8; }
       .maker-say { margin: .5rem 0 0; }
       .maker-panel .alert { font-size: 13px; margin: .5rem 0 0; }
+      /* THE ARRIVALS TO GO BACK TO (`playthroughs/_maker_checkpoints`), folded
+         under the switch in the seat's grey. Open, the list keeps to a third
+         of the pane and scrolls inside itself, so the thread keeps its room. */
+      .maker-checkpoints { color: #6b737b; font-size: 13px; margin: 0 0 .5rem; }
+      .maker-checkpoints summary { cursor: pointer; padding: .2rem 0; }
+      .maker-checkpoints summary:hover { color: #cfd3d8; }
+      .maker-checkpoint-list { max-height: 33vh; overflow-y: auto; overscroll-behavior: contain; }
+      .maker-checkpoint-list ol { list-style: none; margin: .35rem 0 0; padding: 0; }
+      .maker-checkpoint-list li {
+        display: flex; align-items: center; gap: .5rem; padding: .25rem 0; border-top: 1px solid #1f242a;
+      }
+      .maker-checkpoint-room { color: #cfd3d8; flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+      .maker-checkpoint-when { flex: none; }
+      .maker-checkpoint-restore { display: inline-flex; margin: 0; flex: none; }
+      .maker-checkpoint-restore button { font-size: 13px; padding: .2rem .6rem; }
+      .maker-checkpoint-list .empty { margin: .35rem 0 0; }
 
       /* THE PANE'S TOGGLE, in the header's corner (`playthroughs/_maker_toggle`):
          the feedback button's quiet bordered style, with a word, and a dot in

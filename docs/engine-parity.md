@@ -54,7 +54,8 @@ question a script could have asserted, whether or not this script asked it.
   to `unbound`, `bound` or `reached`; `ending` is `none` until one is reached.
 - `drifts`, `blows`, `hazards`, `volitions`, `acts` and `elapsed_minutes` are
   what that one step added. `shown` is null unless the step rendered in a
-  browser. A `reseed:` step is dumped as the read-out after the load.
+  browser. A `reseed:` step is dumped as the read-out after the load, and a
+  `restore:` step as the read-out after the restore.
 
 A golden file is `{script, story, steps: [{step, player, typed, dump}]}`,
 written with `JSON.pretty_generate` and a trailing newline.
@@ -99,6 +100,11 @@ whole-script contract above is unchanged and stays the default.
   `blows` and the rest) are what the one step added.
 - The runner plays every `reseed:` step itself, on the same file, with
   `WorldSeed::Loader`, and dumps it with the Ruby read-out, as `Walk` does.
+- The runner plays every `restore:` step itself too, through
+  `Playthrough::Session#restore!`, and dumps it the same way. The engine
+  takes no checkpoint, so after a typed step that left the party in another
+  room the runner takes the one the extension would have
+  (`Playthrough::RustEngine.arrived!`).
 - The engine prints `shown: null`. For a browser step whose expectation
   asserts `shown`, the runner fills it by rendering the playthrough's turn log
   from the same file.

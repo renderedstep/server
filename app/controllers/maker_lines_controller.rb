@@ -56,11 +56,19 @@ class MakerLinesController < ApplicationController
   # page open on the game over the cable and for this one in the answer. A
   # "Make it so" also submits the proposal as a direction, which is drawn the
   # way any new line is.
+  #
+  # A PRESS THAT WENT BACK ("From here", "From the door") has put the game back
+  # at a checkpoint (`Playthrough::Session#press!`), so the whole log is
+  # another one now: the page is sent to itself afresh rather than redrawn in
+  # pieces. A restore refused -- a turn still being told -- keeps no press, and
+  # the line is redrawn here with why.
   def press
-    maker_line = @playthrough.maker_lines.find(params[:id])
-    maker_line.press!(params[:press])
+    maker_line = Playthrough::Session.new(@playthrough).press!(params[:id], params[:press])
     maker_line.broadcast_redrawn!
     maker_line.made&.broadcast_drawn!
+    if Playthrough::MakerLine::GOING_BACK.key?(maker_line.press)
+      return redirect_to(playthrough_path(@playthrough), status: :see_other)
+    end
 
     respond_to do |format|
       format.turbo_stream do
@@ -73,6 +81,19 @@ class MakerLinesController < ApplicationController
     end
   rescue Playthrough::MakerLine::Refused
     head :conflict
+  rescue Playthrough::Checkpoint::Restore::Refused => e
+    maker_line = @playthrough.maker_lines.find(params[:id])
+    # The place the press came from first: its reason is the one focused.
+    places = maker_line.places.sort_by { |place| place.to_s == params[:place] ? 0 : 1 }
+    respond_to do |format|
+      format.turbo_stream do
+        render status: :conflict, turbo_stream: places.map { |place|
+          turbo_stream.replace(maker_line.dom_id_in(place), partial: "playthroughs/maker_line",
+                                                            locals: { maker_line: maker_line, place: place, refusal: e.message })
+        }
+      end
+      format.html { redirect_to playthrough_path(@playthrough, anchor: helpers.dom_id(maker_line)), status: :see_other }
+    end
   end
 
   private

@@ -111,6 +111,24 @@ class NarrationJobTest < ActiveJob::TestCase
     assert_match "what do you do?", replace.to_html
   end
 
+  # WHERE THE MAKER IS ON, the pane's list of arrivals is redrawn after the log,
+  # so a room just walked into is there to go back to without a reload; where
+  # it is not, the log is the last thing drawn.
+  test "where the Maker is on, a turn ends by redrawing the pane's list of arrivals" do
+    playthrough = create(:playthrough, :started)
+    variable = Playthrough::MakerLine::Letterbox::VARIABLE
+    before = ENV.fetch(variable, nil)
+    Dir.mktmpdir("letterbox") do |letterbox|
+      ENV[variable] = letterbox
+      streams = play(playthrough, "open the ledger", not_a_move, narration)
+
+      assert_equal [ %w[replace turn_log], [ "replace", Playthrough::Checkpoint::LIST ] ],
+                   streams.last(2).map { |s| [ s["action"], s["target"] ] }
+    ensure
+      before ? ENV[variable] = before : ENV.delete(variable)
+    end
+  end
+
   # THE PAGED READER'S MARKS, on both pages a turn broadcasts
   # (`reader_controller.js`): the turn in flight is a block of its own with
   # its `>` line on top and the prose streaming under it, and the finished

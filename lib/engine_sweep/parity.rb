@@ -73,8 +73,10 @@ module EngineSweep::Parity
       output.lines.map(&:strip).reject(&:empty?).map { |line| JSON.parse(line) }
     end
 
-    # THIS SIDE PREPARES THE WORLD, PLAYS THE RE-SEEDS AND RENDERS THE NOTICES;
-    # the engine plays every typed step, one call each, on the same file. The
+    # THIS SIDE PREPARES THE WORLD, PLAYS THE RE-SEEDS AND THE RESTORES AND
+    # RENDERS THE NOTICES; the engine plays every typed step, one call each, on
+    # the same file. A command engine takes no checkpoint, so one is taken here
+    # after a typed step that walked into a room, for a later `restore:`. The
     # file is a scratch copy of this database, in a directory that is deleted
     # when the script is done, so neither side can write the database it came
     # from.
@@ -87,8 +89,11 @@ module EngineSweep::Parity
 
         script.steps.map do |step|
           next on_file(file) { JSON.parse(walk.reseed_step(step).to_h.to_json) } if step.reseed?
+          next on_file(file) { JSON.parse(walk.restore_step(step).to_h.to_json) } if step.restore?
 
+          mark = on_file(file) { walk.checkpoint_mark(step) }
           dump = play_one(script, step, file)
+          on_file(file) { walk.remember_checkpoint!(step, mark, take: true) }
           if step.browser && step.expectation.document.key?("shown")
             dump["shown"] = on_file(file) { EngineSweep::BrowserTurn.visible_notices(walk.game_of(step.player)) }
           end
@@ -160,8 +165,12 @@ module EngineSweep::Parity
       walk = EngineSweep::Walk.new(script, engine: engine)
       on_file(file) { walk.prepare! }
       dumps = script.steps.map do |step|
-        on_file(file) { step.reseed? ? walk.reseed_step(step) : walk.play_step(step) }
-          .then { |dump| JSON.parse(dump.to_h.to_json) }
+        on_file(file) do
+          if step.reseed? then walk.reseed_step(step)
+          elsif step.restore? then walk.restore_step(step)
+          else walk.play_step(step)
+          end
+        end.then { |dump| JSON.parse(dump.to_h.to_json) }
       end
       Played.new(dumps: dumps, file: file, walk: walk)
     end
