@@ -14,8 +14,9 @@ require "json"
 # The harness imports the controller STATICALLY, for the reason
 # `viewport_pin_controller_test.rb` gives, and reports through a data attribute
 # read out of `--dump-dom`. What it cannot do is iOS: no keyboard and no
-# Safari. The CDP walk in the PR covers the viewport sizes; this pins the
-# behaviour.
+# Safari. The keyboard is stood in for by a stubbed `visualViewport`, shorter
+# than the window and panned down inside it, which is what iOS reports; the CDP
+# walk in the PR covers the viewport sizes; this pins the behaviour.
 class ReaderControllerTest < ActiveSupport::TestCase
   CONTROLLER = Rails.root.join("app/javascript/controllers/reader_controller.js")
   LAYOUT = Rails.root.join("app/views/layouts/application.html.erb")
@@ -76,6 +77,48 @@ class ReaderControllerTest < ActiveSupport::TestCase
   test "a shorter page keeps the reader on the paragraph they were reading" do
     result = run_harness
     assert result["anchorKept"], "resizing lost the reader's place: #{result}"
+  end
+
+  # The owner on an iPhone: "When I start typing the whole screen scrolls away
+  # and the paging shows an extra page that isn't there if I stop typing". The
+  # keyboard is 178px of the layout viewport (524 less 346 on his phone, and
+  # the same 178px of whatever headless Chrome's window gives), with the visual
+  # viewport panned down by as much, then 44px more as the predictive bar comes.
+  test "the keyboard keeps the pages: no extra page, no move, and the same page after" do
+    result = run_harness
+    before = result["keyboardBefore"]
+    assert_equal before, result["keyboardUp"].slice("total", "page", "scrollLeft", "flowHeight"),
+      "the keyboard laid the book out again: #{result}"
+    assert_equal before, result["keyboardTaller"].slice("total", "page", "scrollLeft", "flowHeight"),
+      "a taller keyboard laid the book out again: #{result}"
+    assert_equal before, result["keyboardDown"].slice("total", "page", "scrollLeft", "flowHeight"),
+      "the book did not come back as it was: #{result}"
+    assert_equal "#{before['page'] + 1} / #{before['total']}", result["keyboardUp"]["marker"]
+
+    up = result["keyboardUp"]
+    assert_equal [ up["visibleTop"], up["visibleHeight"] ], [ up["shellTop"], up["shellHeight"] ],
+      "the shell is not the visible area: #{result}"
+    assert up["dockShown"], "the box went with the keyboard up: #{result}"
+    assert_operator up["dockBottom"], :<=, up["visibleTop"] + up["visibleHeight"], "the box is under the keyboard: #{result}"
+    assert_operator up["pagesBottom"], :<=, up["dockTop"], "the page runs under the box: #{result}"
+    assert_operator up["pagesTop"], :>=, up["visibleTop"], "the page starts off the top of the screen: #{result}"
+    assert_equal 0, up["documentScroll"], "the document scrolled: #{result}"
+    assert up["pagesScroll"], "the rest of the held page cannot be reached: #{result}"
+    refute result["keyboardDown"]["held"], "the hold outlived the keyboard: #{result}"
+  end
+
+  test "a page left alone is not laid out again every frame" do
+    result = run_harness
+    assert_equal 0, result["idleRefreshes"], "the reader refreshed with nothing changed: #{result}"
+  end
+
+  # The owner's game when "The command bar is still there on all the pages":
+  # the preface, the opening scene, and a refused `> Look around`.
+  test "a refused line is the newest turn, so the box is not on the turn before it" do
+    result = run_harness
+    refute result["dockOnOpeningBeforeRefusal"], "the box is offered on the opening, behind a refused line: #{result}"
+    refute result["dockOnPrefaceBeforeRefusal"], "the box is offered on the preface, behind a refused line: #{result}"
+    assert result["dockOnRefusal"], "no box on the refused line's page: #{result}"
   end
 
   private
@@ -145,12 +188,36 @@ class ReaderControllerTest < ActiveSupport::TestCase
         // tested here, so a frame is a timer.
         window.requestAnimationFrame = (callback) => setTimeout(callback, 0)
         window.cancelAnimationFrame = (handle) => clearTimeout(handle)
+        // THE IPHONE KEYBOARD, which headless Chrome has not got: a visual
+        // viewport shorter than the layout one and panned down inside it, as
+        // iOS reports it (`viewport_pin_controller_test.rb` does the same).
+        const visual = { height: null, top: 0 }
+        const viewport = new EventTarget()
+        Object.defineProperties(viewport, {
+          height: { get: () => visual.height ?? window.innerHeight },
+          width: { get: () => window.innerWidth },
+          offsetTop: { get: () => visual.top },
+          scale: { get: () => 1 }
+        })
+        Object.defineProperty(window, "visualViewport", { configurable: true, get: () => viewport })
+        const keyboard = (height, top) => {
+          visual.height = height
+          visual.top = top
+          viewport.dispatchEvent(new Event("resize"))
+          viewport.dispatchEvent(new Event("scroll"))
+        }
         const settle = () => new Promise((r) => setTimeout(r, 50))
         const out = {}
         try {
           const reader = new Reader(document.getElementById("reader"))
           reader.connect()
           await settle()
+          let refreshes = 0
+          const refresh = reader.refresh.bind(reader)
+          reader.refresh = () => { refreshes++; refresh() }
+          await settle()
+          await settle()
+          out.idleRefreshes = refreshes
           const flow = () => document.querySelector(".reader-flow")
           const page = () => reader.page
           const key = (target, k) => target.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }))
@@ -220,6 +287,33 @@ class ReaderControllerTest < ActiveSupport::TestCase
           out.dockAfterNewest = docked()
           out.pagesBack = flow().clientHeight === tall
 
+          // The keyboard comes up on the newest turn's first page, the box
+          // focused; then the predictive bar makes it taller; then it goes.
+          const book = () => ({ total: reader.total, page: reader.page, scrollLeft: flow().scrollLeft, flowHeight: flow().clientHeight })
+          const rect = (selector) => document.querySelector(selector).getBoundingClientRect()
+          out.keyboardBefore = book()
+          box.focus({ preventScroll: true })
+          keyboard(window.innerHeight - 178, 178)
+          await settle()
+          const pages = document.querySelector(".reader-pages")
+          out.keyboardUp = {
+            ...book(),
+            visibleTop: 178, visibleHeight: window.innerHeight - 178,
+            marker: document.querySelector(".reader-marker").textContent,
+            shellTop: rect("main").top, shellHeight: rect("main").height,
+            dockShown: docked(), dockTop: rect(".reader-dock").top, dockBottom: rect(".reader-dock").bottom,
+            pagesTop: rect(".reader-pages").top, pagesBottom: rect(".reader-pages").bottom,
+            documentScroll: document.scrollingElement.scrollTop,
+            pagesScroll: pages.scrollHeight > pages.clientHeight && getComputedStyle(pages).overflowY === "auto"
+          }
+          keyboard(window.innerHeight - 222, 222)
+          await settle()
+          out.keyboardTaller = book()
+          box.blur()
+          keyboard(null, 0)
+          await settle()
+          out.keyboardDown = { ...book(), held: document.documentElement.classList.contains("paged-keyboard") }
+
           // Read the second paragraph of the long turn, then shrink the pages.
           const second = paras[2]
           reader.show(reader.pageOf(second))
@@ -235,6 +329,22 @@ class ReaderControllerTest < ActiveSupport::TestCase
           reader.show(0)
           await settle()
           out.dockOnOpeningPreface = docked()
+
+          // The owner's game: the opening, then a line the engine refused,
+          // which stands where its turn would have been.
+          flow().querySelector(".place").insertAdjacentHTML("beforebegin",
+            '<p class="command" data-reader-block="ending">&gt; Look around</p>' +
+            '<div class="notice"><p>The game cannot read free-typed lines right now.</p></div>')
+          await settle()
+          reader.show(reader.starts[1])
+          await settle()
+          out.dockOnOpeningBeforeRefusal = docked()
+          reader.show(0)
+          await settle()
+          out.dockOnPrefaceBeforeRefusal = docked()
+          reader.newest()
+          await settle()
+          out.dockOnRefusal = docked()
         } catch (error) {
           out.error = String(error && error.stack || error)
         }

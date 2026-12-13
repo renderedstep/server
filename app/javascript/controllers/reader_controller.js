@@ -32,9 +32,21 @@ import { Controller } from "@hotwired/stimulus"
 // viewport and not the layout one, so the shell (`main`) is pinned to the
 // visual viewport's top and height through two custom properties, with the
 // same overscroll clamp `viewport_pin_controller.js` uses; when that changes
-// size -- keyboard up or down, a rotation -- the flow is a new size, the
-// browser reflows the columns, and the reader keeps its place by the first
-// paragraph on the page it was on.
+// size -- a rotation, a pinch -- the flow is a new size, the browser reflows
+// the columns, and the reader keeps its place by the first paragraph on the
+// page it was on.
+//
+// THE KEYBOARD DOES NOT REPAGINATE THE BOOK. The owner, typing on an iPhone:
+// "the paging shows an extra page that isn't there if I stop typing". A page
+// laid out to the 346px left above the keyboard is barely half the page it
+// was, so every block ran on to pages that did not exist a moment before --
+// three pages became five and the reader moved from 3 / 3 to 4 / 5 under the
+// player's thumb. So while the keyboard is up the flow keeps the height it had
+// without it (`--reader-page`, held from the last height seen before the
+// keyboard came) and the pages box scrolls up and down instead: the page is
+// the same page, its top is what shows, the rest is a drag away, and the
+// count does not move. When the keyboard goes the hold is let go, and since
+// nothing was laid out again the reader is on the page it was on.
 //
 // THE DOCK IS FOR THE NEWEST TURN ONLY. "The command bar should only be there
 // on the latest turn. You can't take actions on previous turns" -- the
@@ -42,9 +54,13 @@ import { Controller } from "@hotwired/stimulus"
 // `reader-past` and the layout hides the dock (the box, the receipt, a saved
 // turn's button); the pages take its height, so the resize lays them out
 // again and the reader keeps its paragraph. The newest turn is the last
-// `.entry` or the turn in flight; a `//` line or a refusal after it is read
-// with it, and on a game with nothing but its opening the preface counts too,
-// since the player has taken no turn to be behind.
+// `.entry`, the turn in flight, or what stands where a turn would have been
+// (`data-reader-block=ending`: a refused line, a failed turn, the safety
+// notice) -- each is a `>` line the player typed, and the owner, whose newest
+// line had been refused, found the box "still there on all the pages" when a
+// refusal was read with the turn before it. A `//` line after the newest turn
+// is read with it, and on a game with nothing but its opening the preface
+// counts too, since the player has taken no turn to be behind.
 //
 // WITHOUT SCRIPT NONE OF THIS RUNS: `html.paged` is set here, so the page is
 // the scrolling log, the box under it, and nothing to page.
@@ -53,8 +69,8 @@ import { Controller } from "@hotwired/stimulus"
 // `test/javascript/reader_controller_test.rb` can drive this file in a real
 // browser with nothing but a stand-in `Controller`.
 const BLOCK = ".log > .entry, .log > .maker-line, [data-reader-block]"
-// A block that is a turn, as against a `//` line or a notice read with one.
-const TURN = ".log > .entry, [data-reader-block=pending]"
+// A block that answers a typed line, as against a `//` line or the preface.
+const TURN = ".log > .entry, [data-reader-block=pending], [data-reader-block=ending]"
 const ANCHOR = ".para, p, li, blockquote, h2, h3, form, .sheet-line, .sheet, .notice, .entry"
 // Prose a model wrote as one run of text, paragraphs apart by a blank line.
 const SPLIT = ".preface, .turn, .line"
@@ -83,6 +99,7 @@ export default class extends Controller {
     this.anchors = []
     this.position = null
     this.jump = false
+    this.held = null
 
     for (const name of [ "fit", "changed", "key", "click", "touchstart", "touchend", "focused", "scrolled" ]) {
       this[name] = this[name].bind(this)
@@ -128,10 +145,11 @@ export default class extends Controller {
     this.element.removeEventListener("touchend", this.touchend)
     this.element.removeEventListener("focusin", this.focused)
     this.flow?.removeEventListener("scroll", this.scrolled)
-    this.root.classList.remove("paged", "paged-short")
+    this.root.classList.remove("paged", "paged-short", "paged-keyboard")
     this.element.classList.remove("reader-past")
     this.root.style.removeProperty("--reader-top")
     this.root.style.removeProperty("--reader-height")
+    this.root.style.removeProperty("--reader-page")
     if (this.bar) this.bar.hidden = true
   }
 
@@ -264,9 +282,29 @@ export default class extends Controller {
     const height = this.viewport ? this.viewport.height : window.innerHeight
     const keyboard = Math.max(0, window.innerHeight - height)
     const top = this.viewport ? Math.min(Math.max(0, this.viewport.offsetTop), keyboard) : 0
+    this.hold(keyboard > 0 && (this.viewport?.scale ?? 1) === 1)
     this.root.style.setProperty("--reader-top", `${top}px`)
     this.root.style.setProperty("--reader-height", `${height}px`)
     this.root.classList.toggle("paged-short", height < SHORT)
+  }
+
+  // The flow's height from before the keyboard came, read before the shell
+  // shrinks to the visible area, and kept until the keyboard goes. A pinch
+  // shrinks the visual viewport as well, and is not a keyboard. A rotation
+  // with the keyboard up lets go -- the height held was the other way up --
+  // and the pages follow the visible area until the keyboard has gone.
+  hold(keyboard) {
+    const width = window.innerWidth
+    if (this.held && (!keyboard || this.held.width !== width)) {
+      this.root.classList.remove("paged-keyboard")
+      this.root.style.removeProperty("--reader-page")
+      this.held = keyboard ? { width, rotated: true } : null
+    }
+    if (!keyboard || this.held || !this.flow?.clientHeight) return
+
+    this.held = { width }
+    this.root.style.setProperty("--reader-page", `${this.flow.clientHeight}px`)
+    this.root.classList.add("paged-keyboard")
   }
 
   changed() {
@@ -363,7 +401,10 @@ export default class extends Controller {
   }
 
   show(page) {
+    const from = this.page
     this.page = Math.min(this.total - 1, Math.max(0, page))
+    // A page turned with the keyboard up opens at its top.
+    if (this.page !== from && this.flow?.parentElement) this.flow.parentElement.scrollTop = 0
     const index = this.blockAt(this.page)
     this.position = {
       key: this.keys[index],
@@ -381,6 +422,12 @@ export default class extends Controller {
   // The dock only from the newest turn on; the marker, the ends of the book,
   // and "newest" only away from it. A box that had focus as its page went
   // is let go, so the arrow keys turn pages rather than talking to nothing.
+  //
+  // Only what changed is written. The bar is inside the observed element, and
+  // writing the marker's text -- or `hidden` -- even unchanged is a mutation,
+  // which laid the book out again on the next frame, which wrote the marker
+  // again: every frame, for as long as the page was open (sixty a second in
+  // the owner's replay, through every keystroke).
   mark(index) {
     const past = index < this.current
     this.element.classList.toggle("reader-past", past)
@@ -389,13 +436,15 @@ export default class extends Controller {
     if (!this.bar) return
 
     const marker = this.bar.querySelector(".reader-marker")
-    if (marker) marker.textContent = `${this.page + 1} / ${this.total}`
+    const label = `${this.page + 1} / ${this.total}`
+    if (marker && marker.textContent !== label) marker.textContent = label
     const back = this.bar.querySelector(".reader-back")
     if (back) back.disabled = this.page === 0
     const forward = this.bar.querySelector(".reader-forward")
     if (forward) forward.disabled = this.page >= this.total - 1
     const newest = this.bar.querySelector(".reader-newest")
-    if (newest) newest.hidden = index >= this.keys.length - 1
+    const away = index < this.keys.length - 1
+    if (newest && newest.hidden === away) newest.hidden = !away
   }
 
   // The column an element starts in. `getClientRects()[0]` is its first
