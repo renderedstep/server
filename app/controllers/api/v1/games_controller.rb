@@ -8,7 +8,9 @@ class Api::V1::GamesController < Api::V1::BaseController
   end
 
   def create
-    start = Playthrough::Session.begin!(Story.find(params.require(:world).to_s), player: current_player)
+    # Any story, or only the one a copy of the app is run for
+    # (`SingleStory.stories`): another is a 404, as if it were not there.
+    start = Playthrough::Session.begin!(SingleStory.stories.find(params.require(:world).to_s), player: current_player)
     unless start.started?
       render json: Protocol::V1.error("unplayable", start.refusal), status: :unprocessable_content
       return

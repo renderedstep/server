@@ -173,5 +173,10 @@ Rails.application.routes.draw do
     end
   end
 
+  # THE ONE STORY'S START PAGE, in a copy of the app run for one story
+  # (`SINGLE_STORY`; see `SingleStory`). Drawn unconditionally and a 404
+  # without the setting, like the debug surface above.
+  get "start", to: "playthroughs#start", as: :start
+
   root "playthroughs#index"
 end

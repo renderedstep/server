@@ -33,7 +33,9 @@
         story and the Maker panel. The debug page still answers at its URL
         (`playthrough_debug_path`), gated on `Playthrough::Debug.enabled?`. %>
     <p class="nav">
-      <%= link_to "&larr; all stories".html_safe, root_path %>
+      <%# In a copy for one story there is no list to go back to, so the way
+          back is that story's start page (`stories_home_path`). %>
+      <%= link_to "← #{SingleStory.on? ? 'start' : 'all stories'}", stories_home_path %>
       <%# WRITING MODE'S PAGE OF THIS GAME, in a game that gets the controls
           (`Playthrough::Paragraph.writing?`); `StorySoFarController` refuses
           every other. %>

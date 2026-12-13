@@ -229,6 +229,17 @@ the app. A page error
 reported as the page closes may be too large to arrive. With neither command
 set, nothing is recorded.
 
+`SINGLE_STORY`, when set to a story's title, runs this copy of the app for that
+one story — typically on a database of its own holding only it, at an address
+of its own. The root opens straight into the owner's latest unfinished game of
+it (one no invited player holds), or, with none, a start page (`/start`) with
+the usual Play button; the play page's way back goes to that start page. No
+other story is listed or offered: every browser page of another story or its
+games is a 404, and the engine API lists and starts only this one. The Maker
+panel, writing mode, the story so far and the debug view behave as without it.
+A title the database does not have leaves the start page saying so. Unset,
+nothing changes and `/start` is a 404. See `SingleStory`.
+
 ### Talk to the Maker from inside play
 
 In a game nobody was invited to, a line that begins `//` is a direction to the
