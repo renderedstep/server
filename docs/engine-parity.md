@@ -102,9 +102,10 @@ whole-script contract above is unchanged and stays the default.
   `WorldSeed::Loader`, and dumps it with the Ruby read-out, as `Walk` does.
 - The runner plays every `restore:` step itself too, through
   `Playthrough::Session#restore!`, and dumps it the same way. The engine
-  takes no checkpoint, so after a typed step that left the party in another
-  room the runner takes the one the extension would have
-  (`Playthrough::RustEngine.arrived!`).
+  takes no checkpoint, so after every typed step with an `id` the runner takes
+  the one the extension would have (`Playthrough::RustEngine.turned!`). The
+  dump does not say whether a line was refused, so the runner takes one after
+  a refused line too, where the extension takes none.
 - The engine prints `shown: null`. For a browser step whose expectation
   asserts `shown`, the runner fills it by rendering the playthrough's turn log
   from the same file.

@@ -1,8 +1,8 @@
 require "test_helper"
 
 # WHEN A `Playthrough::Checkpoint` IS TAKEN, on the engine that plays every
-# turn: as a game opens, and after a line that left the party in another room.
-# A look moves nobody and takes nothing. Played on a scratch copy, because the
+# turn: as a game opens, and after every turn, an arrival marked as one. A
+# redelivered line plays nothing and takes nothing. Played on a scratch copy, because the
 # engine writes on a connection of its own (`PlaysOnRust`); no model is asked.
 class Playthrough::CheckpointTakingTest < ActiveSupport::TestCase
   include PlaysOnRust
@@ -29,35 +29,53 @@ class Playthrough::CheckpointTakingTest < ActiveSupport::TestCase
 
     assert_equal [ @hall ], game.checkpoints.map(&:location)
     assert_equal game.current_scene, game.checkpoints.sole.scene
+    assert_predicate game.checkpoints.sole, :arrival?
   end
 
-  test "a line that walks into another room takes a checkpoint, and a look does not" do
+  test "a move and a look each take one, the move as an arrival, and a redelivered line takes none" do
     session = Playthrough::Session.new(@game)
 
     replying(reply(:arrival, ARRIVAL)) { session.play("/move Counting House", request_token: "in") }
     arrival = @game.checkpoints.sole
-    assert_equal @house, arrival.location
-    assert_equal @game.reload.current_scene, arrival.scene
+    assert_equal [ @house, @game.reload.current_scene, true ], [ arrival.location, arrival.scene, arrival.arrival? ]
+    assert_equal "arrived in Counting House", arrival.label
 
-    assert_no_difference -> { @game.checkpoints.count } do
-      replying(reply(:classifier, NOT_A_MOVE), reply(:narration, "The ledgers lie open.")) do
-        session.play("look around", request_token: "look")
-      end
+    replying(reply(:classifier, NOT_A_MOVE), reply(:narration, "The ledgers lie open.")) do
+      session.play("look around", request_token: "look")
     end
-    # The look was played: it wrote a turn of its own, in the same room.
-    assert_not_equal arrival.scene, @game.reload.current_scene
-    assert_equal @house, @game.current_scene.location
+    look = @game.checkpoints.order(:id).last
+    assert_not_equal arrival, look
+    assert_equal [ @house, @game.reload.current_scene, false ], [ look.location, look.scene, look.arrival? ]
+    assert_equal "look around", look.label
+
     assert_no_difference -> { @game.checkpoints.count } do
       # The same line delivered again finishes without being played again.
       replying { session.play("/move Counting House", request_token: "in") }
     end
   end
 
-  test "an offline walk takes one at every door, back the way it came too" do
-    Playthrough::RustEngine.play(@game, "/go counting house")
+  test "an offline walk takes one after every turn: a look, a take and a move" do
+    create(:item, playthrough: @game, location: @hall, character: nil, name: "ledger")
+
     Playthrough::RustEngine.play(@game, "/look")
+    Playthrough::RustEngine.play(@game, "take the ledger")
+    Playthrough::RustEngine.play(@game, "/go counting house")
     Playthrough::RustEngine.play(@game, "/go #{@hall.name}")
 
-    assert_equal [ @house, @hall ], @game.checkpoints.order(:id).map(&:location)
+    taken = @game.checkpoints.order(:id).to_a
+    assert_equal [ @hall, @hall, @house, @hall ], taken.map(&:location)
+    assert_equal [ false, false, true, true ], taken.map(&:arrival?)
+    # A line played with no model writes no scene, so nothing says what was
+    # typed; the browser's turns do (the test above).
+    assert_equal [ "a turn in #{@hall.name}", "a turn in #{@hall.name}", "arrived in Counting House", "arrived in #{@hall.name}" ],
+                 taken.map(&:label)
+    # The take is kept as the game stood after it: the ledger off the floor.
+    ledger_on = ->(checkpoint) { checkpoint.rows("items").find { |row| row["name"] == "ledger" }.fetch("location_id") }
+    assert_equal [ @hall.id, nil ], taken.first(2).map(&ledger_on)
+
+    # A line the engine refused played no turn, and takes nothing.
+    assert_no_difference -> { @game.checkpoints.count } do
+      Playthrough::RustEngine.play(@game, "take the moon")
+    end
   end
 end

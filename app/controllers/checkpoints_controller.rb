@@ -1,4 +1,4 @@
-# PUTTING A GAME BACK AT ONE OF ITS ARRIVALS, from the Maker pane's list
+# PUTTING A GAME BACK AT ONE OF ITS TURNS, from the Maker pane's list
 # (`playthroughs/_maker_checkpoints`). The restore is the driver's
 # (`Playthrough::Session#restore!`); nothing here plays a turn or asks a model
 # anything.

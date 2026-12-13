@@ -176,13 +176,13 @@ class EngineSweep::Walk
   # step took, through the driver every front end restores through
   # (`Playthrough::Session#restore!`), and the records read back with nothing
   # else having happened -- as `#reseed_step` reads them after a load. A step
-  # that moved nobody took no checkpoint, and naming one fails the walk.
+  # that played no turn took no checkpoint, and naming one fails the walk.
   def restore_step(step)
     game = game_of(step.player)
     checkpoint = (@checkpoints ||= {})[step.restore]
     if checkpoint.nil?
       raise EngineSweep::InvalidScript, "#{script.path}: #{step.label} restores #{step.restore.inspect}, " \
-                                        "which walked into no room and so took no checkpoint"
+                                        "which played no turn and so took no checkpoint"
     end
 
     Playthrough::Session.new(game).restore!(checkpoint)
@@ -192,29 +192,32 @@ class EngineSweep::Walk
   end
 
   # WHERE THINGS STOOD BEFORE `step` IS PLAYED: the newest checkpoint id and
-  # the room the player's game stands in, for `#remember_checkpoint!` to
-  # compare against afterwards. Nil for a step no `restore:` could name.
+  # where the player's game stands (`Playthrough::RustEngine.stance`), for
+  # `#remember_checkpoint!` to compare against afterwards. Nil for a step no
+  # `restore:` could name.
   def checkpoint_mark(step)
     return nil if step.id.blank?
 
-    [ Playthrough::Checkpoint.maximum(:id).to_i, Playthrough::RustEngine.standing_in(game_of(step.player)) ]
+    [ Playthrough::Checkpoint.maximum(:id).to_i, Playthrough::RustEngine.stance(game_of(step.player)) ]
   end
 
   # WHICH CHECKPOINT A STEP TOOK, kept by the step's `id` for a later
   # `restore:` to name: the newest one its player's game has, if it is newer
-  # than the mark. A step that moved nobody took none and keeps nothing.
+  # than the mark. A step that played no turn took none and keeps nothing.
   #
   # `take: true` is for a typed step a command engine played: an engine behind
   # a subprocess knows nothing of checkpoints, so when the line left none the
-  # one the extension would have taken is taken here, by the same rule
-  # (`Playthrough::RustEngine.arrived!`).
+  # one the extension would have taken is taken here
+  # (`Playthrough::RustEngine.turned!`). Its dump says nothing of a refusal, so
+  # every line it played is taken as a turn: a script that restores to a
+  # refused line fails on the extension's walk and plays on here.
   def remember_checkpoint!(step, mark, take: false)
     return if mark.nil?
 
-    newest, from = mark
+    newest, before = mark
     game = game_of(step.player)
     taken = -> { game.checkpoints.where("id > ?", newest).maximum(:id) }
-    Playthrough::RustEngine.arrived!(game, from) if take && taken.call.nil?
+    Playthrough::RustEngine.turned!(game, before, played: true) if take && taken.call.nil?
     (@checkpoints ||= {})[step.id] = taken.call if taken.call
   end
 

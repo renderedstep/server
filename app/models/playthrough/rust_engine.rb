@@ -144,11 +144,11 @@ module Playthrough::RustEngine
   # the engine's document, parsed; the block receives prose as it streams.
   def self.submit(playthrough, line, request_token, &block)
     document = replay_document || models
-    from = standing_in(playthrough)
+    before = stance(playthrough)
     answer = JSON.parse(extension.submit(database, playthrough.id, line, request_token, document.to_json, &block))
     replayed!(answer["replay"]) if answer.key?("replay")
     stood!(playthrough)
-    arrived!(playthrough, from) unless answer["error"]
+    turned!(playthrough, before) unless answer["error"]
     answer
   ensure
     # The engine wrote on another connection: nothing this one cached is true.
@@ -170,11 +170,11 @@ module Playthrough::RustEngine
     replay = replay_document
     unwritten = replay ? replay.fetch(:unwritten, false) : model_configured?
     document = replay || (unwritten ? models : NO_MODELS)
-    from = standing_in(playthrough)
+    before = stance(playthrough)
     answer = JSON.parse(extension.act(database, playthrough.id, request_token, unwritten, document.to_json, &block))
     replayed!(answer["replay"]) if answer.key?("replay")
     stood!(playthrough)
-    arrived!(playthrough, from) unless answer["error"]
+    turned!(playthrough, before) unless answer["error"]
     answer
   ensure
     ActiveRecord::Base.connection.clear_query_cache
@@ -434,10 +434,10 @@ module Playthrough::RustEngine
   # standing in for what a person answers when it is a conversation. The
   # engine sweep's typed steps; no front end plays this way.
   def self.play(playthrough, line, decision: nil)
-    from = standing_in(playthrough)
+    before = stance(playthrough)
     answer = JSON.parse(extension.play(database, playthrough.id, line, decision))
     stood!(playthrough)
-    arrived!(playthrough, from) unless answer["error"]
+    turned!(playthrough, before, played: answer.dig("report", "refusal").nil?) unless answer["error"]
     answer
   ensure
     ActiveRecord::Base.connection.clear_query_cache
@@ -455,22 +455,33 @@ module Playthrough::RustEngine
     Playthrough::Visit.record!(game, game&.current_location)
   end
 
-  # THE ROOM THE GAME STANDS IN BEFORE A LINE IS HANDED OVER, read fresh, so
-  # `.arrived!` can tell afterwards whether the line moved the party.
-  def self.standing_in(playthrough)
+  # WHERE THE GAME STANDS BEFORE A LINE IS HANDED OVER, read fresh: its room
+  # and its scene, as `[current_location_id, current_scene_id]`, so
+  # `.turned!` can tell afterwards whether the line played a turn and whether
+  # it moved the party.
+  def self.stance(playthrough)
     ActiveRecord::Base.connection.clear_query_cache
-    Playthrough.where(id: playthrough.id).pick(:current_location_id)
+    Playthrough.where(id: playthrough.id).pick(:current_location_id, :current_scene_id)
   end
 
-  # A LINE THAT LEFT THE PARTY IN ANOTHER ROOM IS AN ARRIVAL, and every arrival
-  # is kept as a `Playthrough::Checkpoint`. Asked only of a line the engine
-  # answered without an error, after the visit, from the room the game stood
-  # in before it (`.standing_in`). A look, a refusal and a redelivered line
-  # leave the party where it was and take nothing.
-  def self.arrived!(playthrough, from)
-    ActiveRecord::Base.connection.clear_query_cache
-    now = Playthrough.where(id: playthrough.id).pick(:current_location_id)
-    Playthrough::Checkpoint.take!(playthrough) if now && now != from
+  # EVERY TURN PLAYED IS KEPT as a `Playthrough::Checkpoint`, and one that left
+  # the party in another room is kept as an arrival. Asked only of a line the
+  # engine answered without an error, after the visit, against where the game
+  # stood before it (`.stance`).
+  #
+  # WHETHER THE LINE PLAYED A TURN is read off the records where the line
+  # writes a scene for every turn (`.submit`, `.act`): a look, a take and a
+  # move each write one and take one, and a refusal and a redelivered line
+  # write none, leave the game where it was, and take nothing -- the checkpoint
+  # before them already holds that moment. A line played with no model
+  # (`.play`) writes no scene at all, so its caller says (`played:`) from the
+  # engine's own report whether it was refused.
+  def self.turned!(playthrough, before, played: nil)
+    location, scene = stance(playthrough)
+    return if location.nil?
+    return unless played.nil? ? [ location, scene ] != before : played
+
+    Playthrough::Checkpoint.take!(playthrough, arrival: location != before&.first)
   end
 
   # WHAT A FRONT END'S PANELS SHOW BETWEEN TURNS, as the engine reads it off

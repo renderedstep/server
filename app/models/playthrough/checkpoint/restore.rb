@@ -1,11 +1,12 @@
-# PUTTING A GAME BACK AT A CHECKPOINT: the game's rows made what they were at
-# that arrival, and the turns played since left standing as a dead branch.
+# PUTTING A GAME BACK AT A CHECKPOINT: the game's rows made what they were
+# after that turn, and the turns played since left standing as a dead branch.
 #
 # WHY IT EXISTS. The owner steers the Maker from inside a game, and a change to
 # a room's words shows on the next arrival there. So a `done` from the Maker
-# offers to go back: "from here" to this room's arrival, "from the door" to the
-# arrival before it, from which walking back in narrates the changed room
-# afresh. The owner's "rewind=checkpoint", 2026-12-13.
+# offers to go back: "from here" to the turn before the line was said, "from
+# the door" to the turn before this room's arrival, from which walking back in
+# narrates the changed room afresh; and the pane goes back to any turn. The
+# owner's "rewind=checkpoint", 2026-12-13, and "go back to any turn" after it.
 #
 # WHAT IS WRITTEN BACK, from `Playthrough::Checkpoint#payload`, in one
 # transaction under the game's lock:

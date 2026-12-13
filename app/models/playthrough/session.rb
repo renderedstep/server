@@ -146,10 +146,9 @@ class Playthrough::Session
 
     # AND THE OPENING IS AN ARRIVAL, so it is the game's first checkpoint
     # (`Playthrough::Checkpoint`): the place a restore can always go back to.
-    # Every later one is taken after the line that moved the party
-    # (`Playthrough::RustEngine.arrived!`). Nobody else holds this game yet,
-    # so no lock is needed.
-    Playthrough::Checkpoint.take!(playthrough)
+    # Every later one is taken after a turn (`Playthrough::RustEngine.turned!`).
+    # Nobody else holds this game yet, so no lock is needed.
+    Playthrough::Checkpoint.take!(playthrough, arrival: true)
 
     Start.new(playthrough: playthrough, refusal: nil)
   end
@@ -460,9 +459,13 @@ class Playthrough::Session
     maker_line.press!(button) { |checkpoint| restore!(checkpoint.id) }
   end
 
-  # THE ARRIVALS THIS GAME CAN BE PUT BACK TO, newest first: its live
-  # checkpoints, each with its room. Reads only.
-  def checkpoints = playthrough.checkpoints.live.includes(:location).order(id: :desc)
+  # THE TURNS THIS GAME CAN BE PUT BACK TO, newest first: its live
+  # checkpoints, each with its room and its scene (for what was typed), and
+  # without the payload a list never reads (`Playthrough::Checkpoint::LISTED`).
+  # Reads only.
+  def checkpoints
+    playthrough.checkpoints.live.select(*Playthrough::Checkpoint::LISTED).includes(:location, :scene).order(id: :desc)
+  end
 
   # WHAT THE LAST TURN LEFT THE PLAYER TOLD, rebuilt from its submission row so
   # a reload says what the broadcast said: the refusal, the crisis notice, the

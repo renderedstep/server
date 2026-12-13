@@ -161,20 +161,23 @@ class Playthrough::MakerLineTest < ActiveSupport::TestCase
     %i[noted queued cannot].each { |kind| assert_empty build(:playthrough_maker_line, kind).buttons, kind }
   end
 
-  # The two ways back are offered only once there is an arrival to go back to:
-  # "From here" the newest before the line was said, "From the door" the one
-  # before that.
+  # The two ways back are offered only once there is a checkpoint to go back
+  # to: "From here" the turn just before the line was said, "From the door"
+  # the turn just before the room it was said in was walked into. The opening
+  # room was never walked into, so it has no door.
   test "a done answer offers each way back only with a checkpoint behind it" do
     game = create(:playthrough, :in_scene)
-    door = Playthrough::Checkpoint.take!(game)
+    opening = Playthrough::Checkpoint.take!(game, arrival: true)
     early = create(:playthrough_maker_line, :done, playthrough: game)
     assert_equal %w[undo carry_on from_here], early.offered
-    assert_equal door, early.checkpoint_for("from_here")
+    assert_equal opening, early.checkpoint_for("from_here")
     assert_nil early.checkpoint_for("from_the_door")
     assert_nil early.checkpoint_for("undo")
     assert_raises(Playthrough::MakerLine::Refused) { early.press!("from_the_door") }
 
-    here = Playthrough::Checkpoint.take!(game)
+    door = Playthrough::Checkpoint.take!(game, arrival: false)
+    Playthrough::Checkpoint.take!(game, arrival: true)
+    here = Playthrough::Checkpoint.take!(game, arrival: false)
     late = create(:playthrough_maker_line, :done, playthrough: game)
     assert_equal %w[undo carry_on from_the_door from_here], late.offered
     assert_equal [ here, door ], %w[from_here from_the_door].map { |button| late.checkpoint_for(button) }

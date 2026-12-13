@@ -1,10 +1,11 @@
-# ONE GAME AS IT STOOD WHEN THE PARTY WALKED INTO A ROOM, kept so the game can
-# be put back there.
+# ONE GAME AS IT STOOD AFTER A TURN, kept so the game can be put back there.
 #
 # WHY IT EXISTS. The owner steers the Maker from inside a game, and a change to
 # the world shows from the next arrival. So every arrival is a place the game
-# can be taken back to (the owner's "rewind=checkpoint", 2026-12-13). This is
-# the record; the restore that reads it is a writer of its own.
+# can be taken back to (the owner's "rewind=checkpoint", 2026-12-13), and so
+# is every other turn (the owner's "take a checkpoint at every turn, not just
+# every arrival, so I can go back to any turn", 2026-12-13). This is the
+# record; the restore that reads it is a writer of its own.
 #
 # A ROW AND NOT A PACKAGE. The engine holds nothing between turns: a turn loads
 # the tables it touches, plays, and writes rows back. So a game at a moment is
@@ -19,7 +20,7 @@
 #   payload["marks"]        the highest id of each table this game only APPENDS
 #                           to (`CUT_BACK`, the item copies, the world events),
 #                           read across the whole table. A row of this game with
-#                           a higher id was written after the arrival.
+#                           a higher id was written after the checkpoint.
 #   payload["progress"]     the story's clockwork as the game left it: each
 #                           room's last visit, each mechanic's last run, each
 #                           scheduled event's firing.
@@ -40,14 +41,23 @@
 # head back and leaves every one of them where it is (the owner's "keep the
 # dead branches too", 2026-12-13).
 #
-# TAKEN AT EVERY ARRIVAL. After every line the engine is handed and plays
-# without an error, `Playthrough::RustEngine` takes one if the line left the
-# party in a different room from the one it started in (`.arrived!`); and
-# `Playthrough::Session.begin!` takes one as a game opens, on the opening. A
-# look, a refusal or a redelivered line moves nobody and takes nothing. The
-# Ruby turn loop, which only its own tests play, takes none. Taken under the
-# game's lock, after the engine has written on its own connection and before
-# the turn is answered; one Ruby transaction, so the copy is of one moment.
+# TAKEN AFTER EVERY TURN. After every line the engine is handed and plays
+# without an error, `Playthrough::RustEngine` takes one if the line wrote a
+# turn (`.turned!`): a look, a take and a move each take one. One that left
+# the party in a different room from the one it started in is an `arrival`,
+# and so is the one `Playthrough::Session.begin!` takes as a game opens, on the
+# opening. A refusal or a redelivered line writes no turn and takes nothing.
+# The Ruby turn loop, which only its own tests play, takes none. Taken under
+# the game's lock, after the engine has written on its own connection and
+# before the turn is answered; one Ruby transaction, so the copy is of one
+# moment.
+#
+# EVERY ONE IS KEPT; nothing prunes them yet. The pull request that took one
+# at every turn measured what a payload costs.
+#
+# WHAT ONE IS CALLED (`#label`) is what was typed for the turn, which is the
+# scene's own `typed`, or "arrived in <room>" for an arrival. The pane groups
+# them under the room each was taken in (`.by_room`).
 #
 # PUT BACK by `Playthrough::Checkpoint::Restore`, which leaves the turns played
 # since as a dead branch and marks every later checkpoint `abandoned_at`.
@@ -97,6 +107,10 @@ class Playthrough::Checkpoint < ApplicationRecord
   # replaced where it stands at the end of every turn.
   LIST = "maker_checkpoint_list".freeze
 
+  # How many of the newest the list shows before folding the rest under "Show
+  # earlier": what fits the list's third of a phone's pane without scrolling.
+  RECENT = 6
+
   # The columns of the playthrough row a turn moves.
   PLAYTHROUGH_COLUMNS = %w[current_location_id current_scene_id ended_at].freeze
 
@@ -111,18 +125,56 @@ class Playthrough::Checkpoint < ApplicationRecord
   # `Playthrough::Checkpoint::Restore`). Only these are offered.
   scope :live, -> { where(abandoned_at: nil) }
 
+  # THE COLUMNS A LIST NEEDS: every one but the payload, which is the whole of
+  # a game's rows and is read only by a restore.
+  LISTED = %w[id playthrough_id location_id scene_id story_timestamp arrival abandoned_at created_at updated_at].freeze
+
   def abandoned? = abandoned_at.present?
+
+  # WHAT THE OWNER SEES THIS CHECKPOINT AS: the line typed for the turn it was
+  # taken after, as the turn's scene keeps it (`Scene#typed`), or "arrived in
+  # <room>" for an arrival, the opening included.
+  def label
+    return "arrived in #{location.name}" if arrival?
+
+    scene&.typed.presence || "a turn in #{location.name}"
+  end
+
+  # What a button that goes back here says it does, in its title.
+  def going_back = arrival? ? "Go back to arriving in #{location.name}" : "Go back to just after “#{label}”"
 
   # PUTS THE GAME BACK HERE; see `Playthrough::Checkpoint::Restore`.
   def restore! = Restore.restore!(playthrough, self)
 
-  # "FROM HERE" AND "FROM THE DOOR", as of `moment`: the game's last live
-  # checkpoint taken by then, which is the arrival into the room it stood in,
-  # and the live one before that, the arrival it walked in from. Either may be
-  # nil: a game with one arrival has no door behind it.
+  # "FROM HERE" AND "FROM THE DOOR", as of `moment` (`Playthrough::MakerLine`
+  # asks as of when its line was said), each the game's live checkpoint or nil:
+  #
+  #   here   the turn just before `moment`: the newest live checkpoint taken by
+  #          then, whatever kind.
+  #   door   the turn just before the party walked into the room it stood in
+  #          then: the live checkpoint before that room's arrival, which is
+  #          the last turn played in the room it came from. Walking back in
+  #          from there tells the room afresh, so a change the Maker made to
+  #          its words shows. Nil in the opening room, which nobody walked
+  #          into. (Firstmate's ruling on the owner's direction, 2026-12-13:
+  #          it keeps what "From the door" was for when only arrivals were
+  #          kept, when it went back to the arrival before this room's.)
+  #
+  # The live checkpoints, by id, are the game's own line: a restore abandons
+  # every one after the one it went back to, and play goes on from there.
   def self.here_and_door(playthrough, moment)
-    here, door = playthrough.checkpoints.live.where(created_at: ..moment).order(id: :desc).limit(2).to_a
-    [ here, door ]
+    live = playthrough.checkpoints.live.where(created_at: ..moment).order(id: :desc)
+    here = live.first
+    arrival = here && live.where(arrival: true).where(id: ..here.id).first
+    [ here, arrival && live.where(id: ...arrival.id).first ]
+  end
+
+  # THE CHECKPOINTS IN A LIST, newest first, cut into runs taken in one room:
+  # `[[location, [checkpoint, ...]], ...]`. A room walked out of and back into
+  # is two runs, each led (at its foot) by its own arrival.
+  def self.by_room(checkpoints)
+    checkpoints.chunk_while { |newer, older| newer.location_id == older.location_id }
+               .map { |run| [ run.first.location, run ] }
   end
 
   # The package's tables that none of the three lists above sorts, and the
@@ -134,9 +186,10 @@ class Playthrough::Checkpoint < ApplicationRecord
   end
 
   # THE GAME AS IT STANDS NOW, kept: one new checkpoint, at the room and scene
-  # the game stands in. Raises when the game stands nowhere, which no started
-  # game does.
-  def self.take!(playthrough)
+  # the game stands in, and whether the turn just played walked into that room
+  # (`arrival`), which only the caller knows. Raises when the game stands
+  # nowhere, which no started game does.
+  def self.take!(playthrough, arrival:)
     connection = self.connection
     transaction do
       game = connection.select_one(Playthrough.where(id: playthrough.id).select(*PLAYTHROUGH_COLUMNS))
@@ -144,7 +197,7 @@ class Playthrough::Checkpoint < ApplicationRecord
 
       scene = Scene.find_by(id: game["current_scene_id"])
       create!(playthrough_id: playthrough.id, location_id: game["current_location_id"], scene: scene,
-              story_timestamp: scene&.story_timestamp,
+              story_timestamp: scene&.story_timestamp, arrival: arrival,
               payload: Reading.new(connection, playthrough).payload(game))
     end
   end

@@ -1,37 +1,64 @@
 <%# locals: (playthrough:, refusal: nil) %>
-<%# THIS GAME'S CHECKPOINTS, in the Maker pane: every arrival it can be put
-    back to, newest first (`Playthrough::Session#checkpoints`), each with a
-    button that does it (`CheckpointsController#restore`). The newest is the
-    room the game stands in, so going back to it is "from here".
+<%# THIS GAME'S CHECKPOINTS, in the Maker pane: every turn it can be put back
+    to, newest first (`Playthrough::Session#checkpoints`), each labelled by
+    what was typed or "arrived in <room>" (`Playthrough::Checkpoint#label`),
+    under the room it was taken in (`Playthrough::Checkpoint.by_room`), and
+    each with a button that does it (`CheckpointsController#restore`). The
+    newest is where the game stands.
+
+    SHORT ON A PHONE: the newest `RECENT` are shown, and the rest fold under
+    "Show earlier". A room whose run the fold cuts through is named again
+    under it, so every entry stands under its room.
 
     REDRAWN WHERE IT STANDS: the end of every turn replaces this element
-    (`NarrationJob#finish`), so an arrival just made is on the list without a
+    (`NarrationJob#finish`), so a turn just played is on the list without a
     reload, and the `<details>` around it in the pane keeps whether it is
-    open. `refusal` is why a restore was not taken, drawn over the list and
-    focused, since the button pressed went with the redraw.
+    open (the fold inside starts shut again). `refusal` is why a restore was
+    not taken, drawn over the list and focused, since the button pressed went
+    with the redraw.
 
     A restore leaves the turns since as a dead branch, and a checkpoint on it
     is not offered again: the list is only the game's own line. %>
+<% recent = Playthrough::Checkpoint::RECENT %>
 <div class="maker-checkpoint-list" id="<%= Playthrough::Checkpoint::LIST %>">
   <% if refusal %>
     <%= tag.p refusal, class: "alert maker-refusal", tabindex: -1, autofocus: true %>
   <% end %>
   <% checkpoints = Playthrough::Session.new(playthrough).checkpoints.to_a %>
+  <% newest = checkpoints.first %>
   <% if checkpoints.empty? %>
-    <p class="empty">No arrivals kept yet. Every room you walk into is kept here.</p>
+    <p class="empty">No turns kept yet. Every turn you play is kept here.</p>
   <% else %>
-    <ol>
-      <% checkpoints.each_with_index do |checkpoint, index| %>
-        <li id="<%= dom_id(checkpoint) %>">
-          <span class="maker-checkpoint-room"><%= checkpoint.location.name %></span>
-          <span class="maker-checkpoint-when">
-            <%= index.zero? ? "where you are" : "arrived #{Playthrough::MakerLine.since(checkpoint.created_at)}" %>
-          </span>
-          <%= button_to "Go back", playthrough_checkpoint_restore_path(playthrough, checkpoint),
-                        class: "maker-go-back", form_class: "maker-checkpoint-restore",
-                        title: "Go back to arriving in #{checkpoint.location.name}" %>
-        </li>
+    <% [ checkpoints.first(recent), checkpoints.drop(recent) ].each_with_index do |shown, earlier| %>
+      <% next if shown.empty? %>
+      <% runs = capture do %>
+        <% Playthrough::Checkpoint.by_room(shown).each do |location, run| %>
+          <section class="maker-checkpoint-room-run">
+            <h3 class="maker-checkpoint-room"><%= location.name %></h3>
+            <ol>
+              <% run.each do |checkpoint| %>
+                <li id="<%= dom_id(checkpoint) %>" class="<%= "arrival" if checkpoint.arrival? %>">
+                  <span class="maker-checkpoint-label"><%= checkpoint.label %></span>
+                  <span class="maker-checkpoint-when">
+                    <%= checkpoint == newest ? "where you are" : Playthrough::MakerLine.since(checkpoint.created_at) %>
+                  </span>
+                  <%= button_to "Go back", playthrough_checkpoint_restore_path(playthrough, checkpoint),
+                                class: "maker-go-back", form_class: "maker-checkpoint-restore",
+                                title: checkpoint.going_back %>
+                </li>
+              <% end %>
+            </ol>
+          </section>
+        <% end %>
       <% end %>
-    </ol>
+      <% if earlier.zero? %>
+        <%= runs %>
+      <% else %>
+        <details class="maker-checkpoint-earlier">
+          <summary>Show earlier (<%= shown.size %>)</summary>
+          <%= runs %>
+        </details>
+      <% end %>
+    <% end %>
   <% end %>
 </div>

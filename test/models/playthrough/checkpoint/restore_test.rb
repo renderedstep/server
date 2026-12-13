@@ -1,6 +1,6 @@
 require "test_helper"
 
-# `Playthrough::Checkpoint::Restore` puts a game back at an arrival: the rows a
+# `Playthrough::Checkpoint::Restore` puts a game back at a turn: the rows a
 # turn updates in place made what they were, the rows it appended since cut
 # back, the clockwork wound back, the game pointed back -- and every turn
 # played since left standing as a dead branch. These pin each part and each
@@ -20,7 +20,7 @@ class Playthrough::Checkpoint::RestoreTest < ActiveSupport::TestCase
     @standing = create(:playthrough_npc_state, playthrough: @game, character: @maren, location: @yard)
     @ledger = create(:item, playthrough: @game, location: @house, character: nil, name: "ledger")
     @house.mark_protagonist_visit!(@arrival.story_timestamp)
-    @checkpoint = Playthrough::Checkpoint.take!(@game)
+    @checkpoint = Playthrough::Checkpoint.take!(@game, arrival: true)
   end
 
   # What a game played on to after the arrival: a turn in the yard, the
@@ -112,7 +112,7 @@ class Playthrough::Checkpoint::RestoreTest < ActiveSupport::TestCase
 
   test "every later checkpoint falls onto the dead branch, and is not offered again" do
     play_on!
-    later = Playthrough::Checkpoint.take!(@game)
+    later = Playthrough::Checkpoint.take!(@game, arrival: true)
 
     @checkpoint.restore!
 
@@ -127,8 +127,8 @@ class Playthrough::Checkpoint::RestoreTest < ActiveSupport::TestCase
   test "a turn in hand, another game's checkpoint and an unreadable one are refused, having written nothing" do
     play_on!
     other = Playthrough::Checkpoint.take!(create(:playthrough, story: @story, character: @game.character,
-                                                               current_location: @yard))
-    unreadable = Playthrough::Checkpoint.take!(@game)
+                                                               current_location: @yard), arrival: true)
+    unreadable = Playthrough::Checkpoint.take!(@game, arrival: true)
     unreadable.update_columns(payload: unreadable.payload.merge("version" => 0))
 
     refusals = {}
@@ -149,7 +149,7 @@ class Playthrough::Checkpoint::RestoreTest < ActiveSupport::TestCase
 
   test "the session's door finds the checkpoint and lists the live ones, newest first" do
     play_on!
-    later = Playthrough::Checkpoint.take!(@game)
+    later = Playthrough::Checkpoint.take!(@game, arrival: true)
     session = Playthrough::Session.new(@game)
 
     assert_equal [ later, @checkpoint ], session.checkpoints.to_a
@@ -158,11 +158,59 @@ class Playthrough::Checkpoint::RestoreTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::RecordNotFound) { session.restore!(0) }
   end
 
-  test "from here is the room's own arrival and from the door the one before it" do
-    play_on!
-    yard = Playthrough::Checkpoint.take!(@game)
+  # A TURN PLAYED IN THE ROOM, standing still: the ledger taken and a hit point
+  # lost on a scene of its own, kept the way the engine keeps one after a turn
+  # that moved nobody.
+  def take_the_ledger!
+    taken = create(:scene, story: @story, location: @house, previous_scene: @game.current_scene, typed: "take the ledger",
+                           story_timestamp: @arrival.story_timestamp + 2.minutes)
+    @game.update!(current_scene: taken)
+    @ledger.update!(location: nil, character: @game.character)
+    @vitals.update!(hp_current: 6)
+    taken
+  end
 
-    assert_equal [ yard, @checkpoint ], Playthrough::Checkpoint.here_and_door(@game, Time.current)
+  test "a game put back at a turn in the middle of a room stands exactly as that turn left it" do
+    taken = take_the_ledger!
+    mid = Playthrough::Checkpoint.take!(@game, arrival: false)
+    play_on!
+    later = Playthrough::Checkpoint.take!(@game, arrival: true)
+
+    game = mid.restore!
+
+    assert_equal [ @house, taken ], [ game.current_location, game.current_scene ]
+    assert_equal [ nil, @game.character ], [ @ledger.reload.location, @ledger.character ], "still carried"
+    assert_equal 6, @vitals.reload.hp_current
+    assert_not Item.exists?(@coin.id), "the yard's coin was made after it"
+    assert_equal [ @arrival, taken ], game.scene_chain
+    assert_predicate later.reload, :abandoned?
+    assert_equal [ mid, @checkpoint ], @game.checkpoints.live.order(id: :desc).to_a
+  end
+
+  # "From here" is the turn just before the line was said; "From the door"
+  # the turn just before the party walked into the room it stood in then, so
+  # walking back in tells the room afresh. The opening room has no door.
+  test "from here is the turn before the line, from the door the turn before this room's arrival" do
+    take_the_ledger!
+    travel 1.minute
+    ledger = Playthrough::Checkpoint.take!(@game, arrival: false)
+    travel 1.minute
+    play_on!
+    yard = Playthrough::Checkpoint.take!(@game, arrival: true)
+    travel 1.minute
+    @game.update!(current_scene: create(:scene, story: @story, location: @yard, previous_scene: @game.current_scene,
+                                                typed: "look"))
+    look = Playthrough::Checkpoint.take!(@game, arrival: false)
+
+    assert_equal [ look, ledger ], Playthrough::Checkpoint.here_and_door(@game, Time.current)
+    assert_equal [ yard, ledger ], Playthrough::Checkpoint.here_and_door(@game, yard.created_at)
+    assert_equal [ ledger, nil ], Playthrough::Checkpoint.here_and_door(@game, ledger.created_at)
     assert_equal [ @checkpoint, nil ], Playthrough::Checkpoint.here_and_door(@game, @checkpoint.created_at)
+    assert_equal [ nil, nil ], Playthrough::Checkpoint.here_and_door(@game, @checkpoint.created_at - 1.second)
+
+    # Put back in the room the game opened in, it has no door again: the
+    # yard's arrival and the look after it are on the dead branch.
+    ledger.restore!
+    assert_equal [ ledger, nil ], Playthrough::Checkpoint.here_and_door(@game, Time.current)
   end
 end
