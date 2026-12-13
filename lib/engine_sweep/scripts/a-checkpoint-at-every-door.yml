@@ -1,12 +1,10 @@
 # A CHECKPOINT AT EVERY DOOR, AND A RESTORE TO ONE.
 #
-# HELD HERE, AND NOT IN lib/engine_sweep/scripts/, FOR NOW. Every script
-# there, and its golden, is the engine repository's, vendored at the pin
-# (`EngineSweep::Vendored`), so a new one lands there first. This one is
-# played by `EngineSweepRestoreTest` through the same runner the sweep walks
-# (`EngineSweep::Parity::InProcess`), and its doctor and audit are held to the
-# checks file beside it. It moves into the sweep with the engine pull request
-# that adds it, its world and its golden.
+# The game is put back at its first arrival after a fight with a flood, a
+# ledger taken and a friend following, and plays on. What was played since is
+# a dead branch: the doctor and the audit read it as no defect (the checks
+# file), and the world clock does not count it (`Story#clock`).
+# `EngineSweepRestoreTest` holds what a restore refuses.
 story: The Counting House by the Ford
 why: a restore puts the game back at an arrival and leaves what was played since as a dead branch
 steps:

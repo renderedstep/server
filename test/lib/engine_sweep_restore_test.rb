@@ -2,17 +2,14 @@ require "test_helper"
 require_relative "../support/per_step_engine"
 
 # A `restore:` STEP, walked on the Rust engine the way the sweep walks: the
-# script beside this test (`a-checkpoint-at-every-door.yml`) puts a game back
-# at its first arrival after a fight with a flood, a ledger taken and a friend
-# following, and then plays on. Held here until the engine repository carries
-# the script and its golden (see the script's header); until then this is
-# what holds it to its expectations, the invariants, and what the doctor and
-# the audit say -- that a dead branch is not a defect -- in the checks file
-# beside it.
+# sweep script `a-checkpoint-at-every-door` puts a game back at its first
+# arrival after a fight with a flood, a ledger taken and a friend following,
+# and then plays on. The sweep holds it to its golden, its expectations, the
+# invariants and its checks file; this holds what the doctor and the audit say
+# of the dead branch, the per-step command engine, and what a restore refuses.
 class EngineSweepRestoreTest < ActiveSupport::TestCase
-  DIRECTORY = Rails.root.join("test/fixtures/files/engine_sweep_scripts")
-  SCRIPT = DIRECTORY.join("a-checkpoint-at-every-door.yml")
-  CHECKS = DIRECTORY.join("a-checkpoint-at-every-door.checks.json")
+  SCRIPT = EngineSweep::DIRECTORY.join("a-checkpoint-at-every-door.yml")
+  CHECKS = Rails.root.join(EngineSweep::Parity::DIRECTORY, "a-checkpoint-at-every-door.checks.json")
 
   setup do
     skip "the Rust engine's extension is not built" if Playthrough::RustEngine.extension.nil?

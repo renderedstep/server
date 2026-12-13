@@ -114,7 +114,8 @@ class PlaythroughTest < ActiveSupport::TestCase
     story = create(:story, start_time: Time.utc(2026, 8, 31, 23, 0, 0))
     location = create(:location, story: story)
     mine = create(:scene, story: story, location: location, story_timestamp: story.start_time + 1.hour)
-    create(:scene, story: story, location: location, story_timestamp: story.start_time + 10.days)
+    theirs = create(:scene, story: story, location: location, story_timestamp: story.start_time + 10.days)
+    create(:playthrough, story: story, current_scene: theirs)
     playthrough = create(:playthrough, story: story, current_scene: mine)
 
     assert_equal story.start_time + 1.hour, playthrough.story_now

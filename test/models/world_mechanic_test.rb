@@ -191,8 +191,11 @@ class WorldMechanicTest < ActiveSupport::TestCase
     end
   end
 
+  # A game standing `by` into the story: the clock counts only scenes a game
+  # stands on (`Story#clock`).
   def advance(story, by)
-    create(:scene, story: story, location: story.locations.first,
-                   story_timestamp: story.start_time + by)
+    scene = create(:scene, story: story, location: story.locations.first,
+                           story_timestamp: story.start_time + by)
+    create(:playthrough, story: story, current_scene: scene)
   end
 end
