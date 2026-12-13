@@ -2,8 +2,9 @@ FactoryBot.define do
   # A line to the Maker, typed in a game nobody was invited to. See
   # Playthrough::MakerLine.
   #
-  # PENDING BY DEFAULT, as a line is between being typed and being answered.
-  # One trait per reply kind, each with the words and quote that kind needs.
+  # PENDING BY DEFAULT, as a line is between being typed and being answered,
+  # and a direction. One trait per reply kind, each with the words and quote
+  # that kind needs, and one per other door.
   factory :playthrough_maker_line, class: "Playthrough::MakerLine" do
     playthrough { association :playthrough, :in_scene }
     scene { playthrough.current_scene }
@@ -45,6 +46,31 @@ FactoryBot.define do
       reply_kind { "cannot" }
       reply_words { "a lamp in your hand is this game's, and only play gives you one." }
       answered_at { Time.zone.parse("2026-12-13 12:00:00") }
+    end
+
+    # A message from the chat panel, waiting.
+    trait :chat do
+      channel { "chat" }
+      text { "what if the kitchen had somewhere to look out from?" }
+    end
+
+    # A chat message answered with talk, proposing one direction; for talk
+    # with nothing proposed, ask for `reply_proposal: nil`.
+    trait :talk do
+      channel { "chat" }
+      text { "what if the kitchen had somewhere to look out from?" }
+      status { "answered" }
+      reply_kind { "talk" }
+      reply_words { "A window over the stove would give the cook the yard to watch." }
+      reply_proposal { "There is a narrow window over the stove." }
+      answered_at { Time.zone.parse("2026-12-13 12:00:00") }
+    end
+
+    # The sit-down switch, sat down; `text { "stand_up" }` for the other move.
+    trait :session do
+      channel { "session" }
+      status { "posted" }
+      text { "sit_down" }
     end
   end
 end

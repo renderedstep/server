@@ -1,0 +1,10 @@
+<%# locals: (since:, verb: "Sent") %>
+<%# THE WAIT, SAID: "The Maker is reading this." and how long ago the line was
+    sent, or the press pressed. The `<time>` keeps ticking on the page
+    (`since_controller.js`); the words here are what a render says before it
+    does (`Playthrough::MakerLine.since`). %>
+<p class="maker-waiting">
+  <%= Playthrough::MakerLine::WAITING %>
+  <span class="maker-since"><%= verb %>
+    <time datetime="<%= since.utc.iso8601 %>" data-controller="since"><%= Playthrough::MakerLine.since(since) %></time>.</span>
+</p>

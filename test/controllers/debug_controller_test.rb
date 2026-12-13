@@ -332,16 +332,22 @@ class DebugControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "the play page offers the link only when the debug view is on" do
+  # The owner's call of 2026-12-13: the play page is the story and the Maker
+  # panel, so it offers no link here with the debug view on or off; the page
+  # still answers at its URL while the view is on.
+  test "the play page offers no link, whether the debug view is on or off" do
     playthrough = create(:playthrough, :in_scene)
 
     get playthrough_path(playthrough)
-    assert_select "a[href=?]", playthrough_debug_path(playthrough)
+    assert_select "a[href=?]", playthrough_debug_path(playthrough), count: 0
 
     Playthrough::Debug.stub(:enabled?, false) do
       get playthrough_path(playthrough)
     end
     assert_select "a[href=?]", playthrough_debug_path(playthrough), count: 0
+
+    get playthrough_debug_path(playthrough)
+    assert_response :success
   end
 
   # The game's own layout is untouched: the debug page has its own, so it

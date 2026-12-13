@@ -200,7 +200,8 @@ class Playthrough::Session
   # read it as a command, and answered as a `Playthrough::MakerLine` rather than
   # a `Playthrough::Command`: kept, posted to the letterbox, and never played,
   # so a front end enqueues nothing for it and no model hears it. A `//` with
-  # nothing after it is nothing typed, and answers nil.
+  # nothing after it is nothing typed, and answers nil. The chat panel's own
+  # door is `#talk_to_maker!`.
   def accept!(line, request_token = nil)
     line = line.to_s.strip
     return nil if line.empty?
@@ -212,6 +213,29 @@ class Playthrough::Session
     return Playthrough::Command.accept!(playthrough, line, token) if playthrough.player.nil?
 
     playthrough.player.allowance.admit! { Playthrough::Command.accept!(playthrough, line, token) }
+  end
+
+  # A MESSAGE TO THE MAKER FROM THE CHAT PANEL, which is a conversation rather
+  # than a move: kept as a `chat` maker line and posted to the letterbox, or as
+  # a direction when it begins with `//` (`Playthrough::MakerLine.say!`). It
+  # never reaches the grammar, plays nothing and asks no model anything. Answers
+  # nil, having written nothing, for a blank line or a game somebody was
+  # invited to, which has no panel.
+  def talk_to_maker!(line, request_token = nil)
+    return nil unless Playthrough::MakerLine.taken_in?(playthrough)
+
+    Playthrough::MakerLine.say!(playthrough, line, request_token.presence || SecureRandom.uuid)
+  end
+
+  # THE SIT-DOWN SWITCH, pressed: `move` is `sit_down` or `stand_up`, kept as a
+  # `session` maker line and posted so whatever answers the Maker's lines can
+  # hold its other work while the owner plays. Answers nil, having written
+  # nothing, for a move the switch is already in, a move that is not one, or a
+  # game somebody was invited to (`Playthrough::MakerLine.seat!`).
+  def switch_seat!(move, request_token = nil)
+    return nil unless Playthrough::MakerLine.taken_in?(playthrough)
+
+    Playthrough::MakerLine.seat!(playthrough, move, request_token.presence || SecureRandom.uuid)
   end
 
   # LETTING THE GAME ACT, in a game the player narrates: a submission like a

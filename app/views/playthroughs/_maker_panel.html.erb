@@ -1,0 +1,45 @@
+<%# locals: (playthrough:) %>
+<%# THE CHAT PANEL: a conversation with the Maker, beside the story.
+
+    A THREAD, NEWEST AT THE FOOT, OF EVERY LINE OF THIS GAME from either door
+    -- the `//` lines typed in play, the messages typed here, the sit-down
+    switch -- each with its answer, drawn by the same partial the log draws a
+    direction with (`playthroughs/_maker_line`, `place: :thread`). The log
+    keeps showing directions only. A message typed here is a `chat` line, or a
+    direction when it begins with `//` (`Playthrough::Session#talk_to_maker!`),
+    and it is drawn by its own broadcast like a `//` line is, into
+    `Playthrough::MakerLine::THREAD`.
+
+    ONLY IN A GAME NOBODY WAS INVITED TO (`Playthrough::MakerLine.taken_in?`);
+    the play page does not render this anywhere else.
+
+    OUTSIDE `#turn_log`, because the end of every turn replaces that element,
+    and a half-typed message must not go with it; and outside the play
+    controller's scope, because what it does with a submission (echo it as a
+    turn, or say it was not taken) is a turn's, not a message's. The panel's
+    own controller clears its box and says when a message was not taken.
+
+    WHERE IT SITS is the stylesheet's: in the right-hand gutter on a wide
+    screen, stacked under the log on a narrow one, where it starts folded so
+    the foot of the page is still the turn the player is reading. %>
+<details class="maker-panel" id="maker_panel" data-controller="maker-panel"
+         data-action="turbo:submit-end->maker-panel#acknowledge toggle->maker-panel#toFoot">
+  <summary>The Maker</summary>
+  <div class="maker-panel-body">
+    <%= render "playthroughs/maker_seat", playthrough: playthrough %>
+    <div class="maker-thread" id="<%= Playthrough::MakerLine::THREAD %>" data-maker-panel-target="thread">
+      <p class="empty maker-empty">Nothing said yet. Think something through here; a line beginning // is a direction.</p>
+      <%= render partial: "playthroughs/maker_line", collection: playthrough.maker_lines.order(:id), as: :maker_line,
+                 locals: { place: :thread } %>
+    </div>
+    <p class="alert" data-maker-panel-target="rejected" hidden>That message was not taken. Send it again.</p>
+    <%= form_with url: playthrough_maker_lines_path(playthrough), class: "maker-say" do |form| %>
+      <%= render "turns/request_token", token: SecureRandom.uuid %>
+      <%= text_field_tag :line, nil, id: "maker_line_field", autocomplete: "off",
+                                     placeholder: "think it through (// to direct)",
+                                     aria: { label: "A message to the Maker" },
+                                     data: { maker_panel_target: "field" } %>
+      <%= form.submit "Send" %>
+    <% end %>
+  </div>
+</details>

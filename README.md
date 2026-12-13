@@ -241,15 +241,25 @@ there. Whatever reads the letterbox answers by writing
 `maker-line-<ID>.reply.json` beside it and running:
 
 ```bash
-MAKER_LETTERBOX_DIR=<dir> bin/rails 'maker:answer[ID]'   # kind: done, noted, queued, clash or cannot
+MAKER_LETTERBOX_DIR=<dir> bin/rails 'maker:answer[ID]'         # kind: done, noted, queued, clash or cannot; talk for chat
+MAKER_LETTERBOX_DIR=<dir> bin/rails 'maker:answer[ID,press]'   # maker-line-<ID>.press.reply.json: what a press did
 ```
 
 The answer appears under the line on every open play page without a reload.
 A `done` quotes the new words and offers undo and carry on; a `clash` quotes
 the decision it is with and offers keep old, take new and both. A press is kept
-on the line as a record. `EXTRA_WORLDS_DIR` names a second directory of world
+on the line as a record, and the Maker can answer it in a sentence (an undo
+waits for one). `EXTRA_WORLDS_DIR` names a second directory of world
 files that `db:seed` and `rake game:reseed` load beside `db/seeds/worlds`;
 unset, nothing changes.
+
+The same games have a chat panel beside the log (under it on a narrow screen):
+a thread of every line to the Maker from either door, each with its answer,
+and a box of its own. A message there is a conversation, answered with `talk`,
+which is prose and at most one proposed direction drawn as *Make it so* beside
+*Not yet*; pressing *Make it so* sends that sentence as a direction. A message
+beginning `//` is a direction. *Sit down* and *Stand up* post a line each, so
+whatever answers can hold its other work while you play.
 
 ### Use things and open passages
 

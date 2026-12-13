@@ -9,6 +9,11 @@
 # and the log is the entire playthrough, so a panel per turn built on every
 # render would put forty of these on the wire for one typed line.
 #
+# NOT REACHED FROM THE PLAY PAGE since the owner's call of 2026-12-13, which
+# took the per-turn "machinery" disclosure off it so the page is the story and
+# the Maker panel. This action still answers at its URL, as a page under the
+# game's layout or as a frame, on the gate below; nothing else changed.
+#
 # AN OBSERVER, exactly like `DebugController`: it reads a playthrough, hands one
 # of its turns to `Playthrough::Machinery` and renders. It does not classify,
 # generate, catch the world up, or touch `session[:playthrough_token]` --
@@ -22,10 +27,9 @@
 # endpoint anybody with the link can read -- and what it answers with is the
 # prompt text and engine fact.
 #
-# TWO LAYOUTS, and the second is the no-JavaScript case. A Turbo Frame request
-# wants the frame and nothing else; a plain request -- the placeholder link
-# followed with scripts blocked -- gets the game's own layout, so the panel is
-# still readable as a page of its own rather than as unstyled markup.
+# TWO LAYOUTS. A Turbo Frame request wants the frame and nothing else; a plain
+# request -- the URL opened in a browser -- gets the game's own layout, so the
+# panel is readable as a page of its own rather than as unstyled markup.
 class MachineryController < ApplicationController
   layout -> { turbo_frame_request? ? false : "application" }
 
