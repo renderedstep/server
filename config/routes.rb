@@ -85,6 +85,11 @@ Rails.application.routes.draw do
     # `MakerLinesController`.
     post "maker_lines/:id/press", to: "maker_lines#press", as: :maker_line_press
 
+    # THE CHAT PANEL: a message to the Maker (a direction when it begins with
+    # `//`), and the sit-down switch. See `MakerLinesController`.
+    post "maker_lines", to: "maker_lines#create", as: :maker_lines
+    post "maker_lines/seat", to: "maker_lines#seat", as: :maker_seat
+
     # THE CAPTAIN'S VERDICT ON ONE TURN, addressed by the turn rather than by a
     # row id -- there is at most one per (playthrough, scene), so recording and
     # amending are the same POST and the play page never has to carry an id it
@@ -97,7 +102,7 @@ Rails.application.routes.draw do
     # exists in none but the ones `Playthrough::Debug.enabled?` allows.
     get "debug", to: "debug#show"
 
-    # THE MACHINERY BEHIND ONE TURN, fetched a turn at a time by the panel on
+    # THE MACHINERY BEHIND ONE TURN, a turn at a time; no longer linked from
     # the play page. Addressed by the turn rather than by an id of its own, like
     # the verdict above and for the same reason: there is exactly one of these
     # per (playthrough, scene) and it is resolved against

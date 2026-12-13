@@ -29,9 +29,9 @@
       rather than rendered here. %>
   <% content_for :header do %>
     <h1><%= @playthrough.story.title %></h1>
-    <%# The window into the machine, and the only mark it leaves on the game.
-        Absent entirely unless `Playthrough::Debug.enabled?` -- local by default --
-        so a player who was handed a playthrough link is never shown one. %>
+    <%# NO DEBUG LINK. The owner's call of 2026-12-13: the play page is the
+        story and the Maker panel. The debug page still answers at its URL
+        (`playthrough_debug_path`), gated on `Playthrough::Debug.enabled?`. %>
     <p class="nav">
       <%= link_to "&larr; all stories".html_safe, root_path %>
       <%# WRITING MODE'S PAGE OF THIS GAME, in a game that gets the controls
@@ -39,9 +39,6 @@
           every other. %>
       <% if Playthrough::Paragraph.writing?(@playthrough) %>
         &middot; <%= link_to "your story so far", playthrough_story_so_far_path(@playthrough) %>
-      <% end %>
-      <% if Playthrough::Debug.enabled? %>
-        &middot; <%= link_to "debug", playthrough_debug_path(@playthrough) %>
       <% end %>
     </p>
   <% end %>
@@ -93,3 +90,10 @@
       player is already reading the bottom. %>
   <div id="bottom"></div>
 </div>
+
+<%# THE CHAT PANEL, in a game nobody was invited to: outside the play
+    controller's scope on purpose -- see the partial. It is drawn by the same
+    cable as the log (`turbo_stream_from` above), as a second target on it. %>
+<% if Playthrough::MakerLine.taken_in?(@playthrough) %>
+  <%= render "playthroughs/maker_panel", playthrough: @playthrough %>
+<% end %>

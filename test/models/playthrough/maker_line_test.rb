@@ -17,14 +17,42 @@ class Playthrough::MakerLineTest < ActiveSupport::TestCase
     assert_empty line.buttons
   end
 
-  test "every kind's factory row is a valid answer" do
+  test "every kind's factory row is a valid answer, and each door's row is valid" do
     Playthrough::MakerLine::KINDS.each do |kind|
       assert_predicate build(:playthrough_maker_line, kind.to_sym), :valid?, kind
     end
+    assert_predicate build(:playthrough_maker_line, :chat), :valid?
+    assert_predicate build(:playthrough_maker_line, :session), :valid?
   end
 
-  test "a channel nothing writes yet is not one" do
-    assert_not_predicate build(:playthrough_maker_line, channel: "chat"), :valid?
+  test "a channel that is not a door is not one" do
+    assert_not_predicate build(:playthrough_maker_line, channel: "email"), :valid?
+  end
+
+  test "each door is answered only out of its own kinds" do
+    assert_not_predicate build(:playthrough_maker_line, :talk, channel: "direction", reply_proposal: nil), :valid?
+    assert_not_predicate build(:playthrough_maker_line, :noted, channel: "chat"), :valid?
+
+    line = create(:playthrough_maker_line, :chat)
+    error = assert_raises(ActiveRecord::RecordInvalid) { line.answer!(kind: "done", words: "A window.", quote: "A window.") }
+    assert_match(/talk/, error.record.errors[:reply_kind].sole)
+    assert_predicate line.reload, :pending?
+  end
+
+  test "only a talk may propose" do
+    assert_not_predicate build(:playthrough_maker_line, :noted, reply_proposal: "There is a window."), :valid?
+    line = create(:playthrough_maker_line)
+    assert_raises(ActiveRecord::RecordInvalid) { line.answer!(kind: "noted", words: "kept.", proposal: "A window.") }
+  end
+
+  test "a session line is a move of the switch, posted, and nothing answers it" do
+    assert_not_predicate build(:playthrough_maker_line, :session, text: "lie down"), :valid?
+    assert_not_predicate build(:playthrough_maker_line, :session, status: "pending"), :valid?
+    assert_not_predicate build(:playthrough_maker_line, status: "posted"), :valid?
+
+    line = create(:playthrough_maker_line, :session)
+    assert_raises(Playthrough::MakerLine::Refused) { line.answer!(kind: "talk", words: "Sit.") }
+    assert_equal Playthrough::MakerLine::SEATS.dig("sit_down", :notice), line.notice
   end
 
   test "accept keeps the words after the marker and the scene the player stood in" do
@@ -81,7 +109,8 @@ class Playthrough::MakerLineTest < ActiveSupport::TestCase
 
     error = assert_raises(ActiveRecord::RecordInvalid) { line.answer!(kind: "maybe", words: "perhaps") }
 
-    assert_includes error.record.errors[:reply_kind], "is not included in the list"
+    assert_equal [ "is not one a direction line is answered with (done, noted, queued, clash, cannot)" ],
+                 error.record.errors[:reply_kind]
     assert_predicate line, :pending?
     assert_predicate line.reload, :pending?
     assert_nil line.reply_kind
@@ -134,19 +163,126 @@ class Playthrough::MakerLineTest < ActiveSupport::TestCase
     assert_predicate line.errors[:press], :any?
   end
 
-  test "the page is told by the line's own element, never by the whole log" do
+  test "the page is told by the line's own elements, in the log and the thread, never the whole of either" do
     line = create(:playthrough_maker_line)
 
-    assert_turbo_stream_broadcasts(line.playthrough, count: 1) { line.broadcast_drawn! }
-    drawn = capture_turbo_stream_broadcasts(line.playthrough) { line.broadcast_drawn! }.sole
-    assert_equal "append", drawn["action"]
-    assert_equal Playthrough::MakerLine::LOG, drawn["target"]
+    drawn = capture_turbo_stream_broadcasts(line.playthrough) { line.broadcast_drawn! }
+    assert_equal [ %w[append log_entries], %w[append maker_thread] ], drawn.map { |s| [ s["action"], s["target"] ] }
+    assert_includes drawn.first.to_html, %(id="#{line.dom_id_in(:log)}")
+    assert_includes drawn.second.to_html, %(id="#{line.dom_id_in(:thread)}")
 
     line.answer!(kind: "cannot", words: "that is this game's, not the world's.")
-    redrawn = capture_turbo_stream_broadcasts(line.playthrough) { line.broadcast_redrawn! }.sole
-    assert_equal "replace", redrawn["action"]
-    assert_equal ActionView::RecordIdentifier.dom_id(line), redrawn["target"]
-    assert_includes redrawn.to_html, "I cannot do that from here:"
+    redrawn = capture_turbo_stream_broadcasts(line.playthrough) { line.broadcast_redrawn! }
+    assert_equal [ [ "replace", ActionView::RecordIdentifier.dom_id(line) ], [ "replace", "thread_#{ActionView::RecordIdentifier.dom_id(line)}" ] ],
+                 redrawn.map { |s| [ s["action"], s["target"] ] }
+    redrawn.each { |stream| assert_includes stream.to_html, "I cannot do that from here:" }
+  end
+
+  test "a chat line is drawn in the thread only; a session line redraws the switch as well" do
+    chat = create(:playthrough_maker_line, :chat)
+    assert_equal [ "maker_thread" ], capture_turbo_stream_broadcasts(chat.playthrough) { chat.broadcast_drawn! }.map { |s| s["target"] }
+
+    seat = create(:playthrough_maker_line, :session)
+    assert_equal %w[maker_thread maker_seat],
+                 capture_turbo_stream_broadcasts(seat.playthrough) { seat.broadcast_drawn! }.map { |s| s["target"] }
+  end
+
+  # THE CHAT PANEL'S DOOR.
+
+  test "say keeps a message as a chat line, and one beginning // as a direction" do
+    game = create(:playthrough, :in_scene)
+
+    chat = Playthrough::MakerLine.say!(game, "  what if it rained?  ", "t-1")
+    direction = Playthrough::MakerLine.say!(game, "// it rains", "t-1")
+
+    assert_equal [ "chat", "what if it rained?", game.current_scene ], [ chat.channel, chat.text, chat.scene ]
+    assert_equal [ "direction", "it rains" ], [ direction.channel, direction.text ]
+    assert_nil Playthrough::MakerLine.say!(game, "   ", "t-2")
+    assert_nil Playthrough::MakerLine.say!(game, "//", "t-2")
+    assert_equal Playthrough::MakerLine.say!(game, "what if it rained?", "t-1"), chat
+  end
+
+  test "a talk offers Make it so and Not yet only when it proposed something" do
+    assert_equal %w[make_it_so not_yet], build(:playthrough_maker_line, :talk).buttons
+    assert_empty build(:playthrough_maker_line, :talk, reply_proposal: nil).buttons
+    assert_empty build(:playthrough_maker_line, :talk, reply_proposal: "  ").buttons
+  end
+
+  test "Make it so submits the proposal as a direction pointing back at the talk, once" do
+    talk = create(:playthrough_maker_line, :talk)
+
+    talk.press!("make_it_so")
+
+    made = talk.made
+    assert_predicate made, :persisted?
+    assert_equal [ "direction", "pending", "There is a narrow window over the stove.", talk ],
+                 [ made.channel, made.status, made.text, made.proposed_in ]
+    assert_equal talk.playthrough.current_scene, made.scene
+    assert_raises(Playthrough::MakerLine::Refused) { talk.press!("not_yet") }
+    assert_equal 2, talk.playthrough.maker_lines.count
+  end
+
+  test "Not yet records itself and makes nothing" do
+    talk = create(:playthrough_maker_line, :talk)
+
+    talk.press!("not_yet")
+
+    assert_nil talk.made
+    assert_equal 1, talk.playthrough.maker_lines.count
+    assert_not_predicate talk, :awaiting_press_reply?
+  end
+
+  test "a press that asks for something waits for the Maker's acknowledgement, which is written once" do
+    line = create(:playthrough_maker_line, :done)
+    assert_raises(Playthrough::MakerLine::Refused) { line.acknowledge_press!("Undone.") }
+
+    line.press!("undo")
+    assert_predicate line, :awaiting_press_reply?
+    assert_raises(Playthrough::MakerLine::Refused) { line.acknowledge_press!("  ") }
+
+    line.acknowledge_press!("  Undone: the kitchen has no window again. ")
+
+    assert_equal "Undone: the kitchen has no window again.", line.reload.press_reply
+    assert_not_nil line.press_replied_at
+    assert_not_predicate line, :awaiting_press_reply?
+    assert_raises(Playthrough::MakerLine::Refused) { line.acknowledge_press!("Again.") }
+  end
+
+  test "only undo, take new and both wait to be acknowledged" do
+    assert_equal %w[undo take_new both], Playthrough::MakerLine::ASKING
+    assert_not_predicate build(:playthrough_maker_line, :done, press: "carry_on"), :awaiting_press_reply?
+    assert_not_predicate build(:playthrough_maker_line, :clash, press: "keep_old"), :awaiting_press_reply?
+    assert_predicate build(:playthrough_maker_line, :clash, press: "both"), :awaiting_press_reply?
+  end
+
+  test "an acknowledgement with no press cannot be saved around the method" do
+    assert_not_predicate build(:playthrough_maker_line, :done, press_reply: "Undone."), :valid?
+  end
+
+  test "the switch sits down and stands up in turn, and a move it is already in writes nothing" do
+    game = create(:playthrough, :in_scene)
+    assert_not Playthrough::MakerLine.seated?(game)
+    assert_equal "sit_down", Playthrough::MakerLine.next_seat(game)
+    assert_nil Playthrough::MakerLine.seat!(game, "stand_up", "t-1")
+    assert_nil Playthrough::MakerLine.seat!(game, "lie_down", "t-1")
+
+    sat = Playthrough::MakerLine.seat!(game, "sit_down", "t-1")
+    assert_equal [ "session", "posted", "sit_down" ], [ sat.channel, sat.status, sat.text ]
+    assert Playthrough::MakerLine.seated?(game)
+    assert_nil Playthrough::MakerLine.seat!(game, "sit_down", "t-2")
+
+    Playthrough::MakerLine.seat!(game, "stand_up", "t-3")
+    assert_not Playthrough::MakerLine.seated?(game)
+    assert_equal %w[sit_down stand_up], game.maker_lines.seats.order(:id).pluck(:text)
+  end
+
+  test "how long ago is said in minutes, then hours and minutes" do
+    now = Time.zone.parse("2026-12-13 12:00:00")
+
+    assert_equal "just now", Playthrough::MakerLine.since(now - 59, now)
+    assert_equal "1 min ago", Playthrough::MakerLine.since(now - 60, now)
+    assert_equal "59 min ago", Playthrough::MakerLine.since(now - 3599, now)
+    assert_equal "1 h 5 min ago", Playthrough::MakerLine.since(now - 3900, now)
   end
 
   # A foreign key into `playthroughs` or `scenes` changes those tables' shape

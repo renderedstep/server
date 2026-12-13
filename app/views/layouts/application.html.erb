@@ -145,6 +145,45 @@
       .maker-said { color: #7fb2d8; }
       .maker-waiting, .maker-pressed { color: #6b737b; font-style: italic; }
       .maker-quote { margin: .25rem 0 .5rem; padding: 0 0 0 .75rem; border-left: 1px solid #333b44; color: #cfd3d8; }
+      .maker-talk p { margin: .5rem 0; }
+      .maker-press-reply { color: #cfd3d8; }
+      /* "Make it so: <sentence>" carries a whole sentence, so it wraps rather
+         than running off the panel. */
+      .sheet-actions input[type=submit].maker-make-it-so { white-space: normal; text-align: left; }
+      /* A session line -- the sit-down switch -- is one line, in the notice
+         grey with no rule of its own. */
+      .maker-session { border-left-color: #333b44; margin-bottom: .75rem; }
+      .maker-seat-note { color: #6b737b; font-size: 13px; margin: .1rem 0; }
+
+      /* THE CHAT PANEL (`playthroughs/_maker_panel`), out of what is here:
+         `.sheet`'s border, `h1`'s small caps for its fold, the input's own box.
+         Stacked under the log on a narrow screen; the wide placement is the
+         media query further down, in the right-hand gutter.
+         The thread scrolls inside its own box, so a long conversation never
+         makes the page longer than the story. */
+      .maker-panel { border: 1px solid #262b31; padding: .5rem .85rem; margin: 1.5rem 0 0; background: #14161a; }
+      .maker-panel > summary {
+        font-size: .8rem; letter-spacing: .08em; text-transform: uppercase;
+        color: #8ba0b4; cursor: pointer;
+      }
+      .maker-panel-body { margin-top: .5rem; }
+      .maker-seat {
+        display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between;
+        color: #6b737b; font-size: 13px; margin: 0 0 .6rem;
+      }
+      .maker-seat form { display: inline-flex; margin: 0; }
+      .maker-seat input[type=submit] { font-size: 13px; padding: .25rem .7rem; }
+      .maker-seat[data-seated="true"] .maker-seat-state { color: #7fb2d8; }
+      .maker-thread {
+        max-height: 24rem; overflow-y: auto; overscroll-behavior: contain;
+        border-top: 1px solid #262b31; padding-top: .75rem;
+      }
+      .maker-thread .maker-line { margin-bottom: 1rem; }
+      .maker-empty { font-size: 13px; }
+      .maker-empty:not(:only-child) { display: none; }
+      .maker-chat .maker-said { color: #cfd3d8; }
+      .maker-say { margin: .6rem 0 0; }
+      .maker-panel .alert { font-size: 13px; margin: .5rem 0 0; }
 
       /* THE SLASH MENU -- what the play box can complete this turn with. It is
          a list under the input rather than an overlay: the input sits at the
@@ -218,33 +257,14 @@
          which of the bodies on the panel means the party harm. */
       .battle .mark.hostile, .battle .mark.provoked { color: #d88f7f; }
 
-      /* THE MACHINERY BEHIND ONE TURN, and it is the play page's own vocabulary
-         rather than the debug page's.
-
-         The captain's ask of 2026-09-05: *"I want to be able to select any given
-         turn and see the current game state as well as the exact prompt that was
-         given to the narrator ... I can't compare the two side by side."* So on
-         a wide viewport the panel sits in the right-hand gutter beside the turn
-         it belongs to, and on a narrow one it stacks under it. The debug page
+      /* THE MACHINERY BEHIND ONE TURN (`machinery/_panel`), and it is this
+         layout's own vocabulary rather than the debug page's. It is no longer
+         drawn on the play page (the owner's call of 2026-12-13); it answers at
+         its own URL under this layout (`MachineryController`). The debug page
          has its own layout and stylesheet BY DESIGN -- it is allowed to be as
          dense as it likes precisely because the two share no CSS -- so nothing
          here is imported from it; these are the play page's colours, `.sheet`'s
-         frame and the log's dim grey, spelled out again at a smaller size.
-
-         The control is barely visible until the entry is hovered, for the same
-         reason the verdict is: there is one under every turn and the log is what
-         the player is reading. An open panel stays lit. */
-      .machinery { margin: -1rem 0 1.5rem; }
-      .machinery > summary {
-        color: #4f565d; cursor: pointer; font-size: 12px; padding: .1rem 0;
-        transition: color .12s;
-      }
-      .entry:hover .machinery > summary, .machinery > summary:focus { color: #8b939b; }
-      .machinery[open] > summary { color: #cfd3d8; }
-
-      /* The panel itself, and `.machinery-panel` rather than `.machinery` is the
-         scope on purpose: with scripts blocked the same partial is served as a
-         page of its own and there is no `<details>` around it there. */
+         frame and the log's dim grey, spelled out again at a smaller size. */
       .machinery-panel { font-size: 13px; }
       .machinery-panel .sheet { margin: .4rem 0 .6rem; }
       /* A LABEL COLUMN AND A VALUE COLUMN, and the provenance mark rides with
@@ -291,30 +311,25 @@
         max-height: 24rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
       }
 
-      /* SIDE BY SIDE, WHEN THERE IS ROOM FOR IT -- and stacked when there is
-         not, which is the whole of the responsive story here.
+      /* THE CHAT PANEL IN THE RIGHT-HAND GUTTER, WHEN THERE IS ROOM FOR IT --
+         and stacked under the log when there is not (the rules above).
 
          The reading column stays exactly where it is: `main` is 44rem and
-         centred, and the panel is pushed into the right-hand gutter with a
-         negative margin on the entry, so the prose does not move a pixel when a
-         panel opens. `--panel` is what fits in that gutter, capped at 34rem, and
-         the breakpoint is where it stops being worth having: at 88rem of
-         viewport the gutter gives 20rem. Below that everything falls back to the
-         block layout above and the panel stacks under the turn.
-
-         `:has()` is the guard, and it is load-bearing rather than decorative: an
-         entry with no panel (the flag is off) must not be widened, or the prose
-         would reflow to the width of a column that is not there. A browser
-         without `:has()` drops the whole block and gets the stacked layout,
-         which is the correct fallback. */
+         centred, and the panel is fixed in the gutter beside the whole story,
+         so the prose does not move a pixel for it. `--panel` is what fits in
+         that gutter, capped at 34rem, and the breakpoint is where it stops
+         being worth having: at 88rem of viewport the gutter gives 20rem. The
+         same width `maker_panel_controller.js` opens the panel at. */
       @media (min-width: 88rem) {
-        .log .entry:has(> .machinery) {
+        .maker-panel {
           --panel: min(34rem, calc((100vw - 44rem) / 2 - 2rem));
-          display: flex; gap: 1rem; align-items: flex-start;
-          margin-right: calc(-1 * (var(--panel) + 1rem));
+          position: fixed; top: 2rem; right: 1rem; width: var(--panel); box-sizing: border-box;
+          margin: 0; z-index: 1;
         }
-        .log .entry > .said { flex: 1 1 auto; min-width: 0; max-width: 44rem; }
-        .log .entry > .machinery { flex: 0 0 var(--panel); margin-top: 0; }
+        .maker-panel[open] > .maker-panel-body {
+          display: flex; flex-direction: column; height: calc(100vh - 6rem);
+        }
+        .maker-panel[open] .maker-thread { flex: 1 1 auto; max-height: none; min-height: 0; }
       }
 
       /* THE VERDICT ON A TURN -- the evaluation instrument, and the least

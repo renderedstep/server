@@ -1,0 +1,18 @@
+<%# locals: (playthrough:) %>
+<%# THE SIT-DOWN SWITCH: "Sit down" while the owner is standing, "Stand up"
+    while they are sitting, each press a session line of its own
+    (`Playthrough::MakerLine.seat!`) posted so whatever answers the Maker's
+    lines can hold its other work while they play. The form names the move it
+    offers, so a resend cannot flip it twice. Redrawn by its id whenever a
+    move is kept (`Playthrough::MakerLine::SEAT`). %>
+<% move = Playthrough::MakerLine.next_seat(playthrough) %>
+<div class="maker-seat" id="<%= Playthrough::MakerLine::SEAT %>" data-seated="<%= move == Playthrough::MakerLine::STAND_UP %>">
+  <span class="maker-seat-state">
+    <%= move == Playthrough::MakerLine::STAND_UP ? "You are sitting down to play." : "Sit down to have the Maker hold its other work." %>
+  </span>
+  <%= form_with url: playthrough_maker_seat_path(playthrough) do |form| %>
+    <%= render "turns/request_token", token: SecureRandom.uuid %>
+    <%= hidden_field_tag :move, move, id: nil %>
+    <%= form.submit Playthrough::MakerLine::SEATS.dig(move, :label) %>
+  <% end %>
+</div>

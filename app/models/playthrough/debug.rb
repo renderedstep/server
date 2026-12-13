@@ -200,7 +200,7 @@ class Playthrough::Debug
     end
   end
 
-  # ONE TURN OF THE LOG, ON ITS OWN. The per-turn inspector on the play page
+  # ONE TURN OF THE LOG, ON ITS OWN. The per-turn inspector
   # (`Playthrough::Machinery`) asks for exactly one and must not pay for the
   # whole chain to get it -- the log is the entire playthrough, and the panel is
   # fetched a turn at a time precisely so that nothing precomputes forty of

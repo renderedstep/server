@@ -175,48 +175,33 @@ class MachineryControllerTest < ActionDispatch::IntegrationTest
     assert_nil session[:playthrough_token]
   end
 
-  # --- the control on the play page -----------------------------------------
+  # --- not on the play page --------------------------------------------------
 
-  # LAZY, ONE TURN AT A TIME: the log is the entire playthrough and `#turn_log`
-  # is replaced at the end of every turn, so the panel is a frame that fetches
-  # when it is opened rather than content rendered forty times per typed line.
-  test "the play page draws a lazy frame per turn and no panel content" do
+  # The owner's call of 2026-12-13: the play page is the story and the Maker
+  # panel. No machinery control under any turn and no debug link in the
+  # header, with the debug view ON -- and both pages still answer at their URLs.
+  test "the play page draws no machinery control and no debug link, and both pages still answer" do
     playthrough, scene = played_turn
 
     get playthrough_path(playthrough)
-
-    assert_response :success
-    assert_select "details.machinery summary", text: "machinery"
-    assert_select "turbo-frame##{ActionView::RecordIdentifier.dom_id(scene, :machinery)}[loading=?]", "lazy"
-    assert_select "turbo-frame[src=?]", playthrough_machinery_path(playthrough, scene)
-    # The panel itself is NOT on the page: nothing precomputes it.
-    assert_select ".machinery-panel", count: 0
-    assert_no_match(/what the narrator was given/, response.body)
-  end
-
-  # The control is gated exactly as the verdict buttons and the debug link are,
-  # and on the same flag -- so a player handed a link to read a story is never
-  # shown the way into the prompts.
-  test "the play page draws no control at all when the debug view is off" do
-    playthrough, = played_turn
-
-    Playthrough::Debug.stub(:enabled?, false) do
-      get playthrough_path(playthrough)
-    end
 
     assert_response :success
     assert_select "details.machinery", count: 0
     assert_select "turbo-frame", count: 0
+    assert_select "a[href=?]", playthrough_machinery_path(playthrough, scene), count: 0
+    assert_select "a[href=?]", playthrough_debug_path(playthrough), count: 0
+    assert_select "a", text: "debug", count: 0
+
+    get playthrough_machinery_path(playthrough, scene)
+    assert_response :success
+    get playthrough_debug_path(playthrough)
+    assert_response :success
   end
 
-  # WITH NO JAVASCRIPT the frame never fetches, so what is inside it is an
-  # ordinary link to the same action -- which renders the panel under the game's
-  # own layout rather than as unstyled markup.
-  test "the frame falls back to a plain link and the action renders a whole page" do
+  # Opened as a page, the action renders the panel under the game's own layout
+  # rather than as unstyled markup.
+  test "the action renders a whole page" do
     playthrough, scene = played_turn
-
-    get playthrough_path(playthrough)
-    assert_select "turbo-frame a[href=?]", playthrough_machinery_path(playthrough, scene)
 
     get playthrough_machinery_path(playthrough, scene)
     assert_match "<!DOCTYPE html>", response.body

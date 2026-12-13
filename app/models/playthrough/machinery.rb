@@ -4,8 +4,10 @@
 # be able to select any given turn and see the current game state as well as the
 # exact prompt that was given to the narrator. Having to switch over to debug
 # mode is too slow and I can't compare the two side by side."* So this is
-# `Playthrough::Debug` narrowed to ONE turn and rendered on the play page, not a
-# second window into the machine: the prompt half is
+# `Playthrough::Debug` narrowed to ONE turn, not a second window into the
+# machine. (It was drawn beside each turn on the play page until the owner's
+# call of 2026-12-13; it now answers only at its own URL, `MachineryController`.)
+# The prompt half is
 # `Playthrough::Debug::Turn#conversations` verbatim, through the same
 # `debug/_conversation` partial the debug page renders, so the two cannot come
 # to disagree about what was sent.

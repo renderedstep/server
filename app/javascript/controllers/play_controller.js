@@ -142,6 +142,11 @@ export default class extends Controller {
 
     event.detail.render = async (streamElement) => {
       await render(streamElement)
+      // THE CHAT PANEL IS ON THE SAME CABLE (`playthroughs/_maker_panel`), and
+      // a line drawn there is not narration: nothing to follow and no reason
+      // to take the cursor out of the panel's box.
+      if (this.inPanel(streamElement)) return
+
       if (streamElement.getAttribute("target") === "turn_log") {
         if (this.element.querySelector("#stream")) this.scheduleRecovery()
         else this.clearRecovery()
@@ -149,6 +154,11 @@ export default class extends Controller {
       this.follow()
       this.refocus()
     }
+  }
+
+  inPanel(streamElement) {
+    const target = streamElement.getAttribute("target")
+    return Boolean(target && document.getElementById(target)?.closest(".maker-panel"))
   }
 
   get atBottom() {
@@ -166,9 +176,13 @@ export default class extends Controller {
   // `.focus()`, which scrolls the element into view and undoes everything above.
   // So focus is restored here instead, with `preventScroll`, and a player who
   // scrolled up to re-read something stays where they are.
+  //
+  // Never out of the chat panel: a turn landing while the owner is typing to
+  // the Maker leaves the cursor where they are typing.
   refocus() {
     if (!this.hasCommandTarget) return
     if (document.activeElement === this.commandTarget) return
+    if (document.activeElement?.closest?.(".maker-panel")) return
 
     this.commandTarget.focus({ preventScroll: true })
   }

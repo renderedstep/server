@@ -1,5 +1,12 @@
-<%# locals: (maker_line:) %>
-<%# ONE LINE TO THE MAKER, IN ITS OWN FACE, where it was said.
+<%# locals: (maker_line:, place: :log) %>
+<%# ONE LINE TO THE MAKER, IN ITS OWN FACE, in one of the two places it is drawn.
+
+    `place` is `:log` -- a direction under the turn it was said in -- or
+    `:thread`, the chat panel's record of every line of the game from either
+    door (`playthroughs/_maker_panel`). The same row, drawn the same way in
+    both, by two elements (`Playthrough::MakerLine#dom_id_in`), so an answer
+    or a press replaces each where it stands and never the log or the thread
+    around it (`#broadcast_redrawn!`).
 
     Not a turn and not drawn as one: an `<aside>` rather than an `.entry`, so
     the log's dimming (`.log > .entry:last-of-type`, which counts by tag) never
@@ -9,43 +16,63 @@
 
     THE GAME BRANCHES ON THE KIND, NEVER ON THE WORDS. The lead, the prompt and
     the buttons are `Playthrough::MakerLine`'s tables keyed on `reply_kind`;
-    the answer's own words and quote are drawn and nothing reads them. Each
-    button posts one name out of the kind's closed set, kept as a record on the
-    row (`MakerLinesController#press`).
+    the answer's own words, quote and proposal are drawn and nothing reads
+    them. Each button posts one name out of the kind's closed set, kept as a
+    record on the row (`MakerLinesController#press`).
 
-    Its own element by `dom_id`, so an answer or a press replaces just this
-    (`Playthrough::MakerLine#broadcast_redrawn!`) and never the log around it. %>
-<aside class="notice maker-line" id="<%= dom_id(maker_line) %>" data-kind="<%= maker_line.reply_kind || maker_line.status %>">
-  <p class="maker-said rr-mask"><%= Playthrough::MakerLine::MARKER %> <%= maker_line.text %></p>
-  <% if maker_line.pending? %>
-    <p class="maker-waiting"><%= Playthrough::MakerLine::WAITING %></p>
+    A SESSION LINE -- the sit-down switch -- is one line of notice and nothing
+    else: nothing answers it. %>
+<aside class="notice maker-line maker-<%= maker_line.channel %>" id="<%= maker_line.dom_id_in(place) %>"
+       data-kind="<%= maker_line.session? ? maker_line.text : (maker_line.reply_kind || maker_line.status) %>">
+  <% if maker_line.session? %>
+    <p class="maker-seat-note"><%= maker_line.notice %></p>
   <% else %>
-    <% case maker_line.reply_kind %>
-    <% when "done" %>
-      <p><%= maker_line.lead %> <%= maker_line.reply_words %></p>
-      <p>New words:</p>
-      <blockquote class="maker-quote"><%= maker_line.reply_quote %></blockquote>
-    <% when "clash" %>
-      <p><%= maker_line.lead %></p>
-      <blockquote class="maker-quote"><%= maker_line.reply_quote %></blockquote>
-      <p><%= maker_line.reply_words %></p>
+    <p class="maker-said rr-mask"><%= "#{Playthrough::MakerLine::MARKER} " if maker_line.direction? %><%= maker_line.text %></p>
+    <% if maker_line.pending? %>
+      <%= render "playthroughs/maker_waiting", since: maker_line.created_at %>
     <% else %>
-      <p><%= maker_line.lead %> <%= maker_line.reply_words %></p>
-    <% end %>
-    <% if maker_line.prompt %>
-      <p><%= maker_line.prompt %></p>
-    <% end %>
-    <% if (buttons = maker_line.offered).any? %>
-      <div class="sheet-actions">
-        <% buttons.each do |button| %>
-          <%= form_with url: playthrough_maker_line_press_path(maker_line.playthrough_id, maker_line) do |form| %>
-            <%= hidden_field_tag :press, button, id: nil %>
-            <%= form.submit Playthrough::MakerLine::LABELS.fetch(button) %>
+      <% case maker_line.reply_kind %>
+      <% when "done" %>
+        <p><%= maker_line.lead %> <%= maker_line.reply_words %></p>
+        <p>New words:</p>
+        <blockquote class="maker-quote"><%= maker_line.reply_quote %></blockquote>
+      <% when "clash" %>
+        <p><%= maker_line.lead %></p>
+        <blockquote class="maker-quote"><%= maker_line.reply_quote %></blockquote>
+        <p><%= maker_line.reply_words %></p>
+      <% when "talk" %>
+        <%# The Maker's own prose, paragraphs kept, with no lead: it is a
+            conversation, not an outcome. %>
+        <div class="maker-talk"><%= simple_format(maker_line.reply_words) %></div>
+      <% else %>
+        <p><%= maker_line.lead %> <%= maker_line.reply_words %></p>
+      <% end %>
+      <% if maker_line.prompt %>
+        <p><%= maker_line.prompt %></p>
+      <% end %>
+      <% if (buttons = maker_line.offered).any? %>
+        <div class="sheet-actions">
+          <% buttons.each do |button| %>
+            <%= form_with url: playthrough_maker_line_press_path(maker_line.playthrough_id, maker_line) do |form| %>
+              <%= hidden_field_tag :press, button, id: nil %>
+              <%# "Make it so" names the direction it will submit, word for
+                  word, so the press is a decision the owner can read. %>
+              <% label = Playthrough::MakerLine::LABELS.fetch(button) %>
+              <%= form.submit button == Playthrough::MakerLine::MAKE_IT_SO ? "#{label}: #{maker_line.reply_proposal}" : label,
+                              class: ("maker-make-it-so" if button == Playthrough::MakerLine::MAKE_IT_SO) %>
+            <% end %>
           <% end %>
+        </div>
+      <% elsif maker_line.press %>
+        <p class="maker-pressed">You chose: <%= Playthrough::MakerLine::LABELS.fetch(maker_line.press) %>.</p>
+        <%# WHAT THE PRESS DID, in the Maker's words (`rake maker:answer[ID,press]`),
+            or the wait for them on a press that asked for something. %>
+        <% if maker_line.press_reply %>
+          <p class="maker-press-reply"><%= maker_line.press_reply %></p>
+        <% elsif maker_line.awaiting_press_reply? %>
+          <%= render "playthroughs/maker_waiting", since: maker_line.pressed_at, verb: "Pressed" %>
         <% end %>
-      </div>
-    <% elsif maker_line.press %>
-      <p class="maker-pressed">You chose: <%= Playthrough::MakerLine::LABELS.fetch(maker_line.press) %>.</p>
+      <% end %>
     <% end %>
   <% end %>
 </aside>

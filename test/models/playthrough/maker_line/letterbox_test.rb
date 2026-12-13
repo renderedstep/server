@@ -81,11 +81,56 @@ class Playthrough::MakerLine::LetterboxTest < ActiveSupport::TestCase
     assert_equal line.id, posted["maker_line"]
   end
 
-  test "an answer is read back as a kind, words and a quote" do
+  test "an answer is read back as a kind, words, a quote and a proposal" do
     line = create(:playthrough_maker_line, playthrough: @game)
     @dir.join("maker-line-#{line.id}.reply.json").write({ kind: "done", words: "A window.", quote: "A narrow window." }.to_json)
 
-    assert_equal({ kind: "done", words: "A window.", quote: "A narrow window." }, with_letterbox(@dir) { Letterbox.reply(line) })
+    assert_equal({ kind: "done", words: "A window.", quote: "A narrow window.", proposal: nil },
+                 with_letterbox(@dir) { Letterbox.reply(line) })
+
+    @dir.join("maker-line-#{line.id}.reply.json").write({ kind: "talk", words: "Why not?", proposal: "A window." }.to_json)
+    assert_equal({ kind: "talk", words: "Why not?", quote: nil, proposal: "A window." },
+                 with_letterbox(@dir) { Letterbox.reply(line) })
+  end
+
+  test "a message from the panel and a move of the switch are posted like a line, with their door" do
+    chat, seat = with_letterbox(@dir) do
+      [ Playthrough::MakerLine.say!(@game, "what if it rained?", "t-1"), Playthrough::MakerLine.seat!(@game, "sit_down", "t-1") ]
+    end
+
+    posted = JSON.parse(@dir.join("maker-line-#{chat.id}.json").read)
+    assert_equal [ "line", "chat", "what if it rained?", nil ], posted.values_at("event", "channel", "line", "proposed_in")
+    posted = JSON.parse(@dir.join("maker-line-#{seat.id}.json").read)
+    assert_equal [ "line", "session", "sit_down" ], posted.values_at("event", "channel", "line")
+  end
+
+  test "Make it so posts the press, naming the direction it made, and the direction, naming the talk" do
+    talk = create(:playthrough_maker_line, :talk, playthrough: @game)
+
+    with_letterbox(@dir) { talk.press!("make_it_so") }
+
+    made = talk.made
+    press = JSON.parse(@dir.join("maker-line-#{talk.id}.press.json").read)
+    assert_equal [ "press", "chat", "talk", "make_it_so", made.id ], press.values_at("event", "channel", "kind", "press", "made")
+    line = JSON.parse(@dir.join("maker-line-#{made.id}.json").read)
+    assert_equal [ "line", "direction", "There is a narrow window over the stove.", talk.id ],
+                 line.values_at("event", "channel", "line", "proposed_in")
+  end
+
+  test "an answer to a press is read back as its words, and the wrong shape is unreadable" do
+    line = create(:playthrough_maker_line, :done, playthrough: @game, press: "undo", pressed_at: Time.current)
+    path = @dir.join("maker-line-#{line.id}.press.reply.json")
+
+    with_letterbox(@dir) do
+      assert_raises(Letterbox::Unreadable) { Letterbox.press_reply(line) }
+      path.write({ words: "Undone." }.to_json)
+      assert_equal "Undone.", Letterbox.press_reply(line)
+      [ "not json", { words: 3 }.to_json, "[]" ].each do |body|
+        path.write(body)
+        assert_raises(Letterbox::Unreadable, body) { Letterbox.press_reply(line) }
+      end
+    end
+    with_letterbox(nil) { assert_raises(Letterbox::Unreadable) { Letterbox.press_reply(line) } }
   end
 
   test "an answer that is missing, not JSON, or the wrong shape is unreadable" do
@@ -96,7 +141,8 @@ class Playthrough::MakerLine::LetterboxTest < ActiveSupport::TestCase
     with_letterbox(@dir) do
       assert_raises(Letterbox::Unreadable) { Letterbox.reply(line) }
       [ "not json", "[1, 2]", { words: "no kind" }.to_json, { kind: "done" }.to_json,
-        { kind: "done", words: "A window.", quote: 3 }.to_json ].each do |body|
+        { kind: "done", words: "A window.", quote: 3 }.to_json,
+        { kind: "talk", words: "Why not?", proposal: [ "A window." ] }.to_json ].each do |body|
         path.write(body)
         assert_raises(Letterbox::Unreadable, body) { Letterbox.reply(line) }
       end

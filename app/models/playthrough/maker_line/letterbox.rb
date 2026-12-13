@@ -18,9 +18,14 @@ require "open3"
 # wakes on the rename.
 #
 # THE NAMES, for line 12:
-#   maker-line-12.json         the line            (`.post`)
-#   maker-line-12.press.json   the owner's press   (`.post_press`)
-#   maker-line-12.reply.json   the answer          (`.reply`; written by the reader)
+#   maker-line-12.json               the line              (`.post`)
+#   maker-line-12.press.json         the owner's press     (`.post_press`)
+#   maker-line-12.reply.json         the answer            (`.reply`; written by the reader)
+#   maker-line-12.press.reply.json   the press, answered   (`.press_reply`; written by the reader)
+#
+# A line from any door is posted the same way, and `channel` says which:
+# `direction`, `chat`, or `session` (the sit-down switch, whose `line` is
+# `sit_down` or `stand_up`).
 #
 # NOTHING BLOCKS PLAY. A letterbox that cannot be written to is logged and
 # passed over: the row is the record, and the file is only the wake.
@@ -38,9 +43,12 @@ class Playthrough::MakerLine::Letterbox
   def self.line_path(line) = directory&.join("maker-line-#{line.id}.json")
   def self.press_path(line) = directory&.join("maker-line-#{line.id}.press.json")
   def self.reply_path(line) = directory&.join("maker-line-#{line.id}.reply.json")
+  def self.press_reply_path(line) = directory&.join("maker-line-#{line.id}.press.reply.json")
 
   # THE LINE, POSTED: what was said, through which door, where, and which code
-  # was running. Answers the path written, or nil when there is no letterbox.
+  # was running. `proposed_in` names the line whose answer proposed it, on a
+  # direction the owner made by pressing "Make it so", and is null otherwise.
+  # Answers the path written, or nil when there is no letterbox.
   def self.post(line)
     scene = line.scene
     write(line_path(line), {
@@ -49,6 +57,7 @@ class Playthrough::MakerLine::Letterbox
       "playthrough" => line.playthrough_id,
       "channel" => line.channel,
       "line" => line.text,
+      "proposed_in" => line.proposed_in_id,
       "story" => line.playthrough.story.title,
       "room" => scene&.location&.name,
       "place" => scene&.location&.containing_place&.name,
@@ -59,6 +68,8 @@ class Playthrough::MakerLine::Letterbox
   end
 
   # THE PRESS, POSTED: which button, on which line's answer of which kind.
+  # `made` names the direction a "Make it so" submitted, which is posted as a
+  # line of its own, and is null on every other press.
   def self.post_press(line)
     write(press_path(line), {
       "event" => "press",
@@ -68,31 +79,52 @@ class Playthrough::MakerLine::Letterbox
       "line" => line.text,
       "kind" => line.reply_kind,
       "press" => line.press,
+      "made" => line.made&.id,
       "git_sha" => git_sha,
       "written_at" => line.pressed_at.utc.iso8601
     })
   end
 
-  # THE ANSWER WAITING FOR `line`, as `{kind:, words:, quote:}` for
+  # THE ANSWER WAITING FOR `line`, as `{kind:, words:, quote:, proposal:}` for
   # `Playthrough::MakerLine#answer!`, which is what judges it. Only the shape is
-  # checked here: a JSON object, its kind and words strings, its quote a string
-  # or absent.
+  # checked here: a JSON object, its kind and words strings, its quote and its
+  # proposal each a string or absent.
   def self.reply(line)
-    path = reply_path(line) or raise Unreadable, "#{VARIABLE} is not set, so there is no letterbox to read an answer from"
-    raise Unreadable, "there is no answer for line #{line.id} at #{path}" unless path.file?
+    document, path = read(reply_path(line), "an answer for line #{line.id}")
+
+    kind, words, quote, proposal = document.values_at("kind", "words", "quote", "proposal")
+    raise Unreadable, "#{path} has no kind" unless kind.is_a?(String)
+    raise Unreadable, "#{path} has no words" unless words.is_a?(String)
+    raise Unreadable, "#{path} has a quote that is not a string" unless quote.nil? || quote.is_a?(String)
+    raise Unreadable, "#{path} has a proposal that is not a string" unless proposal.nil? || proposal.is_a?(String)
+
+    { kind: kind, words: words, quote: quote, proposal: proposal }
+  end
+
+  # THE ACKNOWLEDGEMENT WAITING FOR `line`'s press, as the words for
+  # `Playthrough::MakerLine#acknowledge_press!`: a JSON object whose `words` is
+  # a string.
+  def self.press_reply(line)
+    document, path = read(press_reply_path(line), "an answer to line #{line.id}'s press")
+
+    words = document["words"]
+    raise Unreadable, "#{path} has no words" unless words.is_a?(String)
+
+    words
+  end
+
+  def self.read(path, what)
+    raise Unreadable, "#{VARIABLE} is not set, so there is no letterbox to read an answer from" if path.nil?
+    raise Unreadable, "there is no #{what} at #{path}" unless path.file?
 
     document = JSON.parse(path.read)
     raise Unreadable, "#{path} does not hold a JSON object" unless document.is_a?(Hash)
 
-    kind, words, quote = document.values_at("kind", "words", "quote")
-    raise Unreadable, "#{path} has no kind" unless kind.is_a?(String)
-    raise Unreadable, "#{path} has no words" unless words.is_a?(String)
-    raise Unreadable, "#{path} has a quote that is not a string" unless quote.nil? || quote.is_a?(String)
-
-    { kind: kind, words: words, quote: quote }
+    [ document, path ]
   rescue JSON::ParserError => e
     raise Unreadable, "#{path} is not JSON: #{e.message}"
   end
+  private_class_method :read
 
   # THE COMMIT THIS PROCESS IS RUNNING, once per process, or nil where there is
   # no git to ask.

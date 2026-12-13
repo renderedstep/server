@@ -131,6 +131,29 @@ class Playthrough::SessionTest < ActiveSupport::TestCase
     assert_equal 0, owned.maker_lines.count
   end
 
+  test "the chat panel's message is a chat line, or a direction when it begins //, and never a command" do
+    playthrough = create(:playthrough, :started, :in_scene)
+    session = Playthrough::Session.new(playthrough)
+
+    chat, direction = assert_no_difference -> { playthrough.commands.count } do
+      [ session.talk_to_maker!("what if it rained?", "form-1"), session.talk_to_maker!("// it rains", "form-1") ]
+    end
+
+    assert_equal %w[chat direction], [ chat.channel, direction.channel ]
+    assert_nil session.talk_to_maker!("  ", "form-2")
+  end
+
+  test "the sit-down switch is a session line, and neither it nor a message is taken in an invited player's game" do
+    playthrough = create(:playthrough, :started, :in_scene)
+    sat = Playthrough::Session.new(playthrough).switch_seat!("sit_down", "form-1")
+    assert_equal [ "session", "sit_down" ], [ sat.channel, sat.text ]
+
+    owned = create(:playthrough, :started, player: create(:player))
+    assert_nil Playthrough::Session.new(owned).talk_to_maker!("hello", "a")
+    assert_nil Playthrough::Session.new(owned).switch_seat!("sit_down", "a")
+    assert_equal 0, owned.maker_lines.count
+  end
+
   test "each way a turn can raise is told in the app's own words" do
     crisis = Playthrough::Session.ending_for(BaseAgent::CrisisResponseError.new("x"))
     assert crisis.safety_notice
