@@ -143,10 +143,21 @@ export default class extends Controller {
   // The pane's top and height are the visual viewport's, the same reading the
   // paged reader takes for the page: never lower than the keyboard took it,
   // because pulled past the bottom iOS grows `offsetTop` by the pull as well
-  // (`viewport_pin_controller.js` has the measurement).
+  // (`viewport_pin_controller.js` has the measurement). The keyboard is
+  // measured as the reader measures it, in both of its shapes. Where the
+  // layout viewport shrinks with the visible area (the home-screen app),
+  // `innerHeight - height` is 0, which left the pane 301px above the screen
+  // with only its box showing, at the top; so there it is measured against
+  // the tallest height seen at this width, while the box has focus on a touch
+  // screen (`reader_controller.js` has the owner's report).
   fit() {
     const height = this.viewport ? this.viewport.height : window.innerHeight
-    const keyboard = Math.max(0, window.innerHeight - height)
+    const width = window.innerWidth
+    if (this.tallest?.width !== width) this.tallest = { width, height: window.innerHeight }
+    this.tallest.height = Math.max(this.tallest.height, window.innerHeight)
+    const typing = this.hasFieldTarget && document.activeElement === this.fieldTarget &&
+      !window.matchMedia?.("(hover: hover) and (pointer: fine)").matches
+    const keyboard = Math.max(0, window.innerHeight - height, typing ? this.tallest.height - height : 0)
     const top = this.viewport ? Math.min(Math.max(0, this.viewport.offsetTop), keyboard) : 0
     this.element.style.setProperty("--pane-top", `${top}px`)
     this.element.style.setProperty("--pane-height", `${height}px`)

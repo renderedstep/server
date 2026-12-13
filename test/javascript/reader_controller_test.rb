@@ -15,8 +15,10 @@ require "json"
 # `viewport_pin_controller_test.rb` gives, and reports through a data attribute
 # read out of `--dump-dom`. What it cannot do is iOS: no keyboard and no
 # Safari. The keyboard is stood in for by a stubbed `visualViewport`, shorter
-# than the window and panned down inside it, which is what iOS reports; the CDP
-# walk in the PR covers the viewport sizes; this pins the behaviour.
+# than the window and panned down inside it, which is what iOS reports in a
+# tab -- and, for the home-screen app, a stubbed `innerHeight` that shrinks
+# with it and a `scrollY` iOS has moved; the CDP walk in the PR covers the
+# viewport sizes; this pins the behaviour.
 class ReaderControllerTest < ActiveSupport::TestCase
   CONTROLLER = Rails.root.join("app/javascript/controllers/reader_controller.js")
   LAYOUT = Rails.root.join("app/views/layouts/application.html.erb")
@@ -105,6 +107,29 @@ class ReaderControllerTest < ActiveSupport::TestCase
     assert_equal 0, up["documentScroll"], "the document scrolled: #{result}"
     assert up["pagesScroll"], "the rest of the held page cannot be reached: #{result}"
     refute result["keyboardDown"]["held"], "the hold outlived the keyboard: #{result}"
+  end
+
+  # The owner, in the home-screen app after the test above shipped: "It's
+  # scrolling all the way up so that the text input is at the top of the
+  # screen". There the layout viewport shrinks with the visible area (375x346
+  # both), so `innerHeight - height` measured no keyboard: no hold, and the
+  # shell left at the layout top while iOS had scrolled the document 301px.
+  test "the home-screen app's keyboard keeps the pages, and the box just above it" do
+    result = run_harness
+    before = result["resizedBefore"]
+    [ result["resized"], result["resizedRefused"] ].each do |up|
+      assert up["held"], "the keyboard was not taken for one: #{up}"
+      assert_equal before, up.slice("total", "page", "scrollLeft", "flowHeight"), "the keyboard laid the book out again: #{up}"
+      assert_equal [ 0, up["visibleHeight"] ], [ up["shellTop"], up["shellHeight"] ], "the shell is not the visible area: #{up}"
+      assert_operator up["dockBottom"], :<=, up["visibleHeight"], "the box is under the keyboard: #{up}"
+      assert_operator up["dockTop"], :>, up["visibleHeight"] / 2, "the box is not at the foot of the screen: #{up}"
+      assert_operator up["pagesTop"], :>=, 0, "the page starts off the top of the screen: #{up}"
+      assert_operator up["pagesBottom"], :<=, up["dockTop"], "the page runs under the box: #{up}"
+      assert_equal before, up["down"], "the book did not come back as it was: #{up}"
+    end
+    assert_operator result["resized"]["reveal"], :>, 0, "iOS had nothing to scroll: #{result['resized']}"
+    assert_equal 0, result["resized"]["documentScroll"], "the document was left scrolled: #{result['resized']}"
+    assert_equal false, result["resizedDesktopHeld"], "a shorter window with a mouse was taken for a keyboard: #{result}"
   end
 
   test "a page left alone is not laid out again every frame" do
@@ -200,6 +225,31 @@ class ReaderControllerTest < ActiveSupport::TestCase
           scale: { get: () => 1 }
         })
         Object.defineProperty(window, "visualViewport", { configurable: true, get: () => viewport })
+        // THE HOME-SCREEN APP'S KEYBOARD, which shrinks the layout viewport
+        // too, after iOS has scrolled the document to show the field. iOS
+        // keeps the layout viewport at the top of a document no taller than
+        // it, so the visible area's `offsetTop` is the scroll. A scroll back
+        // can be refused, as iOS might; and a touch screen can be a desktop.
+        const windowHeight = Object.getOwnPropertyDescriptor(window, "innerHeight").get.bind(window)
+        const ios = { inner: null, scroll: 0, refuse: false, fine: false }
+        Object.defineProperty(window, "innerHeight", { configurable: true, get: () => ios.inner ?? windowHeight() })
+        Object.defineProperty(window, "scrollY", { configurable: true, get: () => ios.scroll })
+        window.scrollTo = (x, y) => {
+          if (ios.refuse || y === ios.scroll) return
+          ios.scroll = visual.top = y
+          viewport.dispatchEvent(new Event("scroll"))
+        }
+        const media = window.matchMedia.bind(window)
+        window.matchMedia = (query) => query.includes("pointer: fine") ? { matches: ios.fine } : media(query)
+        const resized = (height, scroll) => {
+          visual.height = height
+          ios.inner = height
+          ios.scroll = visual.top = scroll
+          window.dispatchEvent(new Event("scroll"))
+          window.dispatchEvent(new Event("resize"))
+          viewport.dispatchEvent(new Event("resize"))
+          viewport.dispatchEvent(new Event("scroll"))
+        }
         const keyboard = (height, top) => {
           visual.height = height
           visual.top = top
@@ -314,6 +364,43 @@ class ReaderControllerTest < ActiveSupport::TestCase
           await settle()
           out.keyboardDown = { ...book(), held: document.documentElement.classList.contains("paged-keyboard") }
 
+          // The home-screen app: the same 178px keyboard, but the layout
+          // viewport shrinks with the visible area, after iOS has scrolled
+          // the document to show the box above where the keyboard comes.
+          // Once with the scroll undone, and once with iOS refusing to undo
+          // it. (On a screen with a mouse it is not a keyboard: at the end,
+          // since there the book is laid out again.)
+          const screen = (scroll) => ({
+            ...book(),
+            held: document.documentElement.classList.contains("paged-keyboard"),
+            documentScroll: ios.scroll,
+            shellTop: rect("main").top - scroll, shellHeight: rect("main").height,
+            dockTop: rect(".reader-dock").top - scroll, dockBottom: rect(".reader-dock").bottom - scroll,
+            pagesTop: rect(".reader-pages").top - scroll, pagesBottom: rect(".reader-pages").bottom - scroll
+          })
+          const shrink = (shape) => {
+            Object.assign(ios, shape)
+            box.focus({ preventScroll: true })
+            const visible = window.innerHeight - 178
+            const reveal = Math.round(box.getBoundingClientRect().bottom - visible)
+            resized(visible, reveal)
+            return { reveal, visibleHeight: visible }
+          }
+          const unshrink = async () => {
+            box.blur()
+            resized(null, 0)
+            await settle()
+            Object.assign(ios, { refuse: false, fine: false })
+            return book()
+          }
+          out.resizedBefore = book()
+          for (const [ name, shape ] of [ [ "resized", {} ], [ "resizedRefused", { refuse: true } ] ]) {
+            const shrunk = shrink(shape)
+            await settle()
+            out[name] = { ...screen(ios.scroll), ...shrunk }
+            out[name].down = await unshrink()
+          }
+
           // Read the second paragraph of the long turn, then shrink the pages.
           const second = paras[2]
           reader.show(reader.pageOf(second))
@@ -345,6 +432,12 @@ class ReaderControllerTest < ActiveSupport::TestCase
           reader.newest()
           await settle()
           out.dockOnRefusal = docked()
+
+          // A desktop window made as short with the box focused is a window,
+          // not a keyboard: no hold.
+          shrink({ fine: true })
+          out.resizedDesktopHeld = document.documentElement.classList.contains("paged-keyboard")
+          await unshrink()
         } catch (error) {
           out.error = String(error && error.stack || error)
         }
