@@ -91,6 +91,33 @@ class Playthrough::MakerLineTest < ActiveSupport::TestCase
     assert_not Playthrough::MakerLine.taken_in?(build(:playthrough, player: build(:player)))
   end
 
+  test "the pane is drawn only where a game takes lines and a letterbox is named" do
+    had, previous = ENV.key?("MAKER_LETTERBOX_DIR"), ENV["MAKER_LETTERBOX_DIR"]
+    owners, invited = build(:playthrough), build(:playthrough, player: build(:player))
+
+    ENV["MAKER_LETTERBOX_DIR"] = Dir.tmpdir
+    assert Playthrough::MakerLine.paned?(owners)
+    assert_not Playthrough::MakerLine.paned?(invited)
+
+    ENV.delete("MAKER_LETTERBOX_DIR")
+    assert_not Playthrough::MakerLine.paned?(owners)
+  ensure
+    had ? ENV["MAKER_LETTERBOX_DIR"] = previous : ENV.delete("MAKER_LETTERBOX_DIR")
+  end
+
+  test "say keeps what the pane sent with a message on the line it writes, and a resend changes none of it" do
+    game = create(:playthrough, :in_scene)
+    context = { "screen" => "375x667", "visual_viewport" => "375x346" }
+
+    chat = Playthrough::MakerLine.say!(game, "the box hides", "t-1", context: context)
+    direction = Playthrough::MakerLine.say!(game, "// a window", "t-2", context: context)
+    assert_equal [ context, context ], [ chat.reload.context, direction.reload.context ]
+
+    assert_equal chat, Playthrough::MakerLine.say!(game, "the box hides", "t-1", context: { "screen" => "1x1" })
+    assert_equal context, chat.reload.context
+    assert_nil Playthrough::MakerLine.accept!(game, "// from the bar", "t-3").context
+  end
+
   test "an answer is written once, out of the closed kinds" do
     line = create(:playthrough_maker_line)
 

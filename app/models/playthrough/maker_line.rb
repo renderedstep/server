@@ -45,6 +45,9 @@
 #   press           the button the owner pressed on the reply, one of the
 #                   kind's `BUTTONS`
 #   press_reply     the Maker's short acknowledgement of that press
+#   context         on a line sent from the pane, what the owner's screen said
+#                   as it went -- sizes, colour scheme, home-screen app, the
+#                   session replay saved with it (`Context`); null otherwise
 #
 # THE GAME BRANCHES ON THE KIND, NEVER ON THE WORDS. This is the project's
 # standing rule applied to the Maker: an answer picks a kind from a set the app
@@ -216,22 +219,32 @@ class Playthrough::MakerLine < ApplicationRecord
   # WHETHER A GAME TAKES LINES TO THE MAKER: one nobody was invited to.
   def self.taken_in?(playthrough) = playthrough.player.nil?
 
+  # WHETHER THE PLAY PAGE GIVES A GAME THE MAKER PANE (`playthroughs/_maker_panel`):
+  # a game that takes lines, on a copy where a line reaches something --
+  # a letterbox is named (`Letterbox.directory`). There the pane is the one
+  # place the owner types to the Maker, about the story or the app, and
+  # pocket-kit's feedback button is not drawn; on a copy with no letterbox
+  # there is no pane, and the button stays.
+  def self.paned?(playthrough) = taken_in?(playthrough) && Letterbox.directory.present?
+
   # A `//` line, kept. The words after the marker are the line; a marker with
   # nothing after it says nothing, so it answers nil and writes nothing, as a
   # blank line does. A SUBMISSION IS ITS TOKEN AND ITS TEXT, as a command's is
   # (`Playthrough::Command`): a resend of one submit is one line, and the
-  # letterbox hears of it once.
-  def self.accept!(playthrough, line, request_token)
-    keep!(playthrough, line.to_s.strip.delete_prefix(MARKER).strip, request_token, channel: DIRECTION)
+  # letterbox hears of it once. `context` is what the pane sent with it
+  # (`Context`), kept only by the submit that writes the line.
+  def self.accept!(playthrough, line, request_token, context: nil)
+    keep!(playthrough, line.to_s.strip.delete_prefix(MARKER).strip, request_token, channel: DIRECTION,
+                                                                                   context: context)
   end
 
-  # A MESSAGE FROM THE CHAT PANEL, kept: a chat line, or a direction when it
+  # A MESSAGE FROM THE CHAT PANE, kept: a chat line, or a direction when it
   # begins with `//`, so the owner never has to change inputs to act on what
   # was just agreed. Blank says nothing and answers nil.
-  def self.say!(playthrough, line, request_token)
-    return accept!(playthrough, line, request_token) if direction?(line)
+  def self.say!(playthrough, line, request_token, context: nil)
+    return accept!(playthrough, line, request_token, context: context) if direction?(line)
 
-    keep!(playthrough, line.to_s.strip, request_token, channel: CHAT)
+    keep!(playthrough, line.to_s.strip, request_token, channel: CHAT, context: context)
   end
 
   # WHETHER THE OWNER IS SITTING DOWN TO PLAY in this game: the last move of
@@ -252,13 +265,14 @@ class Playthrough::MakerLine < ApplicationRecord
     keep!(playthrough, move, request_token, channel: SESSION, status: POSTED)
   end
 
-  def self.keep!(playthrough, text, request_token, channel:, status: PENDING)
+  def self.keep!(playthrough, text, request_token, channel:, status: PENDING, context: nil)
     return nil if text.empty?
 
     maker_line = create_or_find_by!(playthrough: playthrough, request_token: request_token, text: text) do |row|
       row.channel = channel
       row.status = status
       row.scene = playthrough.current_scene
+      row.context = context
     end
     Letterbox.post(maker_line) if maker_line.previously_new_record?
     maker_line

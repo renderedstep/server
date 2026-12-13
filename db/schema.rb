@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_113957) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_203529) do
   create_table "artworks", force: :cascade do |t|
     t.string "subject_type", null: false
     t.integer "subject_id", null: false
@@ -491,6 +491,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_113957) do
     t.integer "proposed_in_id"
     t.text "press_reply"
     t.datetime "press_replied_at"
+    t.json "context"
     t.index ["playthrough_id", "request_token", "text"], name: "index_playthrough_maker_lines_on_submission", unique: true
   end
 

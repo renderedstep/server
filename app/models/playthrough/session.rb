@@ -220,11 +220,12 @@ class Playthrough::Session
   # a direction when it begins with `//` (`Playthrough::MakerLine.say!`). It
   # never reaches the grammar, plays nothing and asks no model anything. Answers
   # nil, having written nothing, for a blank line or a game somebody was
-  # invited to, which has no panel.
-  def talk_to_maker!(line, request_token = nil)
+  # invited to, which has no panel. `context` is what the front end's screen
+  # said as it was sent (`Playthrough::MakerLine::Context`), kept on the line.
+  def talk_to_maker!(line, request_token = nil, context: nil)
     return nil unless Playthrough::MakerLine.taken_in?(playthrough)
 
-    Playthrough::MakerLine.say!(playthrough, line, request_token.presence || SecureRandom.uuid)
+    Playthrough::MakerLine.say!(playthrough, line, request_token.presence || SecureRandom.uuid, context: context)
   end
 
   # THE SIT-DOWN SWITCH, pressed: `move` is `sit_down` or `stand_up`, kept as a

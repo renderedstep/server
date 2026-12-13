@@ -48,6 +48,10 @@ class Playthrough::MakerLine::Letterbox
   # THE LINE, POSTED: what was said, through which door, where, and which code
   # was running. `proposed_in` names the line whose answer proposed it, on a
   # direction the owner made by pressing "Make it so", and is null otherwise.
+  # `context` is what the owner's screen said as a line was sent from the pane
+  # -- sizes, colour scheme, home-screen app, the saved replay -- so a note
+  # about the app arrives with the screen it is about (`Context`), and is null
+  # on a line from any other door.
   # Answers the path written, or nil when there is no letterbox.
   def self.post(line)
     scene = line.scene
@@ -62,6 +66,7 @@ class Playthrough::MakerLine::Letterbox
       "room" => scene&.location&.name,
       "place" => scene&.location&.containing_place&.name,
       "scene" => scene&.id,
+      "context" => line.context,
       "git_sha" => git_sha,
       "written_at" => line.created_at.utc.iso8601
     })

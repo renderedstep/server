@@ -115,9 +115,12 @@
   <div id="bottom"></div>
 </div>
 
-<%# THE CHAT PANEL, in a game nobody was invited to: outside the play
-    controller's scope on purpose -- see the partial. It is drawn by the same
-    cable as the log (`turbo_stream_from` above), as a second target on it. %>
-<% if Playthrough::MakerLine.taken_in?(@playthrough) %>
+<%# THE MAKER PANE, where the Maker is on: outside the play controller's scope
+    on purpose -- see the partial. It is drawn by the same cable as the log
+    (`turbo_stream_from` above), as a second target on it. Its toggle takes
+    the header's corner, which the layout otherwise gives pocket-kit's
+    feedback button, so a page with the pane has no button. %>
+<% if Playthrough::MakerLine.paned?(@playthrough) %>
+  <% content_for :corner, render("playthroughs/maker_toggle") %>
   <%= render "playthroughs/maker_panel", playthrough: @playthrough %>
 <% end %>

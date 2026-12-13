@@ -104,6 +104,19 @@ class Playthrough::MakerLine::LetterboxTest < ActiveSupport::TestCase
     assert_equal [ "line", "session", "sit_down" ], posted.values_at("event", "channel", "line")
   end
 
+  test "what the pane sent with a message is posted under context, and a line from another door posts null" do
+    context = { "screen" => "375x667", "replay" => { "id" => "r-1", "path" => "/tmp/r-1.json" } }
+    sent, typed = with_letterbox(@dir) do
+      [ Playthrough::MakerLine.say!(@game, "the box hides", "t-1", context: context),
+        Playthrough::MakerLine.accept!(@game, "// a window", "t-2") ]
+    end
+
+    assert_equal context, JSON.parse(@dir.join("maker-line-#{sent.id}.json").read)["context"]
+    posted = JSON.parse(@dir.join("maker-line-#{typed.id}.json").read)
+    assert posted.key?("context")
+    assert_nil posted["context"]
+  end
+
   test "Make it so posts the press, naming the direction it made, and the direction, naming the talk" do
     talk = create(:playthrough_maker_line, :talk, playthrough: @game)
 

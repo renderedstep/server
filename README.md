@@ -201,7 +201,8 @@ one build is the Rust engine's extension, which plays every turn
 
 `FEEDBACK_COMMAND`, when set, puts a feedback button at the top of every page
 for the owner — only where `Playthrough::Debug.enabled?` (local, or
-`TA_DEBUG_VIEW`). The button is the
+`TA_DEBUG_VIEW`), and not on a play page with the Maker pane (below), whose
+toggle takes its place. The button is the
 [pocket-kit](https://github.com/calebl/pocket-kit) gem's, set up in
 `config/initializers/pocket_kit.rb`. Sending runs the command, split like a
 shell word list but with no shell, with `--request-id ta-feedback-<uuid> --json -`
@@ -264,8 +265,14 @@ waits for one). `EXTRA_WORLDS_DIR` names a second directory of world
 files that `db:seed` and `rake game:reseed` load beside `db/seeds/worlds`;
 unset, nothing changes.
 
-The same games have a chat panel beside the log (under it on a narrow screen):
-a thread of every line to the Maker from either door, each with its answer,
+Where `MAKER_LETTERBOX_DIR` is set, the same games have the Maker pane: a
+full-height chat pane that slides in from the right (the whole width of a
+phone), opened by the *Maker* toggle in the header and closed by its ×, a
+swipe right or Escape. On that page there is no feedback button; the pane is
+where app bugs and notes go too, and each message carries the screen sizes,
+colour scheme, home-screen state and pocket-kit replay the button's notes did,
+posted under the letterbox file's `context` key. The pane holds a thread of
+every line to the Maker from either door, each with its answer,
 and a box of its own. A message there is a conversation, answered with `talk`,
 which is prose and at most one proposed direction drawn as *Make it so* beside
 *Not yet*; pressing *Make it so* sends that sentence as a direction. A message

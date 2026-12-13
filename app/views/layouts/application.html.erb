@@ -156,35 +156,88 @@
       .maker-session { border-left-color: #333b44; margin-bottom: .75rem; }
       .maker-seat-note { color: #6b737b; font-size: 13px; margin: .1rem 0; }
 
-      /* THE CHAT PANEL (`playthroughs/_maker_panel`), out of what is here:
-         `.sheet`'s border, `h1`'s small caps for its fold, the input's own box.
-         Stacked under the log on a narrow screen; the wide placement is the
-         media query further down, in the right-hand gutter.
-         The thread scrolls inside its own box, so a long conversation never
-         makes the page longer than the story. */
-      .maker-panel { border: 1px solid #262b31; padding: .5rem .85rem; margin: 1.5rem 0 0; background: #14161a; }
-      .maker-panel > summary {
-        font-size: .8rem; letter-spacing: .08em; text-transform: uppercase;
-        color: #8ba0b4; cursor: pointer;
+      /* THE MAKER PANE (`playthroughs/_maker_panel`): full height, in from the
+         right edge, over the play page -- the whole width of a phone, a
+         drawer on a wider screen. Out of what is here: the page's own
+         background, the log's rule for its edge, `h1`'s small caps for its
+         title, the input's own box. Off screen and `visibility: hidden` while
+         shut, so nothing in it takes a tab or a tap; the visibility waits
+         out the slide, so it is seen going.
+
+         ITS TOP AND HEIGHT ARE THE VISUAL VIEWPORT'S (`--pane-top`,
+         `--pane-height`, kept by `maker_panel_controller.js` as the iPhone
+         keyboard comes and goes), so the box at its foot stays above the
+         keyboard. The thread is the part that gives way and scrolls inside
+         itself; the head, the switch and the box keep their lines.
+
+         Without script there is no controller to open it, and the toggle is a
+         link to it: `:target` opens it, and the close link leaves it.
+
+         A SIDEWAYS SWIPE IS THE PANE'S: `touch-action` leaves the browser the
+         thread's scroll and pinch-zoom, and nothing sideways, so a swipe right
+         shuts the pane rather than being taken as the browser's "back". The
+         thread says it again because it scrolls: a touch on it reads the rule
+         only as far up as itself. */
+      .maker-panel {
+        position: fixed; top: var(--pane-top, 0); right: 0; z-index: 3;
+        height: var(--pane-height, 100%); width: min(100vw, 30rem); box-sizing: border-box;
+        display: flex; flex-direction: column;
+        padding: 0 .85rem .6rem; background: #14161a; border-left: 1px solid #262b31;
+        overscroll-behavior: contain; touch-action: pan-y pinch-zoom;
+        transform: translateX(100%); visibility: hidden;
+        transition: transform .22s ease, visibility 0s .22s;
       }
-      .maker-panel-body { margin-top: .5rem; }
+      .maker-panel[data-open], .maker-panel:not([data-enhanced]):target {
+        transform: none; visibility: visible; transition: transform .22s ease;
+      }
+      @media (prefers-reduced-motion: reduce) { .maker-panel, .maker-panel[data-open] { transition: none; } }
+      .maker-panel > * { flex: none; }
+      .maker-pane-head {
+        display: flex; align-items: center; justify-content: space-between;
+        border-bottom: 1px solid #262b31; padding: .35rem 0; margin: 0 0 .5rem;
+      }
+      .maker-pane-head h2 {
+        font-size: .8rem; font-weight: normal; letter-spacing: .08em; text-transform: uppercase;
+        color: #8ba0b4; margin: 0;
+      }
+      .maker-pane-close {
+        color: #8b939b; text-decoration: none; font-size: 22px; line-height: 1;
+        padding: .2rem .6rem; margin-right: -.6rem;
+      }
+      .maker-pane-close:hover { color: #cfd3d8; }
       .maker-seat {
         display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between;
-        color: #6b737b; font-size: 13px; margin: 0 0 .6rem;
+        color: #6b737b; font-size: 13px; margin: 0 0 .5rem;
       }
       .maker-seat form { display: inline-flex; margin: 0; }
       .maker-seat input[type=submit] { font-size: 13px; padding: .25rem .7rem; }
       .maker-seat[data-seated="true"] .maker-seat-state { color: #7fb2d8; }
-      .maker-thread {
-        max-height: 24rem; overflow-y: auto; overscroll-behavior: contain;
+      /* With the keyboard up the switch keeps its button and gives its
+         sentence's lines to the thread. */
+      .maker-panel[data-short] .maker-seat-state { display: none; }
+      .maker-panel > .maker-thread {
+        flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y pinch-zoom;
         border-top: 1px solid #262b31; padding-top: .75rem;
       }
       .maker-thread .maker-line { margin-bottom: 1rem; }
       .maker-empty { font-size: 13px; }
       .maker-empty:not(:only-child) { display: none; }
       .maker-chat .maker-said { color: #cfd3d8; }
-      .maker-say { margin: .6rem 0 0; }
+      .maker-say { margin: .5rem 0 0; }
       .maker-panel .alert { font-size: 13px; margin: .5rem 0 0; }
+
+      /* THE PANE'S TOGGLE, in the header's corner (`playthroughs/_maker_toggle`):
+         the feedback button's quiet bordered style, with a word, and a dot in
+         the link colour while an answer is waiting to be seen. */
+      .maker-toggle {
+        display: inline-flex; align-items: center; gap: .35rem;
+        border: 1px solid #2b3238; color: #8b939b; text-decoration: none;
+        font-size: 12px; line-height: 1; padding: .3rem .5rem;
+      }
+      .maker-toggle:hover, .maker-toggle[aria-expanded="true"] { background: #1c2126; color: #cfd3d8; }
+      .maker-toggle-dot { display: none; width: 6px; height: 6px; border-radius: 50%; background: #7fb2d8; }
+      .maker-toggle[data-unread] .maker-toggle-dot { display: inline-block; }
+      .page-header > .maker-toggle { float: right; margin: .35rem 0 0 .5rem; }
 
       /* THE SLASH MENU -- what the play box can complete this turn with. It is
          a list under the input rather than an overlay: the input sits at the
@@ -310,27 +363,6 @@
         background: #0e1013; border: 1px solid #21262c; color: #9aa3ac;
         padding: .4rem .5rem; margin: .2rem 0 0; font: inherit; font-size: 12px;
         max-height: 24rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
-      }
-
-      /* THE CHAT PANEL IN THE RIGHT-HAND GUTTER, WHEN THERE IS ROOM FOR IT --
-         and stacked under the log when there is not (the rules above).
-
-         The reading column stays exactly where it is: `main` is 44rem and
-         centred, and the panel is fixed in the gutter beside the whole story,
-         so the prose does not move a pixel for it. `--panel` is what fits in
-         that gutter, capped at 34rem, and the breakpoint is where it stops
-         being worth having: at 88rem of viewport the gutter gives 20rem. The
-         same width `maker_panel_controller.js` opens the panel at. */
-      @media (min-width: 88rem) {
-        .maker-panel {
-          --panel: min(34rem, calc((100vw - 44rem) / 2 - 2rem));
-          position: fixed; top: 2rem; right: 1rem; width: var(--panel); box-sizing: border-box;
-          margin: 0; z-index: 1;
-        }
-        .maker-panel[open] > .maker-panel-body {
-          display: flex; flex-direction: column; height: calc(100vh - 6rem);
-        }
-        .maker-panel[open] .maker-thread { flex: 1 1 auto; max-height: none; min-height: 0; }
       }
 
       /* THE VERDICT ON A TURN -- the evaluation instrument, and the least
@@ -470,7 +502,7 @@
         flex: 1 1 0; min-width: 0; margin: 0; font-size: .95rem;
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       }
-      html.paged .page-header .pk-feedback { order: 1; margin: 0; }
+      html.paged .page-header :is(.pk-feedback, .maker-toggle) { order: 1; margin: 0; float: none; }
       html.paged .page-header .nav { order: 2; flex-basis: 100%; margin: 0; font-size: 13px; }
       /* `#turn_log` is a box of its own only for Turbo to replace; here its
          two halves are the shell's rows, with the page bar and the refused-
@@ -540,35 +572,21 @@
         position: absolute; left: 0; right: 0; bottom: 100%; margin: 0 0 .35rem; z-index: 2;
       }
 
-      /* THE CHAT PANEL STAYS A PANEL: in the gutter on a wide screen, as
-         above, and on a narrower one a fold under the box that, opened, rises
-         over the pages from the foot of the screen rather than squeezing them
-         to a line -- the header stays in sight, and the fold closes it. */
-      @media (max-width: 87.99rem) {
-        html.paged .maker-panel { margin: 0 0 .4rem; padding: .3rem .85rem; }
-        html.paged .maker-panel[open] {
-          position: absolute; left: 1rem; right: 1rem; bottom: .4rem; z-index: 3;
-          max-height: calc(100% - 4rem); overflow-y: auto; box-sizing: border-box;
-        }
-        /* The thread gives way, so the panel's own box stays in sight with
-           the keyboard up -- the gutter placement's arrangement, above. */
-        html.paged .maker-panel[open] > .maker-panel-body {
-          display: flex; flex-direction: column; max-height: calc(var(--reader-height, 100vh) - 7rem);
-        }
-        html.paged .maker-panel[open] .maker-thread { flex: 1 1 auto; min-height: 0; max-height: 24rem; }
-      }
       /* A SHORT SCREEN -- the iPhone with its keyboard up -- keeps the title
          and the links on one line, the title cut short, so the page keeps
          the lines. The reader sets `paged-short` off the visible height. */
       html.paged-short .page-header { flex-wrap: nowrap; padding: .3rem 0 .25rem; }
       html.paged-short .page-header .nav { order: 1; flex: none; white-space: nowrap; }
-      html.paged-short .page-header .pk-feedback { order: 2; }
+      html.paged-short .page-header :is(.pk-feedback, .maker-toggle) { order: 2; }
     </style>
     <main>
       <%# A page that names a header (the play page) gets it pinned to the top
           with the feedback control inside it, so neither scrolls away; any
-          other page renders the control on its own, as before. %>
-      <% feedback = pocket_kit_feedback(fields: { playthrough_id: (@playthrough.id if @playthrough.is_a?(Playthrough)) }) %>
+          other page renders the control on its own, as before. A page that
+          names its own corner -- the play page with the Maker pane, whose
+          toggle it is -- has that there instead, and no feedback button: the
+          pane is where the owner writes to the Maker about the app as well. %>
+      <% feedback = content_for?(:corner) ? yield(:corner) : pocket_kit_feedback(fields: { playthrough_id: (@playthrough.id if @playthrough.is_a?(Playthrough)) }) %>
       <% if content_for?(:header) %>
         <header class="page-header" data-controller="viewport-pin"><%= feedback %><%= yield :header %></header>
       <% else %>
