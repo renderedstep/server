@@ -21,9 +21,11 @@ require "active_support/testing/time_helpers"
 module EngineVectors::Records
   # Not records a builder reads: Rails' own bookkeeping, RubyLLM's model
   # registry, which the seed step fills and the test database may not, and
-  # the refusal corpus, which is never committed (`RefusedLine`), and the
-  # pictures of the Ren'Py export, which no builder reads (`Artwork`).
-  SKIPPED = %w[schema_migrations ar_internal_metadata ruby_llm_models refused_lines artworks].freeze
+  # the refusal corpus, which is never committed (`RefusedLine`), the owner's
+  # lines to the Maker, which are not either (`Playthrough::MakerLine`), and
+  # the pictures of the Ren'Py export, which no builder reads (`Artwork`).
+  SKIPPED = %w[schema_migrations ar_internal_metadata ruby_llm_models refused_lines playthrough_maker_lines
+               artworks].freeze
 
   # Columns filled at random when a row is born and read by no builder: a
   # stage that builds its own playthrough cannot be told what to write, so

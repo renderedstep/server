@@ -91,10 +91,15 @@ export default class extends Controller {
     const line = event.detail.formSubmission?.body?.get?.("command")
     if (!line || !document.contains(form)) return
 
-    this.scheduleRecovery()
-
+    // A LINE TO THE MAKER IS NOT A TURN, and the server says so in a header
+    // (`TurnsController::MAKER_LINE_HEADER`) rather than this reading the line:
+    // it is drawn in the log by its own broadcast, so there is no turn to echo
+    // and none to wait for -- no receipt, and no recovery link half a minute on.
     const field = form.elements?.command
     if (field && field.type !== "hidden" && field.value === line) field.value = ""
+    if (event.detail.fetchResponse?.header?.("X-Maker-Line")) return
+
+    this.scheduleRecovery()
     if (!this.hasReceiptTarget) return
 
     this.receiptTarget.textContent = `> ${line}`

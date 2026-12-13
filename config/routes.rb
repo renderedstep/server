@@ -80,6 +80,11 @@ Rails.application.routes.draw do
     # to the two routes above. See `StorySoFarController`.
     get "story-so-far", to: "story_so_far#show", as: :story_so_far
 
+    # A PRESS ON THE MAKER'S ANSWER to a `//` line: one button out of the
+    # answer's closed set, kept on the line as a record. See
+    # `MakerLinesController`.
+    post "maker_lines/:id/press", to: "maker_lines#press", as: :maker_line_press
+
     # THE CAPTAIN'S VERDICT ON ONE TURN, addressed by the turn rather than by a
     # row id -- there is at most one per (playthrough, scene), so recording and
     # amending are the same POST and the play page never has to carry an id it

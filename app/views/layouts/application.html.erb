@@ -136,6 +136,16 @@
       .notice p { margin: .5rem 0; }
       .notice strong { color: #cfd3d8; font-weight: normal; }
 
+      /* A LINE TO THE MAKER (`playthroughs/_maker_line`): the notice's frame,
+         because it is not the world talking, with the link colour already in
+         this file for its rule and its `//` line, so the owner's own voice
+         reads apart from both the turns and the app's notices. The quote is
+         the words the answer applied or clashed with, set in from its lead. */
+      .maker-line { border-left-color: #7fb2d8; }
+      .maker-said { color: #7fb2d8; }
+      .maker-waiting, .maker-pressed { color: #6b737b; font-style: italic; }
+      .maker-quote { margin: .25rem 0 .5rem; padding: 0 0 0 .75rem; border-left: 1px solid #333b44; color: #cfd3d8; }
+
       /* THE SLASH MENU -- what the play box can complete this turn with. It is
          a list under the input rather than an overlay: the input sits at the
          foot of the page, the log above it is what the player is reading, and a

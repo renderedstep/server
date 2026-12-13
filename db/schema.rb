@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_191031) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_104840) do
   create_table "artworks", force: :cascade do |t|
     t.string "subject_type", null: false
     t.integer "subject_id", null: false
@@ -470,6 +470,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_191031) do
     t.index ["playthrough_id", "location_id"], name: "index_playthrough_floors_on_playthrough_and_location", unique: true
     t.index ["playthrough_id"], name: "index_playthrough_floors_on_playthrough_id"
     t.index ["scene_id"], name: "index_playthrough_floors_on_scene_id"
+  end
+
+  create_table "playthrough_maker_lines", force: :cascade do |t|
+    t.integer "playthrough_id", null: false
+    t.integer "scene_id"
+    t.string "request_token", null: false
+    t.text "text", null: false
+    t.string "channel", default: "direction", null: false
+    t.string "status", default: "pending", null: false
+    t.string "reply_kind"
+    t.text "reply_words"
+    t.text "reply_quote"
+    t.datetime "answered_at"
+    t.string "press"
+    t.datetime "pressed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["playthrough_id", "request_token", "text"], name: "index_playthrough_maker_lines_on_submission", unique: true
   end
 
   create_table "playthrough_npc_states", force: :cascade do |t|

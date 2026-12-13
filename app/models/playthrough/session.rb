@@ -194,11 +194,21 @@ class Playthrough::Session
   # nothing -- when one more turn would not fit this month's limit. This is
   # the gate, and it is here, before the job that makes the model calls is
   # ever enqueued.
+  #
+  # A LINE TO THE MAKER IS NOT A TURN. In a game nobody was invited to, a line
+  # beginning `//` is caught here, before the grammar's slash handling would
+  # read it as a command, and answered as a `Playthrough::MakerLine` rather than
+  # a `Playthrough::Command`: kept, posted to the letterbox, and never played,
+  # so a front end enqueues nothing for it and no model hears it. A `//` with
+  # nothing after it is nothing typed, and answers nil.
   def accept!(line, request_token = nil)
     line = line.to_s.strip
     return nil if line.empty?
 
     token = request_token.presence || SecureRandom.uuid
+    if Playthrough::MakerLine.direction?(line) && Playthrough::MakerLine.taken_in?(playthrough)
+      return Playthrough::MakerLine.accept!(playthrough, line, token)
+    end
     return Playthrough::Command.accept!(playthrough, line, token) if playthrough.player.nil?
 
     playthrough.player.allowance.admit! { Playthrough::Command.accept!(playthrough, line, token) }
