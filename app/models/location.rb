@@ -75,6 +75,11 @@ class Location < ApplicationRecord
   # And every game's rest taken here (`Playthrough::Rest`), for the same
   # reason: `playthrough_rests.location_id` is NOT NULL.
   has_many :rests, class_name: "Playthrough::Rest", dependent: :destroy, inverse_of: :location
+  # And every game's checkpoint taken on arriving here
+  # (`Playthrough::Checkpoint`): a game cannot be put back into a room that is
+  # gone.
+  has_many :checkpoints, class_name: "Playthrough::Checkpoint", dependent: :delete_all,
+                         inverse_of: :location
   # WHETHER THIS PLACE IS A FLOOR, and what it is laid out to (`Floor`). Goes
   # with the place, which the foreign key's cascade says too.
   has_one :floor, dependent: :destroy, inverse_of: :location

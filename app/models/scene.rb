@@ -213,6 +213,11 @@ class Scene < ApplicationRecord
   # `Playthrough::Paragraph`.
   has_many :paragraphs, class_name: "Playthrough::Paragraph", dependent: :destroy,
                         inverse_of: :scene
+  # THE CHECKPOINTS TAKEN STANDING ON THIS SCENE, deleted with it: a restore
+  # points the game back at its scene, and one that is gone is nowhere to
+  # stand. See `Playthrough::Checkpoint`.
+  has_many :checkpoints, class_name: "Playthrough::Checkpoint", dependent: :delete_all,
+                         inverse_of: :scene
   # Every message exchanged with a model on this turn -- the prompts that were
   # sent, the answers that came back, what they cost and which model wrote them.
   # Nullified rather than destroyed: a message belongs to its `Chat` first, and

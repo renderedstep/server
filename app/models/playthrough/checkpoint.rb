@@ -1,0 +1,182 @@
+# ONE GAME AS IT STOOD WHEN THE PARTY WALKED INTO A ROOM, kept so the game can
+# be put back there.
+#
+# WHY IT EXISTS. The owner steers the Maker from inside a game, and a change to
+# the world shows from the next arrival. So every arrival is a place the game
+# can be taken back to (the owner's "rewind=checkpoint", 2026-12-13). This is
+# the record; the restore that reads it is a writer of its own.
+#
+# A ROW AND NOT A PACKAGE. The engine holds nothing between turns: a turn loads
+# the tables it touches, plays, and writes rows back. So a game at a moment is
+# entirely rows, and a checkpoint is the part of them a later turn can change:
+#
+#   payload["playthrough"]  where the game stood: its room, its scene, whether
+#                           it had ended.
+#   payload["rows"]         every row of this game the engine UPDATES IN PLACE,
+#                           whole and as stored (`WRITTEN_BACK`, and the game's
+#                           item copies). Deleting newer rows cannot put hit
+#                           points back, so these are copied.
+#   payload["marks"]        the highest id of each table this game only APPENDS
+#                           to (`CUT_BACK`, the item copies, the world events),
+#                           read across the whole table. A row of this game with
+#                           a higher id was written after the arrival.
+#   payload["progress"]     the story's clockwork as the game left it: each
+#                           room's last visit, each mechanic's last run, each
+#                           scheduled event's firing.
+#
+# WHICH TABLES ARE THIS GAME'S is `Playthrough::SqlitePackage::PLAYTHROUGH_TABLES`,
+# the package's closed list, and every table on it is sorted into exactly one
+# of the three lists below, so the two can never disagree about what a game's
+# state is: a table added to the package and not sorted here fails
+# `Playthrough::CheckpointTest`. Which tables the engine updates in place was
+# read off the engine at the pin: the vitals' hit points, the people's
+# standing, an ending's refusal. A scene id stamped on a blow, a toll or an
+# act inside the turn that wrote it is not an update across turns; a toll's
+# doorway re-pointed when a door moves is the world's, which a restore leaves
+# alone.
+#
+# LEFT STANDING is the dead branch's: the submissions, the owner's verdicts
+# and kept paragraphs, and these checkpoints. A restore moves the scene chain's
+# head back and leaves every one of them where it is (the owner's "keep the
+# dead branches too", 2026-12-13).
+#
+# TAKEN AT EVERY ARRIVAL. After every line the engine is handed and plays
+# without an error, `Playthrough::RustEngine` takes one if the line left the
+# party in a different room from the one it started in (`.arrived!`); and
+# `Playthrough::Session.begin!` takes one as a game opens, on the opening. A
+# look, a refusal or a redelivered line moves nobody and takes nothing. The
+# Ruby turn loop, which only its own tests play, takes none. Taken under the
+# game's lock, after the engine has written on its own connection and before
+# the turn is answered; one Ruby transaction, so the copy is of one moment.
+#
+# THE ENGINE NEVER READS THIS TABLE, so adding it needed no engine change.
+#
+# NO MODEL, NO NETWORK.
+class Playthrough::Checkpoint < ApplicationRecord
+  self.table_name = "playthrough_checkpoints"
+
+  # What a payload's shape is; a restore refuses one it was not written for.
+  VERSION = 1
+
+  # The package's tables whose rows the engine updates in place: copied whole.
+  WRITTEN_BACK = %w[playthrough_due_endings playthrough_npc_states playthrough_vitals].freeze
+
+  # The package's tables the engine only appends to: marked by highest id.
+  CUT_BACK = %w[
+    playthrough_beats
+    playthrough_blows
+    playthrough_drifts
+    playthrough_endings
+    playthrough_floors
+    playthrough_overreaches
+    playthrough_passages
+    playthrough_rests
+    playthrough_tolls
+    playthrough_visits
+    playthrough_volitions
+  ].freeze
+
+  # The package's tables a restore never touches: the dead branch's.
+  LEFT_STANDING = %w[
+    playthrough_checkpoints
+    playthrough_commands
+    playthrough_feedbacks
+    playthrough_paragraphs
+  ].freeze
+
+  # THIS GAME'S ROWS IN TWO TABLES THE PACKAGE READS ANOTHER WAY: its copies
+  # of the world's things (`items`, updated in place and appended to) and the
+  # history it wrote into the story (`world_events` carrying its id, appended).
+  ITEMS = "items"
+  WORLD_EVENTS = "world_events"
+
+  # The columns of the playthrough row a turn moves.
+  PLAYTHROUGH_COLUMNS = %w[current_location_id current_scene_id ended_at].freeze
+
+  belongs_to :playthrough
+  belongs_to :location
+  belongs_to :scene, optional: true
+
+  validates :payload, presence: true
+
+  # The package's tables that none of the three lists above sorts, and the
+  # names the three lists hold that the package does not: both empty, always.
+  def self.unsorted
+    sorted = WRITTEN_BACK + CUT_BACK + LEFT_STANDING
+    package = Playthrough::SqlitePackage::PLAYTHROUGH_TABLES
+    { unsorted: package - sorted, unknown: sorted - package, twice: sorted.tally.select { |_, n| n > 1 }.keys }
+  end
+
+  # THE GAME AS IT STANDS NOW, kept: one new checkpoint, at the room and scene
+  # the game stands in. Raises when the game stands nowhere, which no started
+  # game does.
+  def self.take!(playthrough)
+    connection = self.connection
+    transaction do
+      game = connection.select_one(Playthrough.where(id: playthrough.id).select(*PLAYTHROUGH_COLUMNS))
+      raise ActiveRecord::RecordNotFound, "playthrough #{playthrough.id} no longer exists" if game.nil?
+
+      scene = Scene.find_by(id: game["current_scene_id"])
+      create!(playthrough_id: playthrough.id, location_id: game["current_location_id"], scene: scene,
+              story_timestamp: scene&.story_timestamp,
+              payload: Reading.new(connection, playthrough).payload(game))
+    end
+  end
+
+  # WHERE THE GAME STOOD, as `payload["playthrough"]` keeps it.
+  def stood = payload.fetch("playthrough")
+
+  # The rows of `table` this checkpoint copied whole, as stored.
+  def rows(table) = payload.fetch("rows").fetch(table)
+
+  # The highest id `table` held when this checkpoint was taken.
+  def mark(table) = payload.fetch("marks").fetch(table)
+
+  # THE READ BEHIND ONE CHECKPOINT: plain SQL against the primary, every value
+  # as SQLite stores it, so writing it back later is byte for byte.
+  class Reading
+    attr_reader :connection, :playthrough
+
+    def initialize(connection, playthrough)
+      @connection = connection
+      @playthrough = playthrough
+    end
+
+    def payload(game)
+      {
+        "version" => VERSION,
+        "playthrough" => game,
+        "rows" => (WRITTEN_BACK + [ ITEMS ]).to_h { |table| [ table, rows_of(table) ] },
+        "marks" => (CUT_BACK + [ ITEMS, WORLD_EVENTS ]).to_h { |table| [ table, mark_of(table) ] },
+        "progress" => progress
+      }
+    end
+
+    private
+
+    def id = Integer(playthrough.id)
+
+    def rows_of(table)
+      connection.select_all("SELECT * FROM #{connection.quote_table_name(table)} " \
+                            "WHERE playthrough_id = #{id} ORDER BY id").to_a
+    end
+
+    def mark_of(table)
+      connection.select_value("SELECT COALESCE(MAX(id), 0) FROM #{connection.quote_table_name(table)}").to_i
+    end
+
+    # Ids are keys of a JSON object, so they are strings here.
+    def progress
+      story = playthrough.story_id
+      {
+        "locations" => pairs(Location.where(story_id: story).select(:id, :last_protagonist_visit)),
+        "world_mechanics" => pairs(WorldMechanic.where(story_id: story).select(:id, :last_run_at)),
+        "world_events" => pairs(WorldEvent.where(story_id: story).where.not(scheduled_for: nil).select(:id, :fired_at))
+      }
+    end
+
+    def pairs(relation)
+      connection.select_rows(relation.reorder(:id)).to_h { |row_id, value| [ row_id.to_s, value ] }
+    end
+  end
+end
