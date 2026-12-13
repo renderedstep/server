@@ -70,7 +70,8 @@ class Story < ApplicationRecord
 
   # THE STORY'S CLOCK: what time it is in the fiction, derived rather than
   # stored. Every Scene carries the story time it happened at, so the latest one
-  # is now; a story nobody has played is at its own `start_time`.
+  # a game stands on is now; a story nobody has played is at its own
+  # `start_time`.
   #
   # This is the fix for wall-clock time leaking into narration. A player who
   # closes the tab for a week used to be told, in fiction, that they had been
@@ -80,12 +81,21 @@ class Story < ApplicationRecord
   # (`LocationConnection.travel_minutes` for a journey, `Scene::TURN_MINUTES`
   # otherwise), and `Location#last_protagonist_visit` is stamped with it.
   #
-  # It is a `MAX` over one indexed column, which is what makes it cheap enough
-  # to read on every turn. It is also the story's high-water mark rather than
-  # any one playthrough's: the world moves for everybody, so the schedule the
-  # world runs on belongs to the story.
+  # It is the story's high-water mark rather than any one playthrough's: the
+  # world moves for everybody, so the schedule the world runs on belongs to the
+  # story, and a game standing two hours on brings the hour due for a game
+  # still at the start, ended games included.
+  #
+  # BUT ONLY OVER SCENES A GAME STANDS ON. A restore to a checkpoint
+  # (`Playthrough::Checkpoint::Restore`) points a game back at an earlier scene
+  # and keeps what it abandons as a dead branch. No game stands on that branch,
+  # so it is not world time: counted, it would hold the clock at the branch's
+  # furthest moment and `#catch_up_world!` would run every mechanic and fire
+  # every event over the whole gap on the next turn. So the clock is the latest
+  # *current* scene across the story's playthroughs, else `start_time` -- the
+  # engine's `playthrough::story_clock`, which is the same reading.
   def clock
-    scenes.maximum(:story_timestamp) || start_time
+    Scene.where(id: playthroughs.select(:current_scene_id)).maximum(:story_timestamp) || start_time
   end
 
   # Runs every world mechanic that the story's clock has passed a boundary for,

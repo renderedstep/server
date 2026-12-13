@@ -4325,7 +4325,17 @@ test/models/story_test.rb:
     stays: does not play the Ruby loop
   a story nobody has played is at its own start time:
     stays: does not play the Ruby loop
-  the clock is the latest story moment any scene records:
+  the clock is the latest story moment any game stands at:
+    stays: does not play the Ruby loop
+  a scene no game stands on is not on the clock:
+    stays: does not play the Ruby loop
+  an ended game still stands where it ended:
+    stays: does not play the Ruby loop
+  a dead branch later than every game does not move the world clock:
+    stays: does not play the Ruby loop
+  the world clock is the furthest any game stands:
+    stays: does not play the Ruby loop
+  a dead branch is left out and every live game kept:
     stays: does not play the Ruby loop
   the clock does not move with the wall clock:
     stays: does not play the Ruby loop

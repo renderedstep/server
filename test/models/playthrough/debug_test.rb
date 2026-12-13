@@ -279,7 +279,8 @@ class Playthrough::DebugTest < ActiveSupport::TestCase
     behind = create(:playthrough, story: story, current_location: location)
     behind.update!(current_scene: create(:scene, story: story, location: location,
                                                  story_timestamp: story.start_time + 1.hour))
-    create(:scene, story: story, location: location, story_timestamp: story.start_time + 9.hours)
+    ahead = create(:scene, story: story, location: location, story_timestamp: story.start_time + 9.hours)
+    create(:playthrough, story: story, current_location: location, current_scene: ahead)
 
     debug = Playthrough::Debug.new(behind)
 

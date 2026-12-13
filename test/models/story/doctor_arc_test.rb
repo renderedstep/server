@@ -85,7 +85,7 @@ class Story::DoctorArcTest < ActiveSupport::TestCase
 
   test "a scheduled event whose hour has passed with nothing fired is reported" do
     create(:world_event, :scheduled, story: @story, scheduled_for: @story.start_time + 5.minutes)
-    create(:scene, story: @story, location: @gate, story_timestamp: @story.start_time + 1.hour)
+    stand_an_hour_on
 
     assert_includes codes, :scheduled_event_never_fired
   end
@@ -106,9 +106,16 @@ class Story::DoctorArcTest < ActiveSupport::TestCase
   test "the event stream is asked about in a world with no arc at all" do
     @quest.destroy
     create(:world_event, :scheduled, story: @story, scheduled_for: @story.start_time + 5.minutes)
-    create(:scene, story: @story, location: @gate, story_timestamp: @story.start_time + 1.hour)
+    stand_an_hour_on
 
     assert_includes codes, :scheduled_event_never_fired
+  end
+
+  # A game standing an hour into the story: the clock counts only scenes a
+  # game stands on (`Story#clock`).
+  def stand_an_hour_on
+    scene = create(:scene, story: @story, location: @gate, story_timestamp: @story.start_time + 1.hour)
+    create(:playthrough, story: @story, current_scene: scene)
   end
 
   # --- P1: the goal exists as a row ------------------------------------------

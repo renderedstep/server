@@ -110,14 +110,107 @@ class StoryTest < ActiveSupport::TestCase
     assert_equal story.start_time, story.clock
   end
 
-  test "the clock is the latest story moment any scene records" do
+  # A game standing at `minutes` past the story's start: a scene at that story
+  # time, made the game's current one, as a turn that took that long leaves it.
+  def stand_at(story, minutes, playthrough: create(:playthrough, story: story))
+    scene = create(:scene, story: story, location: create(:location, story: story),
+                           story_timestamp: story.start_time + minutes.minutes)
+    playthrough.update!(current_scene: scene)
+    playthrough
+  end
+
+  # Points a game back at `scene`, as a restore to the checkpoint taken there
+  # does, leaving every scene played after it where it is: a dead branch.
+  def restore_to(playthrough, scene) = playthrough.update!(current_scene: scene)
+
+  test "the clock is the latest story moment any game stands at" do
     story = create(:story, start_time: Time.utc(2026, 8, 31, 23, 0, 0))
-    location = create(:location, story: story)
-    create(:scene, story: story, location: location, story_timestamp: story.start_time + 20.minutes)
-    create(:scene, story: story, location: location, story_timestamp: story.start_time + 4.hours)
-    create(:scene, story: story, location: location, story_timestamp: story.start_time + 90.minutes)
+    stand_at(story, 20)
+    stand_at(story, 240)
+    stand_at(story, 90)
 
     assert_equal story.start_time + 4.hours, story.clock
+  end
+
+  test "a scene no game stands on is not on the clock" do
+    story = create(:story, start_time: Time.utc(2026, 8, 31, 23, 0, 0))
+    create(:scene, story: story, location: create(:location, story: story),
+                   story_timestamp: story.start_time + 4.hours)
+
+    assert_equal story.start_time, story.clock
+  end
+
+  test "an ended game still stands where it ended" do
+    story = create(:story, start_time: Time.utc(2026, 8, 31, 23, 0, 0))
+    stand_at(story, 90).update!(ended_at: Time.current)
+
+    assert_equal story.start_time + 90.minutes, story.clock
+  end
+
+  # THE WORLD CLOCK SKIPS DEAD BRANCHES -- the Ruby side of the engine's
+  # `tests/world_clock.rs`, case for case. A restore keeps the turns it
+  # abandons; no game stands on them, so nothing comes due over them.
+
+  # A world whose mechanic runs on the hour, starting five minutes before one,
+  # with an event scheduled half an hour in.
+  def the_moving_city
+    story = create(:story, start_time: Time.utc(2026, 8, 31, 22, 55, 0))
+    create(:world_mechanic, :hourly, story: story)
+    create(:world_event, :scheduled, story: story, summary: "The bell rings the half hour.",
+                                     scheduled_for: story.start_time + 30.minutes)
+    story
+  end
+
+  def mechanic_runs(story) = story.world_mechanics.where.not(last_run_at: nil).count
+  def fired(story) = story.world_events.where.not(scheduled_for: nil).where.not(fired_at: nil).count
+  def minutes_in(story, time) = ((time - story.start_time) / 60).round
+
+  test "a dead branch later than every game does not move the world clock" do
+    story = the_moving_city
+    game = stand_at(story, 0)
+    checkpoint = game.current_scene
+    stand_at(story, 120, playthrough: game)
+    restore_to(game, checkpoint)
+
+    story.catch_up_world!
+    assert_equal 0, mechanic_runs(story), "no hour has come on the game's line"
+    assert_equal 0, fired(story), "the half hour has not come on the game's line"
+
+    stand_at(story, 40, playthrough: game)
+    story.catch_up_world!
+    assert_equal 1, mechanic_runs(story), "the hour came on the game's own line"
+    assert_equal 1, fired(story), "and the half hour with it"
+    assert_equal 40, minutes_in(story, story.world_events.where.not(scheduled_for: nil).sole.fired_at),
+                 "fired at the game's own time, not the dead branch's"
+    assert_equal 5, minutes_in(story, story.world_mechanics.sole.last_run_at),
+                 "run for the one hour the game reached, not the dead branch's two"
+  end
+
+  test "the world clock is the furthest any game stands" do
+    story = the_moving_city
+    stand_at(story, 0)
+    stand_at(story, 120)
+
+    story.catch_up_world!
+    assert_equal 1, mechanic_runs(story), "the hour came for everybody"
+    assert_equal 1, fired(story), "and the half hour"
+  end
+
+  test "a dead branch is left out and every live game kept" do
+    story = the_moving_city
+    restored = stand_at(story, 0)
+    checkpoint = restored.current_scene
+    stand_at(story, 120, playthrough: restored)
+    restore_to(restored, checkpoint)
+    stand_at(story, 40)
+
+    story.catch_up_world!
+    assert_equal 1, mechanic_runs(story), "the other game is past the hour"
+    assert_equal 1, fired(story), "and past the half hour"
+    assert_equal 5, minutes_in(story, story.world_mechanics.sole.last_run_at),
+                 "the one hour the live games reached, not the dead branch's two"
+    assert_equal 40, minutes_in(story, story.world_events.where.not(scheduled_for: nil).sole.fired_at),
+                 "at the furthest live game's time"
   end
 
   # The clock has nothing to do with when anybody had a browser open, which is
@@ -142,8 +235,7 @@ class StoryTest < ActiveSupport::TestCase
   test "catch_up_world! runs the story's mechanics" do
     story = create(:story, start_time: Time.utc(2026, 8, 31, 23, 0, 0))
     mechanic = create(:world_mechanic, story: story)
-    create(:scene, story: story, location: create(:location, story: story),
-                   story_timestamp: story.start_time + 2.hours)
+    stand_at(story, 120)
 
     story.catch_up_world!
 
@@ -158,8 +250,7 @@ class StoryTest < ActiveSupport::TestCase
                                             scheduled_for: story.start_time + 5.minutes)
     later = create(:world_event, :scheduled, story: story, summary: "Grenn comes for the rent",
                                              scheduled_for: story.start_time + 8.hours)
-    create(:scene, story: story, location: create(:location, story: story),
-                   story_timestamp: story.start_time + 10.minutes)
+    stand_at(story, 10)
 
     assert_equal [ soon ], story.catch_up_world!
 

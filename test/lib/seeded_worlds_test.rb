@@ -261,9 +261,11 @@ class SeededWorldsTest < ActiveSupport::TestCase
     mechanic = story.world_mechanics.sole
     before = story.locations.order(:id).to_h { |location| [ location.name, location.exits.count ] }
 
-    # Three story nights, with no wall-clock time passing and no model call.
-    create(:scene, story: story, location: story.opening_location, previous_scene: story.opening_scene,
-                   story_timestamp: story.start_time + 3.days)
+    # Three story nights, with no wall-clock time passing and no model call,
+    # on a game standing there (`Story#clock` counts only such scenes).
+    night = create(:scene, story: story, location: story.opening_location, previous_scene: story.opening_scene,
+                           story_timestamp: story.start_time + 3.days)
+    create(:playthrough, story: story, current_scene: night)
     # THE MECHANIC'S OWN ROWS. `#catch_up_world!` also fires this world's
     # `schedule:` -- three days is well past both of its hours -- and those are
     # not nights the shuffle ran.
