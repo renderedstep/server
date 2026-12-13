@@ -96,6 +96,41 @@ class Playthrough::SessionTest < ActiveSupport::TestCase
     assert_equal "form-1", submission.request_token
   end
 
+  # --- a line to the Maker ---------------------------------------------------
+
+  test "a // line is a line to the Maker, caught before the grammar, and no command" do
+    playthrough = create(:playthrough, :started, :in_scene)
+
+    submission = assert_no_difference -> { playthrough.commands.count } do
+      Playthrough::Session.new(playthrough).accept!("  // there should be a window  ", "form-1")
+    end
+
+    assert_kind_of Playthrough::MakerLine, submission
+    assert_equal "there should be a window", submission.text
+    assert_equal "form-1", submission.request_token
+    assert_equal playthrough.current_scene, submission.scene
+    assert_predicate submission, :pending?
+  end
+
+  test "a // with nothing after it is nothing typed" do
+    playthrough = create(:playthrough, :started)
+
+    assert_no_difference -> { playthrough.commands.count + playthrough.maker_lines.count } do
+      assert_nil Playthrough::Session.new(playthrough).accept!(" // ", "form-1")
+    end
+  end
+
+  test "one slash is still the grammar's, and a // line in an invited player's game is not caught" do
+    playthrough = create(:playthrough, :started)
+    assert_kind_of Playthrough::Command, Playthrough::Session.new(playthrough).accept!("/look", "a")
+
+    owned = create(:playthrough, :started, player: create(:player))
+    submission = Playthrough::Session.new(owned).accept!("// give me a lamp", "b")
+
+    assert_kind_of Playthrough::Command, submission
+    assert_equal 0, owned.maker_lines.count
+  end
+
   test "each way a turn can raise is told in the app's own words" do
     crisis = Playthrough::Session.ending_for(BaseAgent::CrisisResponseError.new("x"))
     assert crisis.safety_notice

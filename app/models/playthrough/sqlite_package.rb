@@ -48,9 +48,11 @@ class Playthrough::SqlitePackage
   # token digest (see `without_player`). `refused_lines` is the owner's own
   # typed words, kept to retrain the reader on, and nothing leaves the machine
   # without his yes (`RefusedLine`); its `playthrough_id` would otherwise make
-  # it look like one of `PLAYTHROUGH_TABLES`. A package has both tables, empty,
-  # because it is given the whole schema.
-  NEVER_PACKAGED = %w[players refused_lines].freeze
+  # it look like one of `PLAYTHROUGH_TABLES`. `playthrough_maker_lines` is the
+  # owner's own words too, said to the Maker about the world
+  # (`Playthrough::MakerLine`). A package has these tables, empty, because it
+  # is given the whole schema.
+  NEVER_PACKAGED = %w[players refused_lines playthrough_maker_lines].freeze
 
   attr_reader :playthrough, :warnings
 

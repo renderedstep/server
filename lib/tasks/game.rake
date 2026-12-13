@@ -285,7 +285,7 @@ namespace :game do
   # nothing, and it writes the world layer only, so a re-seed cannot reach into
   # a game in progress. `bin/update` calls this when a file under
   # db/seeds/worlds moved in the range it pulled. Offline: no model call.
-  desc "Re-assert the checked-in world files over this database. Usage: rake game:reseed"
+  desc "Re-assert the checked-in world files, and EXTRA_WORLDS_DIR's when set, over this database. Usage: rake game:reseed"
   task reseed: :environment do
     WorldSeed::Loader.load_all
   end

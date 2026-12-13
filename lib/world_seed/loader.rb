@@ -156,8 +156,10 @@ class WorldSeed::Loader
 
   attr_reader :document, :source
 
+  # THE CHECKED-IN WORLDS, AND THEN THE INSTALL'S OWN (`WorldSeed.extra_files`,
+  # empty unless `EXTRA_WORLDS_DIR` names a directory), each loaded the same way.
   def self.load_all(io: $stdout)
-    WorldSeed.files.map do |path|
+    (WorldSeed.files + WorldSeed.extra_files).map do |path|
       loader = new(WorldSeed.parse(File.read(path)), source: path, lay_out: true)
       story = loader.load!
       io&.puts "Seeded world #{story.title.inspect} (story ##{story.id}, #{story.locations.count} locations, #{story.characters.count} characters)"

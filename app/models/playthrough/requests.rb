@@ -28,9 +28,11 @@ module Playthrough::Requests
   # Not rows a builder reads: Rails' own bookkeeping, RubyLLM's model
   # registry, which is large and read by nothing the engine builds, and the
   # refusal corpus, which is the owner's own words and goes into no request
-  # (`RefusedLine`), and the pictures of the Ren'Py export, whose prompts no
-  # turn sends (`Artwork`).
-  SKIPPED = %w[schema_migrations ar_internal_metadata ruby_llm_models refused_lines artworks].freeze
+  # (`RefusedLine`), the owner's lines to the Maker, which are the same
+  # (`Playthrough::MakerLine`), and the pictures of the Ren'Py export, whose
+  # prompts no turn sends (`Artwork`).
+  SKIPPED = %w[schema_migrations ar_internal_metadata ruby_llm_models refused_lines playthrough_maker_lines
+               artworks].freeze
 
   class Unbuilt < StandardError; end
 

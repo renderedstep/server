@@ -28,6 +28,23 @@ module WorldSeed
     Dir.glob(DIRECTORY.join("*.yml")).sort
   end
 
+  # A SECOND WORLDS DIRECTORY, BESIDE THIS ONE, named by `EXTRA_WORLDS_DIR`: the
+  # worlds an install keeps outside the repository. Loaded with the checked-in
+  # worlds by `Loader.load_all`, read and written by nothing else here, and held
+  # to none of the checked-in worlds' tests, which read `.files`. Unset, or
+  # naming nothing, changes nothing.
+  EXTRA_VARIABLE = "EXTRA_WORLDS_DIR".freeze
+
+  def self.extra_directory
+    named = ENV[EXTRA_VARIABLE].presence
+    Pathname.new(named).expand_path if named
+  end
+
+  def self.extra_files
+    directory = extra_directory
+    directory ? Dir.glob(directory.join("*.yml")).sort : []
+  end
+
   # A filename for a story title: "The Drowned Ledger" -> "the-drowned-ledger".
   def self.slug(title)
     title.to_s.downcase.gsub(/[^a-z0-9]+/, "-").delete_prefix("-").delete_suffix("-")

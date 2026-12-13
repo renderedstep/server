@@ -1,4 +1,7 @@
 class TurnsController < ApplicationController
+  # Set on the answer to a submission that was a line to the Maker, naming it.
+  MAKER_LINE_HEADER = "X-Maker-Line".freeze
+
   # Letting go of an old interruption is `Playthrough::Session`'s; see
   # `#acknowledge_interruption!` for what it may and may not close.
   def acknowledge_interruption
@@ -51,7 +54,16 @@ class TurnsController < ApplicationController
       return
     end
 
-    NarrationJob.perform_later(playthrough.id, submission.command, submission.request_token)
+    # A LINE TO THE MAKER IS NOT A TURN (`Playthrough::MakerLine`): nothing is
+    # enqueued, and it is drawn in the log at once over the cable, by its own
+    # element, so a turn narrating at the same moment is left alone. The
+    # header tells `play.js` not to echo it as a turn on its way.
+    if submission.is_a?(Playthrough::MakerLine)
+      submission.broadcast_drawn! if submission.previously_new_record?
+      response.headers[MAKER_LINE_HEADER] = submission.id.to_s
+    else
+      NarrationJob.perform_later(playthrough.id, submission.command, submission.request_token)
+    end
     @request_token = SecureRandom.uuid
 
     respond_to do |format|

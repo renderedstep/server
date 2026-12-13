@@ -117,6 +117,10 @@ class Playthrough < ApplicationRecord
   # this game and nobody else's; see `Playthrough::Paragraph`.
   has_many :paragraphs, class_name: "Playthrough::Paragraph", dependent: :destroy,
                         inverse_of: :playthrough
+  # WHAT THE OWNER SAID TO THE MAKER from inside this game, the `//` lines,
+  # each with its answer and any press; see `Playthrough::MakerLine`.
+  has_many :maker_lines, class_name: "Playthrough::MakerLine", dependent: :destroy,
+                         inverse_of: :playthrough
 
   # THE WORLD, COPIED INTO THIS GAME AS IT BEGINS: the story's starting
   # inventory into the party's own hands, and the room the player opens in.

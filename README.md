@@ -229,6 +229,28 @@ the app. A page error
 reported as the page closes may be too large to arrive. With neither command
 set, nothing is recorded.
 
+### Talk to the Maker from inside play
+
+In a game nobody was invited to, a line that begins `//` is a direction to the
+Maker, not a move: it plays no turn, asks no model anything and never reaches
+the narrator. It is kept (`Playthrough::MakerLine`) and drawn in the log at once
+in its own face, with *The Maker is reading this* under it, and the box stays
+open. With `MAKER_LETTERBOX_DIR` set, each line, and each press on an answer,
+also drops one small JSON file in that directory; unset, nothing is written
+there. Whatever reads the letterbox answers by writing
+`maker-line-<ID>.reply.json` beside it and running:
+
+```bash
+MAKER_LETTERBOX_DIR=<dir> bin/rails 'maker:answer[ID]'   # kind: done, noted, queued, clash or cannot
+```
+
+The answer appears under the line on every open play page without a reload.
+A `done` quotes the new words and offers undo and carry on; a `clash` quotes
+the decision it is with and offers keep old, take new and both. A press is kept
+on the line as a record. `EXTRA_WORLDS_DIR` names a second directory of world
+files that `db:seed` and `rake game:reseed` load beside `db/seeds/worlds`;
+unset, nothing changes.
+
 ### Use things and open passages
 
 Describe your attempt in ordinary text, or use a slash command to select it

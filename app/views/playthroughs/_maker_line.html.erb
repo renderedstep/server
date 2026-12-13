@@ -1,0 +1,51 @@
+<%# locals: (maker_line:) %>
+<%# ONE LINE TO THE MAKER, IN ITS OWN FACE, where it was said.
+
+    Not a turn and not drawn as one: an `<aside>` rather than an `.entry`, so
+    the log's dimming (`.log > .entry:last-of-type`, which counts by tag) never
+    takes it for the newest turn, and in the notice's frame with a rule of its
+    own, because it is the owner talking to the Maker rather than the world
+    talking to the player.
+
+    THE GAME BRANCHES ON THE KIND, NEVER ON THE WORDS. The lead, the prompt and
+    the buttons are `Playthrough::MakerLine`'s tables keyed on `reply_kind`;
+    the answer's own words and quote are drawn and nothing reads them. Each
+    button posts one name out of the kind's closed set, kept as a record on the
+    row (`MakerLinesController#press`).
+
+    Its own element by `dom_id`, so an answer or a press replaces just this
+    (`Playthrough::MakerLine#broadcast_redrawn!`) and never the log around it. %>
+<aside class="notice maker-line" id="<%= dom_id(maker_line) %>" data-kind="<%= maker_line.reply_kind || maker_line.status %>">
+  <p class="maker-said rr-mask"><%= Playthrough::MakerLine::MARKER %> <%= maker_line.text %></p>
+  <% if maker_line.pending? %>
+    <p class="maker-waiting"><%= Playthrough::MakerLine::WAITING %></p>
+  <% else %>
+    <% case maker_line.reply_kind %>
+    <% when "done" %>
+      <p><%= maker_line.lead %> <%= maker_line.reply_words %></p>
+      <p>New words:</p>
+      <blockquote class="maker-quote"><%= maker_line.reply_quote %></blockquote>
+    <% when "clash" %>
+      <p><%= maker_line.lead %></p>
+      <blockquote class="maker-quote"><%= maker_line.reply_quote %></blockquote>
+      <p><%= maker_line.reply_words %></p>
+    <% else %>
+      <p><%= maker_line.lead %> <%= maker_line.reply_words %></p>
+    <% end %>
+    <% if maker_line.prompt %>
+      <p><%= maker_line.prompt %></p>
+    <% end %>
+    <% if (buttons = maker_line.offered).any? %>
+      <div class="sheet-actions">
+        <% buttons.each do |button| %>
+          <%= form_with url: playthrough_maker_line_press_path(maker_line.playthrough_id, maker_line) do |form| %>
+            <%= hidden_field_tag :press, button, id: nil %>
+            <%= form.submit Playthrough::MakerLine::LABELS.fetch(button) %>
+          <% end %>
+        <% end %>
+      </div>
+    <% elsif maker_line.press %>
+      <p class="maker-pressed">You chose: <%= Playthrough::MakerLine::LABELS.fetch(maker_line.press) %>.</p>
+    <% end %>
+  <% end %>
+</aside>
