@@ -19,12 +19,19 @@
     Turbo appends to `document.documentElement` -- outside this subtree, so it
     never bubbles through here. Stimulus adds and removes both listeners with
     the element, which is what it buys us over two bare `addEventListener`
-    calls that nothing ever took back. %>
-<div data-controller="play"
+    calls that nothing ever took back.
+
+    THE PAGED READER (`reader_controller.js`) shares the scope, for the same
+    reason: it must outlive every replace of `#turn_log`, which it lays out as
+    pages. It listens for its own events; what it takes from here is a
+    submission, because sending a line is what jumps it to the new block. %>
+<div class="reader" data-controller="play reader"
      data-action="scroll@window->play#notePosition
                   turbo:load@document->play#notePosition
                   turbo:before-stream-render@document->play#followStreamRender
-                  turbo:submit-end->play#acknowledgeSubmission">
+                  turbo:submit-end->play#acknowledgeSubmission
+                  turbo:submit-start->reader#submitting
+                  turbo:submit-end->reader#submitted">
   <%# The header is pinned by the layout (`.page-header`), so it is handed up
       rather than rendered here. %>
   <% content_for :header do %>
@@ -45,8 +52,8 @@
     </p>
   <% end %>
 
-  <div class="preface"><%= @playthrough.story.preface %></div>
-  <hr>
+  <%# The preface is the first page of the book, so it is drawn inside
+      `#turn_log`'s reading flow (`playthroughs/_turn_log`). %>
 
   <%# THE CABLE. Everything a turn changes is broadcast onto this playthrough's
       stream by NarrationJob: batched chunks of prose while it narrates, then the
@@ -66,6 +73,18 @@
   <%= render "playthroughs/turn_log", playthrough: @playthrough, command: nil,
                                       error: @ending.error, safety_notice: @ending.safety_notice,
                                       refusal: @ending.refusal, autofocus: true %>
+
+  <%# WHERE THE READER IS, AND THE WAY ON AND BACK: under the pages and over
+      the box. Outside `#turn_log`, so a turn landing does not redraw it, and
+      hidden until the reader takes the page -- without script the log
+      scrolls and there is nothing to page. The reader fills in the marker
+      and shows "newest" only away from the newest block. %>
+  <nav class="reader-bar" aria-label="Pages" hidden>
+    <button type="button" class="reader-back" data-action="reader#back" aria-label="Previous page">&lsaquo;</button>
+    <span class="reader-marker"></span>
+    <button type="button" class="reader-newest" data-action="reader#newest" hidden>newest &raquo;</button>
+    <button type="button" class="reader-forward" data-action="reader#forward" aria-label="Next page">&rsaquo;</button>
+  </nav>
 
   <%# A SUBMISSION THE SERVER DID NOT TAKE (`TurnsController#create`'s 409 and
       402), which otherwise changed nothing on the page at all. Outside
@@ -89,7 +108,10 @@
       Taking a turn no longer arrives here at all -- there is no redirect left to
       carry an anchor -- so where the viewport sits while prose arrives is the
       play controller's job, and it follows the narration down only while the
-      player is already reading the bottom. %>
+      player is already reading the bottom.
+
+      With script the page does not scroll at all: the reader pages it, and
+      opens on the newest block itself, so this anchor is for the plain log. %>
   <div id="bottom"></div>
 </div>
 

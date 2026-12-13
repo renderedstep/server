@@ -769,6 +769,48 @@ class PlaythroughsControllerTest < ActionDispatch::IntegrationTest
     assert_select "header.page-header[data-controller=viewport-pin]"
   end
 
+  # THE PLAY PAGE AS A BOOK (`reader_controller.js`, whose behaviour
+  # `test/javascript/reader_controller_test.rb` drives in a browser). What the
+  # suite can see is the markup the reader stands on: everything read is in
+  # `#turn_log`'s reading flow, preface first and each turn a keyed block;
+  # the box is in its dock; the page bar is outside the replaced region and
+  # hidden until the reader takes the page, so without script it is the
+  # scrolling log it always was.
+  test "show lays the story out for the paged reader, with the box docked under it" do
+    playthrough = create(:playthrough, :in_scene)
+
+    get playthrough_path(playthrough)
+
+    assert_select "div.reader[data-controller~=reader][data-controller~=play]"
+    assert_select "#turn_log .reader-pages > .reader-flow" do
+      assert_select ".preface[data-reader-block=preface]", text: playthrough.story.preface
+      assert_select ".log > .entry[data-reader-key=?]", ActionView::RecordIdentifier.dom_id(playthrough.current_scene)
+      assert_select "p.place"
+      assert_select "input[name=command]", count: 0
+    end
+    assert_select "#turn_log .reader-dock input[name=command][autofocus]"
+    assert_select ".preface", count: 1
+    assert_select "#turn_log nav.reader-bar", count: 0
+    assert_select ".reader > nav.reader-bar[hidden]" do
+      assert_select "button.reader-back[data-action=?]", "reader#back"
+      assert_select "button.reader-forward[data-action=?]", "reader#forward"
+      assert_select "button.reader-newest[hidden][data-action=?]", "reader#newest"
+      assert_select ".reader-marker"
+    end
+  end
+
+  # A SAVED TURN'S BUTTON IS SOMETHING TO DO, NOT TO READ: it sits in the dock
+  # with the box, where it stays on screen on every page.
+  test "show docks the saved turn's button with the box" do
+    game = create(:playthrough, :started)
+    create(:playthrough_command, playthrough: game, status: "running", journal: { "version" => 1, "steps" => {} })
+
+    get playthrough_path(game)
+
+    assert_select "#turn_log .reader-dock [data-saved-turn] button", text: "Resume saved turn"
+    assert_select "#turn_log .reader-flow [data-saved-turn]", count: 0
+  end
+
   # A phone width is not something the suite can see either, so this pins the
   # two rules that keep the page from scrolling sideways there: long tokens
   # wrap inside the column, and a touch screen's input is 16px so iOS does not
@@ -953,7 +995,7 @@ class PlaythroughsControllerTest < ActionDispatch::IntegrationTest
     get playthrough_path(playthrough)
 
     assert_response :success
-    scope = css_select("[data-controller='play']").sole
+    scope = css_select("[data-controller~='play']").sole
     actions = scope["data-action"]
     assert_includes actions, "turbo:submit-end->play#acknowledgeSubmission"
     receipt = scope.css("#turn_log p[data-play-target='receipt']").sole

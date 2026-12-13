@@ -26,23 +26,26 @@
     attribute over the cable yanks the viewport to the foot of the log at the end
     of every turn, throwing away exactly the scroll position this whole change
     exists to keep. Measured in a browser; it is not theoretical. `play.js` puts
-    focus back after a turn itself, with `preventScroll`. %>
+    focus back after a turn itself, with `preventScroll`.
+
+    TWO HALVES, READ AND TYPED: `.reader-flow` is everything the player reads,
+    in reading order, and `.reader-dock` is where they answer it -- the saved
+    turn's button, the receipt and the box. With script, `reader_controller.js`
+    lays the flow out as pages, one block at a time, and docks the second half
+    under them (the layout's `html.paged` rules); without it both are plain
+    `<div>`s and the page is the scrolling log it always was. A BLOCK is one
+    turn: an `.entry` or a `//` line in the log, or one of the elements marked
+    `data-reader-block` below, and each starts a page of its own. Whatever
+    follows a block without a mark of its own -- the end notice, a fight, the
+    ending offer, where the player is -- is read as the rest of it. %>
 <div id="turn_log">
-  <% if command.nil? && (unfinished = Playthrough::Command.resume_target(playthrough)) %>
-    <div class="notice" data-saved-turn>
-      <p>Your command is saved but has not finished: <q class="rr-mask"><%= unfinished.command %></q>.</p>
-      <% if unfinished.status == "running" && !unfinished.recoverable? %>
-        <p>This older turn cannot be resumed safely. You can keep its saved effects and continue; the unfinished action will not be replayed.</p>
-        <% if unfinished.journal.blank? %>
-          <%= button_to "Keep saved state and continue", acknowledge_interruption_playthrough_turns_path(playthrough),
-                        params: { command_id: unfinished.id } %>
-        <% end %>
-      <% else %>
-        <%= button_to "Resume saved turn", playthrough_turns_path(playthrough),
-                      params: { command: unfinished.command, request_token: unfinished.request_token } %>
-      <% end %>
-    </div>
-  <% end %>
+  <div class="reader-pages">
+  <div class="reader-flow">
+  <%# THE STORY'S PREFACE, the first page of the book. Here rather than on the
+      page around this partial so it is part of what is paged; the end-of-turn
+      replace renders it again, which is one column read. %>
+  <div class="preface" data-reader-block="preface"><%= playthrough.story.preface %></div>
+  <hr class="preface-rule">
 
   <%# One wrapper, so the stylesheet can dim every logged turn but the last one.
       `streaming` says the newest turn is not in the log at all -- it is the
@@ -100,7 +103,7 @@
       safety notice below gives: the page anchors at `#bottom`, so a line above
       a long log is a line the player never sees. %>
   <% if error %>
-    <p class="alert"><%= error %></p>
+    <p class="alert" data-reader-block="ending"><%= error %></p>
   <% end %>
 
   <%# OUTSIDE THE FICTION, AND WHERE THE TURN WOULD HAVE BEEN. `BaseAgent`
@@ -114,7 +117,7 @@
       turn, and styled as neither narration nor an alarm -- nothing went wrong.
       Read `Playthrough::SafetyNotice`'s header before changing a word of it. %>
   <% if safety_notice %>
-    <div class="notice">
+    <div class="notice" data-reader-block="ending">
       <p><strong><%= Playthrough::SafetyNotice::HEADING %></strong></p>
       <% Playthrough::SafetyNotice::PARAGRAPHS.each do |paragraph| %>
         <p><%= paragraph %></p>
@@ -145,7 +148,7 @@
       `Playthrough::Refusal#game_over?` is the one question that tells the
       shapes apart. %>
   <% if refusal %>
-    <p class="command rr-mask">&gt; <%= refusal.typed %></p>
+    <p class="command rr-mask" data-reader-block="ending">&gt; <%= refusal.typed %></p>
     <% unless refusal.game_over? %>
       <div class="notice">
         <p><%= refusal.text %></p>
@@ -227,7 +230,10 @@
       <% end %>
     </div>
   <% elsif command %>
-    <p class="command rr-mask">&gt; <%= command %></p>
+    <%# THE TURN IN FLIGHT IS A BLOCK OF ITS OWN, and the reader opens on it:
+        the prose fills its page as it arrives. `pending` is how the reader
+        knows the finished turn that replaces it is the same block. %>
+    <p class="command rr-mask" data-reader-block="pending">&gt; <%= command %></p>
     <%# NarrationJob appends batched chunks of prose here, and replaces this
         whole element when the turn lands. The cursor is what the player watches
         during the four to six seconds of prompt processing before the first
@@ -301,7 +307,33 @@
         Ways out: <%= exits.any? ? exits.map(&:name).to_sentence : "none that you can see." %>
       <% end %>
     </p>
+  <% end %>
+  </div>
+  </div>
 
+  <%# THE DOCK: what the player answers with, under the pages and usable on
+      any of them. Nothing here while a turn is in flight or once the game is
+      over, as before. %>
+  <div class="reader-dock">
+  <%# A SAVED TURN THAT HAS NOT FINISHED, with the button that carries it on:
+      in the dock rather than above the story, because it is a thing to do
+      and not a thing to read. %>
+  <% if command.nil? && (unfinished = Playthrough::Command.resume_target(playthrough)) %>
+    <div class="notice" data-saved-turn>
+      <p>Your command is saved but has not finished: <q class="rr-mask"><%= unfinished.command %></q>.</p>
+      <% if unfinished.status == "running" && !unfinished.recoverable? %>
+        <p>This older turn cannot be resumed safely. You can keep its saved effects and continue; the unfinished action will not be replayed.</p>
+        <% if unfinished.journal.blank? %>
+          <%= button_to "Keep saved state and continue", acknowledge_interruption_playthrough_turns_path(playthrough),
+                        params: { command_id: unfinished.id } %>
+        <% end %>
+      <% else %>
+        <%= button_to "Resume saved turn", playthrough_turns_path(playthrough),
+                      params: { command: unfinished.command, request_token: unfinished.request_token } %>
+      <% end %>
+    </div>
+  <% end %>
+  <% unless playthrough.over? || command %>
     <%# THE SLASH MENU'S SCOPE, and it is INSIDE `#turn_log` on purpose -- the
         opposite of the play controller's, which has to survive the end-of-turn
         replace. This one has to be RENEWED by it: the closed sets it completes
@@ -367,4 +399,5 @@
     </div>
     <% end %>
   <% end %>
+  </div>
 </div>
