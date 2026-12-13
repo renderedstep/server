@@ -1,7 +1,29 @@
 class PlaythroughsController < ApplicationController
+  # In a copy for one story (`SingleStory`) the root is that story: the
+  # owner's game in progress, or the page that starts one.
   def index
+    if SingleStory.on?
+      game = SingleStory.open_game
+      return redirect_to(playthrough_path(game, anchor: "bottom")) if game
+
+      return start
+    end
+
     @stories = Story.includes(:universe, :locations, :characters, :protagonist).order(:created_at)
     @playthrough = current_playthrough
+  end
+
+  # THE ONE STORY'S START PAGE, `GET /start`: what the root shows when there
+  # is no game in progress, and where the play page's way back goes, since the
+  # root would send it straight back into the game. The same Play form the
+  # story list has, so there is still exactly one way a game is started. Only
+  # in a copy for one story; without `SINGLE_STORY` there is no such page.
+  def start
+    raise ActionController::RoutingError, "Not Found" unless SingleStory.on?
+
+    @story = SingleStory.story
+    @playthrough = SingleStory.open_game
+    render :start
   end
 
   # Starting a game is `Playthrough::Session.begin!`; this binds the cookie to
@@ -12,7 +34,7 @@ class PlaythroughsController < ApplicationController
     mode = params[:mode].presence_in(Playthrough::MODES) || "narrated"
     start = Playthrough::Session.begin!(Story.find(params[:story_id]), mode: mode)
     unless start.started?
-      redirect_to root_path, alert: start.refusal
+      redirect_to stories_home_path, alert: start.refusal
       return
     end
 

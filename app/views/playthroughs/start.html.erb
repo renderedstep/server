@@ -1,0 +1,22 @@
+<%# THE ONE STORY'S START PAGE, in a copy of the app run for one story
+    (`SINGLE_STORY`; see `SingleStory`): its title, the owner's game in progress
+    if there is one, and the same Play form the story list has. No story list
+    and no lab link -- this copy is the one story. %>
+<% if @story %>
+  <h1><%= @story.title %></h1>
+
+  <% if @playthrough %>
+    <%= render "resume", playthrough: @playthrough %>
+  <% end %>
+
+  <div class="story">
+    <%= render "story", story: @story %>
+  </div>
+<% else %>
+  <h1>Text Adventure</h1>
+  <p class="empty">
+    This copy is for the story titled <code><%= SingleStory.title %></code>
+    (<code><%= SingleStory::SETTING %></code>), and its database has no story by
+    that title.
+  </p>
+<% end %>

@@ -44,6 +44,9 @@ ENV["RAILS_ENV"] ||= "test"
 #                              fails a job or a request on purpose runs the
 #                              owner's real command. PocketKitErrorsTest sets a
 #                              recording script itself.
+#   SINGLE_STORY               `SingleStory.on?`: set, the browser interface is
+#                              one story and every other is a 404. SingleStoryTest
+#                              sets it itself.
 #
 # It takes TWO passes, and the second one is not belt-and-braces. `dotenv-rails`
 # is in the `:development, :test` group, so it loads `.env` while
@@ -62,6 +65,7 @@ declare_environment = lambda do
     OPENROUTER_API_KEY OPENROUTER_MODEL TA_DEBUG_VIEW
     TA_CHAT_KEEP_TURNS TA_CHAT_HISTORY_EXCHANGES TYPESAFE_API_KEY RELAY_OPENROUTER_API_KEY
     POINTER_CLASSIFIER_URL POINTER_CLASSIFIER_WEIGHTS POINTER_CLASSIFIER_PYTHON ERRORS_COMMAND
+    SINGLE_STORY
   ].each { |key| ENV.delete(key) }
 end
 

@@ -9,7 +9,7 @@
   <h1><%= @playthrough.story.title %></h1>
   <p class="nav">
     <%= link_to "&larr; back to the game".html_safe, playthrough_path(@playthrough, anchor: "bottom") %>
-    &middot; <%= link_to "all stories", root_path %>
+    &middot; <%= link_to SingleStory.on? ? "start" : "all stories", stories_home_path %>
   </p>
 <% end %>
 

@@ -1,0 +1,12 @@
+<%# THE GAME IN PROGRESS, above the way to start another.
+    `#bottom`: resuming should put him back at the end of the log he left,
+    not at the preface he has already read. And the story so far of that game,
+    when it is one writing mode's controls are offered on
+    (`Playthrough::Paragraph.writing?`). %>
+<p>
+  <%= link_to "Resume #{playthrough.story.title}", playthrough_path(playthrough, anchor: "bottom") %>
+  <% if Playthrough::Paragraph.writing?(playthrough) %>
+    &middot; <%= link_to "your story so far", playthrough_story_so_far_path(playthrough) %>
+  <% end %>
+</p>
+<hr>
