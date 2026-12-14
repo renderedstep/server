@@ -44,6 +44,22 @@ class MakerPanelControllerTest < ActiveSupport::TestCase
     assert_equal 0, run_harness["desktop"]["top"]
   end
 
+  # THE PANE STAYS OPEN WHEN SEND ARRIVES TWICE. The owner on 2026-12-14:
+  # "Why does the maker sidebar close when I submit text here?" The server log
+  # had one tap on Send arrive as two submits in the same second, the second
+  # after the answer had cleared the box. That blank one was answered with a
+  # redirect, Turbo visited the page without `#maker_panel`, and the pane came
+  # back shut. A blank box is now stopped before Turbo reads the form
+  # (`maker_panel_controller.js#describe`); a box with words in it still goes.
+  test "a blank box is not sent, so a second Send after the box cleared leaves the pane open" do
+    sent = run_harness["sent"]
+    assert_equal false, sent["withWords"]["prevented"], "a message with words in it was stopped: #{sent}"
+    assert_equal "375x667", sent["withWords"]["screen"], "the message did not carry its screen: #{sent}"
+    assert_equal true, sent["blank"]["prevented"], "a blank box was let through to Turbo: #{sent}"
+    assert_equal true, sent["spaces"]["prevented"], "a box of spaces was let through to Turbo: #{sent}"
+    assert sent["open"], "the pane shut on a send: #{sent}"
+  end
+
   private
 
   # The pane is the visible area, and its box sits at the foot, above the keyboard.
@@ -87,7 +103,7 @@ class MakerPanelControllerTest < ActiveSupport::TestCase
       <aside class="maker-panel" id="maker_panel" tabindex="-1">
         <div class="maker-pane-head"><h2>The Maker</h2></div>
         <div class="maker-thread" id="thread"><p class="empty maker-empty">Nothing said yet.</p></div>
-        <form class="maker-say"><input type="text" id="maker_line_field"><input type="submit" value="Send"></form>
+        <form class="maker-say" action="javascript:void(0)"><input type="hidden" name="device[screen]" id="device_screen"><input type="text" id="maker_line_field"><input type="submit" value="Send"></form>
       </aside>
       <script type="module">
         import Pane from "./controller.js"
@@ -132,6 +148,24 @@ class MakerPanelControllerTest < ActiveSupport::TestCase
           out.panned = shape({ height: visible, top: #{SCROLL} })
           out.resized = shape({ inner: visible, height: visible, top: #{SCROLL} })
           out.desktop = shape({ inner: visible, height: visible, top: #{SCROLL}, fine: true })
+
+          // Sending: the action as Stimulus calls it, on the form's own submit,
+          // which runs before Turbo's listener on the document reads the form.
+          const form = element.querySelector("form.maker-say")
+          const screen = document.getElementById("device_screen")
+          screen.dataset.field = "screen"
+          Object.assign(pane, { deviceTargets: [ screen ] })
+          window.PocketKit = { describeDevice: () => ({ screen: "375x667" }), replayEvents: () => null }
+          form.addEventListener("submit", (event) => pane.describe(event))
+          const submit = (words) => {
+            field.value = words
+            screen.value = ""
+            const event = new SubmitEvent("submit", { bubbles: true, cancelable: true })
+            form.dispatchEvent(event)
+            return { prevented: event.defaultPrevented, screen: screen.value }
+          }
+          out.sent = { withWords: submit("Why does the pane close?"), blank: submit(""), spaces: submit("   "),
+                       open: element.hasAttribute("data-open") }
         } catch (error) {
           out.error = String(error && error.stack || error)
         }
