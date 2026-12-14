@@ -82,8 +82,12 @@ module Eval::Prompt
   # no world the other four stage has a piece with parts, and a case added to
   # one of them would cost its kept set its digest.
   PARTS_CORPUS = Rails.root.join("test/fixtures/files/prompt_parts_corpus.yml")
+  # WHAT SOMEBODY DID BESIDE THE PLAYER'S OWN PUT ON OR TAKE OFF, a sixth file:
+  # the narrator's reaction ask, which a turn played on a fixed reading never
+  # sends. See `Eval::Prompt::Reaction`.
+  REACTION_CORPUS = Rails.root.join("test/fixtures/files/prompt_reaction_corpus.yml")
   CORPORA = { "main" => CORPUS, "ending" => ENDING_CORPUS, "branches" => BRANCHES_CORPUS,
-              "speech" => SPEECH_CORPUS, "parts" => PARTS_CORPUS }.freeze
+              "speech" => SPEECH_CORPUS, "parts" => PARTS_CORPUS, "reaction" => REACTION_CORPUS }.freeze
 
   # WHERE A STAGED WORLD IS READ FROM, IN ORDER, and the second root is what
   # makes an ending case possible at all.

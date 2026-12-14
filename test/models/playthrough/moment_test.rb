@@ -392,8 +392,8 @@ class Playthrough::MomentTest < ActiveSupport::TestCase
     context = moment.narration_context
 
     assert_match(/The player is in Ashgate Market: Stalls under wet canvas\./, context)
-    assert_match(/What just happened: Maren looks up from the crate\./, context)
-    assert_match(/Earlier, in order:\nThe player came in out of the rain\./, context)
+    assert_match(/The turn before this one: Earlier narration, not a record: Maren looks up from the crate\./, context)
+    assert_match(/Earlier, in order:\nEarlier narration, not a record: The player came in out of the rain\./, context)
     assert_no_match(/Long prose about the rain/, context)
   end
 

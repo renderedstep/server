@@ -140,7 +140,9 @@ class Playthrough::PromptVersionTest < ActiveSupport::TestCase
   test "the rendered scaffold holds every framing and every fact sentence" do
     text = Playthrough::PromptVersion::Scaffold.text
 
-    assert_includes text, "Narrate it as done. Do not contradict it and do not undo it."
+    assert_includes text, "Tell it as happening now, as stated. Do not contradict it, undo it, or tell it as having happened before."
+    assert_includes text, "put on just now, on this turn"
+    assert_includes text, "taken off just now, on this turn"
     assert_includes text, EngineData.fetch("scene/narrator").fetch("doing").fetch("examine")
     assert_includes text, "ON THIS TURN, and not before it"
     assert_includes text, "picked the <item> up"

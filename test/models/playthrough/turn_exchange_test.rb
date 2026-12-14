@@ -268,9 +268,14 @@ class Playthrough::TurnExchangeTest < ActiveSupport::TestCase
     assert_match(/Tom turns to you, his eyes wide\. It seems you startled him\./, narrator_prompt(character: tom))
   end
 
-  test "the narrator pass asks for the same length as the narrator" do
+  # The narrator asks for no more than what happened needs (the owner's
+  # approved wording, 2026-12-14); the exchange's own pass keeps its length,
+  # which that approval did not touch.
+  test "the narrator asks for no more than what happened needs, and the exchange pass keeps its length" do
+    assert_match(/no longer than what\s+happened needs\. One sentence is enough when that is all there is\./,
+                 Playthrough::PromptVersion.narrator_instructions)
+    assert_no_match(/one or two short paragraphs/i, Playthrough::PromptVersion.narrator_instructions)
     assert_match(/one or two short paragraphs/i, narrator_prompt)
-    assert_match(/one or two short paragraphs/i, Playthrough::PromptVersion.narrator_instructions)
   end
 
   # --- the moment, in both passes -------------------------------------------

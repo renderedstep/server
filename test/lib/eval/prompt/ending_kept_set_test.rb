@@ -61,6 +61,13 @@ class Eval::Prompt::EndingKeptSetTest < ActiveSupport::TestCase
   # moment says what the player is wearing and the request identity moved.
   DRESSED = "prompt-ending-dressed-after".freeze
 
+  # THE ENDING'S CURRENT BASELINE, bought with the narrator's fidelity wording
+  # (its moment labels the turn before and the earlier narration) on the
+  # shipped model, and read beside `DRESSED`, which was bought on `ARM`.
+  FIDELITY = "prompt-ending-2026-12-14-fidelity".freeze
+
+  FIDELITY_ARM = "mistralai/mistral-medium-3-5".freeze
+
   test "both sides load off disk with their provenance in the file" do
     [ BEFORE, AFTER ].each do |name|
       result = kept(name)
@@ -369,15 +376,23 @@ class Eval::Prompt::EndingKeptSetTest < ActiveSupport::TestCase
     assert_equal 0.0, kept(DRESSED).spread(:truncated_prose, arm: ARM).max
   end
 
+  test "the fidelity wording kept the corpus and failed no ending" do
+    assert_equal kept(DRESSED).corpus_digest, kept(FIDELITY).corpus_digest
+    assert_not_equal kept(DRESSED).request_identity, kept(FIDELITY).request_identity
+    assert_equal 0, kept(FIDELITY).spread(:refusals, arm: FIDELITY_ARM).max
+    assert_equal 0, kept(FIDELITY).spread(:failures, arm: FIDELITY_ARM).max
+    assert_equal 0.0, kept(FIDELITY).spread(:truncated_prose, arm: FIDELITY_ARM).max
+  end
+
   test "the current ending baseline certifies its scaffold and retains variable preludes" do
-    result = kept(DRESSED)
+    result = kept(FIDELITY)
     corpus = Eval::Prompt.corpus("ending")
     current = Eval::Prompt::RequestVersion.offline(corpus)
     assert_equal Eval::Prompt.digest(corpus), result.corpus_digest
     assert_equal current[:request_identity], result.request_identity
     assert_equal current[:instructions_digest], result.instructions_digest
     assert_equal Eval::Noise::MIN_RUNS, result.reps
-    assert_equal [ ARM ], result.arms
+    assert_equal [ FIDELITY_ARM ], result.arms
     assert_equal result.arms, result.answered_by
     evidence = result.ending_requests
     assert evidence.fetch("scaffold_stable")
@@ -400,7 +415,7 @@ class Eval::Prompt::EndingKeptSetTest < ActiveSupport::TestCase
       assert_includes row.fetch("prompt"), row.fetch("prelude").fetch("description").split(/(?<=[.!?])\s/).first
       assert_equal %w[description summary], row.fetch("prelude").keys.sort
     end
-    [ H2_BEFORE, H2_AFTER, DRESSED, CURRENT_BEFORE, CURRENT_AFTER ].each do |name|
+    [ H2_BEFORE, H2_AFTER, DRESSED, FIDELITY, CURRENT_BEFORE, CURRENT_AFTER ].each do |name|
       assert_includes Eval::MEASUREMENT_FILES, "db/eval/#{name}/prompt.json"
     end
     assert_includes Eval::MEASUREMENT_FILES, "db/eval/prompt-ending-2026-09-10/prompt.json",

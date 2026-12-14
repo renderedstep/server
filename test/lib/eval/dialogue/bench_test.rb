@@ -29,7 +29,7 @@ class Eval::Dialogue::BenchTest < ActiveSupport::TestCase
 
   test "the exchange's narrator is asked by name to tell what the bystander said, and a case without one is not" do
     kase = Eval::Dialogue.cases("bystander").first
-    asked = 'Tobin also spoke up unasked, as "What else happened here" above records. ' \
+    asked = 'Tobin also spoke up unasked, as "Also on this turn" above records. ' \
             "Narrate that too, as part of this exchange, in a sentence or two of its own. " \
             "Nothing Tobin said changes what is recorded above."
     narrator = replay(kase, "none").fetch("requests").last.fetch("user")

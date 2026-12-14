@@ -14,6 +14,9 @@ require "test_helper"
 # requests less the one line.
 class Eval::PartsKeptSetsTest < ActiveSupport::TestCase
   ARM = "mistralai/mistral-medium-3.1".freeze
+  # The narrator's set bought with its fidelity wording, on the shipped model.
+  CURRENT_NARRATOR = "prompt-parts-2026-12-14-fidelity".freeze
+  CURRENT_ARM = "mistralai/mistral-medium-3-5".freeze
   CHECK = "It was a strength check, a d20 under 10 less 3 for a firm hold: it came up 18, and failed.".freeze
   LINE = /^Attached to the (?:old tree|stalagmite), and could be broken off: [^\n]*\n/
 
@@ -41,17 +44,12 @@ class Eval::PartsKeptSetsTest < ActiveSupport::TestCase
     assert before.compare(after).all? { |metric| metric.fetch(:outcome) == :noise }
   end
 
-  test "the narrator pair scored the parts corpus, and the after side is today's request" do
+  # The narrator pair was bought before the narrator's fidelity wording, so its
+  # prompts are no longer today's; what it still says is that only the after
+  # side was told the line. Today's request is held by the set bought with the
+  # wording, below.
+  test "the narrator pair scored the parts corpus, and only the after side was told the line" do
     corpus = Eval::Prompt.corpus("parts")
-    requests = Eval::Prompt::RequestVersion.requests(corpus)
-    prompt = requests.fetch("break").fetch(:user)
-    assert_includes prompt, "Attached to the old tree, and could be broken off: two branches, bark.\n"
-    # Both sets were bought while the break-off fact still told the narrator
-    # the check behind it (renderedstep/engine before 17bf217); today's fact
-    # says only that the branch held, so that sentence is put back to read them.
-    told = prompt.sub("off the old tree. The branch held:", "off the old tree. #{CHECK} The branch held:")
-    assert_not_equal prompt, told
-
     %w[before after].each do |side|
       kept = Eval::Prompt::Result.load(set("prompt-parts-#{side}-2026-10-18"))
       assert_equal Eval::Prompt.digest(corpus), kept.corpus_digest, side
@@ -59,12 +57,30 @@ class Eval::PartsKeptSetsTest < ActiveSupport::TestCase
       assert_equal kept.arms, kept.answered_by, side
       assert_equal Eval::Noise::MIN_RUNS, kept.reps, side
       assert_equal Eval::Noise::MIN_RUNS, kept.rows.size, side
-      # The narrator's moment sets each line off with a blank one.
-      kept.rows.each { |row| assert_equal(side == "after" ? told : told.sub(/#{LINE}\n/, ""), row.fetch("prompt"), side) }
+      # Both sides were bought while the break-off fact still told the
+      # narrator the check behind it (renderedstep/engine before 17bf217).
+      kept.rows.each do |row|
+        assert_equal side == "after", row.fetch("prompt").match?(LINE), side
+        assert_includes row.fetch("prompt"), CHECK, side
+      end
     end
-    then_told = requests.map { |shape, request| "#{shape}\n#{shape == 'break' ? told : request[:user]}" }
-    assert_equal Eval::Prompt::Version.digest(then_told), Eval::Prompt::Result.load(set("prompt-parts-after-2026-10-18")).prompt_digest
     assert_empty corpus.problems
+  end
+
+  test "the narrator's current parts set is today's request" do
+    corpus = Eval::Prompt.corpus("parts")
+    requests = Eval::Prompt::RequestVersion.requests(corpus)
+    prompt = requests.fetch("break").fetch(:user)
+    assert_includes prompt, "Attached to the old tree, and could be broken off: two branches, bark.\n"
+    assert_not_includes prompt, CHECK
+    kept = Eval::Prompt::Result.load(set(CURRENT_NARRATOR))
+    assert_equal Eval::Prompt.digest(corpus), kept.corpus_digest
+    assert_equal [ CURRENT_ARM ], kept.arms
+    assert_equal kept.arms, kept.answered_by
+    assert_equal Eval::Noise::MIN_RUNS, kept.rows.size
+    kept.rows.each { |row| assert_equal prompt, row.fetch("prompt") }
+    assert_equal Eval::Prompt::RequestVersion.offline(corpus).fetch(:prompt_digest), kept.prompt_digest
+    assert_includes Eval::MEASUREMENT_FILES, "db/eval/#{CURRENT_NARRATOR}/#{Eval::Prompt::RESULTS}"
   end
 
   test "the room writer pair built the one case with a part, and only the after side was told it" do

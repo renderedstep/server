@@ -6,7 +6,7 @@
 # would have written: applied, told by no scene yet, and with the FACT THE
 # ENGINE OFFERS for that act (`Playthrough::Requests.speech_choices`), never a
 # sentence retyped here. The narrator's request is then the engine's, built
-# from the rows, and states it in its "What else happened here" line exactly as
+# from the rows, and states it in its "Also on this turn" line exactly as
 # it states what was said on the line being played.
 module Eval::HeldSpeech
   class Unoffered < StandardError; end

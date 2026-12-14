@@ -112,7 +112,7 @@ class Playthrough::VolitionTurnTest < ActiveSupport::TestCase
 
     assert_not_includes context, waited.fact
     assert_not_includes context, refused.fact
-    assert_not_includes context, "What else happened here"
+    assert_not_includes context, "Also on this turn"
   end
 
   # --- the ledger -----------------------------------------------------------

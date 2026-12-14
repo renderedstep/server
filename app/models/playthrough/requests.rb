@@ -37,8 +37,9 @@ module Playthrough::Requests
   class Unbuilt < StandardError; end
 
   # One request, by the engine builder's name for it: `narration`,
-  # `framing`, `handled_note`, `character`, `interaction_narration`,
-  # `classifier`, `cascade`, `volition`, `speech_choices`, `arrival` or `room`. `rows` is a
+  # `framing`, `handled_note`, `reaction`, `own_act_words`, `character`,
+  # `interaction_narration`, `classifier`, `cascade`, `volition`,
+  # `speech_choices`, `arrival` or `room`. `rows` is a
   # `.rows` document, for a caller building several from one moment.
   def self.build(kind, rows: self.rows, **arguments)
     answered(extension.request(kind.to_s, rows, JSON.generate(arguments)))
@@ -50,6 +51,22 @@ module Playthrough::Requests
   def self.narration(playthrough, command:, fact: nil, doing: nil, handled: nil)
     build(:narration, playthrough: playthrough.id, command: command.to_s, fact: fact, doing: doing&.to_s,
                       handled: handled && { item: handled.fetch(:item).id, direction: handled.fetch(:direction).to_s })
+  end
+
+  # The narrator's request on a turn the player put something on, took it
+  # off, picked it up or put it down, which the game told in its own line
+  # `act`: `{system, user}`, asking it to tell only what else the game
+  # recorded, or nil where nothing else was and no narrator is asked.
+  # `handled` is the item the act moved and which way, as for `.narration`.
+  def self.reaction(playthrough, act:, handled: nil)
+    build(:reaction, playthrough: playthrough.id, act: act.to_s,
+                     handled: handled && { item: handled.fetch(:item).id, direction: handled.fetch(:direction).to_s })
+  end
+
+  # The game's own line for `item` put on (`act: :wear`) or taken off
+  # (`act: :remove`) by a player already holding it.
+  def self.own_act_words(item, act:)
+    build(:own_act_words, item: item.id, act: act.to_s)
   end
 
   # What `character` may say unasked in `location`, in the order the engine

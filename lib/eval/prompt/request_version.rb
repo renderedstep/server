@@ -49,6 +49,11 @@ module Eval::Prompt::RequestVersion
       # (`Eval::Prompt::Speech`).
       Eval::Prompt::Speech.capture(corpus).transform_keys { |shape| designated.fetch(shape).id }
                           .transform_values { |row| row.fetch("request").symbolize_keys }
+    elsif corpus.path.to_s == Eval::Prompt::REACTION_CORPUS.to_s
+      # And somebody beside the player's own put on or take off, whose ask
+      # only a pending moment reaches (`Eval::Prompt::Reaction`).
+      Eval::Prompt::Reaction.capture(corpus).transform_keys { |shape| designated.fetch(shape).id }
+                            .transform_values { |row| row.fetch("request").symbolize_keys }
     else
       bench = Eval::Prompt::Bench.new(corpus: corpus, io: nil)
       cases.to_h { |kase| [ kase.id, capture(bench, corpus, kase) ] }

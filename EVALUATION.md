@@ -1312,6 +1312,45 @@ bin/rails runner 'Eval::Prompt::Result.load(Eval.root.join("my-set")) \
 
 ### Current kept sets and historical comparisons
 
+**The narrator's fidelity wording, and eight sets bought again on the
+shipped model.** The owner approved wording for the narrator (2026-12-14):
+- the system message asks for no more than what happened needs, and says
+  the game decides what happens;
+- this turn's record is told "as happening now, as stated";
+- "What just happened:" became "The turn before this one:";
+- every earlier line a model wrote is labelled "Earlier narration, not a
+  record:";
+- "What else happened here" became "Also on this turn, recorded by the game,
+  and to be told:";
+- a put on or take off is marked "just now, on this turn".
+
+Every narration request identity moved. Main, speech and the new reaction
+corpus were bought before and after on the same day and model
+(`mistralai/mistral-medium-3-5`). Ending, branches, parts, the dialogue study
+and its bystander corpus were bought on the after side only, and read beside
+their previous baselines, which were on `mistral-medium-3.1`. Each set's
+README has its verdict, readings and receipts.
+
+| Corpus | Before side | Current baseline |
+|---|---|---|
+| main | `prompt-2026-12-14-fidelity-before` | `prompt-2026-12-14-fidelity` |
+| speech | `prompt-speech-2026-12-14-fidelity-before` | `prompt-speech-2026-12-14-fidelity` |
+| reaction (new) | `prompt-reaction-2026-12-14-fidelity-before` | `prompt-reaction-2026-12-14-fidelity` |
+| ending | `prompt-ending-dressed-after` | `prompt-ending-2026-12-14-fidelity` |
+| branches | `prompt-branches-body-after-2026-10-02` | `prompt-branches-2026-12-14-fidelity` |
+| parts | `prompt-parts-after-2026-10-18` | `prompt-parts-2026-12-14-fidelity` |
+| dialogue | `desires-dialogue-20260919` | `dialogue-2026-12-14-fidelity` |
+| bystander | `dialogue-bystander-2026-10-02` | `dialogue-bystander-2026-12-14-fidelity` |
+
+**No check is worse but one, and that one is the check misfiring.** On main,
+`unrecorded_arrival` 0.000 -> 0.011 reads REAL. It is `other-stand-up`, whose
+prose closes "the door to the long hallway" while the player stays in the
+office, as recorded. `item_not_held` 0.089 -> 0.022 is BETTER, REAL. The prose
+is about a quarter of its length on every corpus, and `commitments` falls with
+it; that is the length the wording asks for. Speech is told on its turn more
+often (1 -> 9 of 28 readings), but is still dropped when the player's own act
+is a look.
+
 **The hand-made worlds dressed their people, and six sets were bought
 again.** The protagonists' clothes became worn item records, and the
 narrator is told what the player is wearing. The NPCs' appearance lines were
@@ -2686,3 +2725,25 @@ and `human.quality` fields. Unlabelled truthfulness appears as **unlabelled
 truthfulness true/false and retain fit/quality judgements in those fields;
 truthfulness beyond the placed explicit facts, natural fit of a beat, geometry
 semantics and overall quality remain human-only. There is no new lab page.
+
+## Somebody beside the player's own put on or take off
+
+`CORPUS=reaction` stages, in `test/fixtures/files/prompt_reaction_corpus.yml`,
+the turn the owner's "You already wear Ida's coat" came from: the player puts
+something on (or takes it off) and somebody in the room asks for it on the same
+turn. The engine tells the act in its own line and asks the narrator only to
+tell what else the game recorded (`scene/narrator.yml`'s `reaction`). A turn
+played on a fixed reading, which is how the main corpus plays, narrates the act
+itself and never sends that ask, so these are pending moments, as speech is:
+`Eval::Prompt::Reaction::Stage` applies the act, takes its line from the engine
+(`Playthrough::Requests.own_act_words`), holds the asking with the engine's own
+fact (`Eval::HeldSpeech`) and asks with the engine's reaction request
+(`Playthrough::Requests.reaction`). Its own file, so no other kept set loses its
+digest.
+
+```bash
+bin/rails eval:prompt_digest CORPUS=reaction
+bin/rails eval:estimate
+bin/rails eval:prompt CORPUS=reaction MODELS=mistralai/mistral-medium-3-5 SET=my-reaction
+bin/rails eval:prompt_compare BEFORE=<set> AFTER=my-reaction
+```

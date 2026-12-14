@@ -833,6 +833,27 @@ fn built(kind: &str, records: &Records, args: &Value) -> Result<Value, String> {
             )
             .to_request()
         }
+        // The ask on a turn the player put something on, took it off,
+        // picked it up or put it down, told in the game's own line `act`:
+        // only what else the game recorded. Null where nothing else was,
+        // which asks no narrator.
+        "reaction" => {
+            let handled = handled_of(&args["handled"])?;
+            match narration::reaction_call(game()?, text("act").unwrap_or_default(), handled) {
+                Some(call) => call.to_request(),
+                None => Value::Null,
+            }
+        }
+        // The game's own line for a thing put on (`wear`) or taken off
+        // (`remove`), as the turn says it of a thing already in hand.
+        "own_act_words" => {
+            let item = row("items", "item")?;
+            Value::from(match text("act") {
+                Some("wear") => renderedstep_engine::turn::put_on(item, false),
+                Some("remove") => renderedstep_engine::turn::took_off(item),
+                _ => return Err("an act is wear or remove".into()),
+            })
+        }
         "ending" => {
             let outcome = row("quest_outcomes", "outcome")?;
             narration::ending_call(game()?, outcome).to_request()
@@ -904,7 +925,9 @@ fn built(kind: &str, records: &Records, args: &Value) -> Result<Value, String> {
         "handled_note" => Value::from(match text("direction") {
             Some("taken") => Direction::Taken.note(),
             Some("dropped") => Direction::Dropped.note(),
-            _ => return Err("a direction is taken or dropped".into()),
+            Some("worn") => Direction::Worn.note(),
+            Some("removed") => Direction::Removed.note(),
+            _ => return Err("a direction is taken, dropped, worn or removed".into()),
         }),
         "character" => {
             let game = game()?;
@@ -1022,8 +1045,16 @@ fn handled_of(handled: &Value) -> Result<Option<Handled>, String> {
             item,
             direction: Direction::Dropped,
         })),
+        (Some(item), Some("worn")) => Ok(Some(Handled {
+            item,
+            direction: Direction::Worn,
+        })),
+        (Some(item), Some("removed")) => Ok(Some(Handled {
+            item,
+            direction: Direction::Removed,
+        })),
         (None, None) => Ok(None),
-        _ => Err("handled is an item and taken or dropped".into()),
+        _ => Err("handled is an item and taken, dropped, worn or removed".into()),
     }
 }
 
