@@ -710,6 +710,8 @@ class Story::Doctor
                           :manual)
     end
 
+    findings.concat(called_the_engine_cannot_read)
+
     story.characters.includes(:race).order(:id).each do |character|
       if character.race.nil?
         findings << finding(:character_without_race, :warning,
@@ -725,6 +727,39 @@ class Story::Doctor
     end
 
     findings
+  end
+
+  # WHAT THE PLAYER CALLS SOMEBODY, STORED SO THE ENGINE READS LESS OF IT. The
+  # engine's `turn::person_of` reads `characters.called` as a JSON array of
+  # strings and quietly takes anything else -- not JSON, not an array, a
+  # number or a blank in it -- as no name, so "your mother" is refused while
+  # the row looks as though it says "mother". `Character::Called` reads it the
+  # same way, so nothing else in the app notices either; this reads the stored
+  # text itself. The loader refuses such a value and `Character` drops the
+  # rest on assignment, so it arrives only by hand. `manual`: which of the
+  # words was meant is not derivable.
+  def called_the_engine_cannot_read
+    rows = Character.connection.select_rows(story.characters.order(:id).select(:id, :fullname, :called).to_sql)
+    rows.filter_map do |id, fullname, stored|
+      written = as_written(stored)
+      read = Character::Called.load(stored)
+      next if written.nil? || written == read
+
+      heard = read.any? ? "only #{read.to_json}" : "no name at all"
+      finding(:called_unreadable, :warning,
+              "#{fullname}'s `called` is stored as #{stored.inspect}, which the engine reads as #{heard}, so a line " \
+              "naming them by the rest is refused; it is a JSON list of names, such as [\"mother\"]",
+              :manual, subject: story.characters.find(id))
+    end
+  end
+
+  # The stored `called` as its writer meant it: nil for no names (a null, or
+  # the JSON `null`), the parsed value otherwise, and the text itself where it
+  # is not JSON at all.
+  def as_written(stored)
+    stored.nil? ? nil : JSON.parse(stored)
+  rescue JSON::ParserError
+    stored
   end
 
   # ------------------------------------------------------------------------
@@ -1633,7 +1668,7 @@ class Story::Doctor
   # world's own rows, because a copy has its template's name and reporting both
   # would name one collision twice.
   def items_colliding_with_a_name(templates)
-    people = story.characters.pluck(:fullname, :nickname).flatten.compact_blank.index_by(&:downcase)
+    people = story.characters.pluck(:fullname, :nickname, :called).flatten.compact_blank.index_by(&:downcase)
     places = story.locations.pluck(:name).compact_blank.index_by(&:downcase)
 
     templates.filter_map do |item|

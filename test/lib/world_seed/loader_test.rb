@@ -266,6 +266,42 @@ class WorldSeed::LoaderTest < ActiveSupport::TestCase
     assert_not_predicate story.universe.races.find_by(name: "Nocturna-Blighted"), :monstrous?
   end
 
+  # --- what the player calls somebody ----------------------------------------
+
+  test "loads what the player calls a person, stripped and each once, and none for a person the file says nothing about" do
+    world = document
+    world["characters"].last["called"] = [ "mother", " ma ", "mother" ]
+
+    story = WorldSeed::Loader.new(world).load!
+
+    assert_equal %w[mother ma], story.characters.find_by(fullname: "Corbel Ashe").called
+    assert_equal [], story.characters.find_by(fullname: "Vesper Aal").called
+  end
+
+  # THE FILE RE-ASSERTS ITSELF in both directions, like `hostile`: deleting
+  # the words from the file and re-seeding takes them off the record.
+  test "re-seeding takes what the player calls a person off when the file drops it" do
+    called = document
+    called["characters"].last["called"] = [ "mother" ]
+    WorldSeed::Loader.new(called).load!
+
+    story = WorldSeed::Loader.new(document).load!
+
+    assert_equal [], story.characters.find_by(fullname: "Corbel Ashe").called
+    stored = Character.connection.select_value(story.characters.where(fullname: "Corbel Ashe").select(:called).to_sql)
+    assert_nil stored, "no names is a null, as before the column"
+  end
+
+  test "rejects a `called` that is not a list of names" do
+    [ "mother", [ "mother", "" ], [ 3 ], { "mother" => true } ].each do |called|
+      world = document
+      world["characters"].last["called"] = called
+
+      error = assert_raises(WorldSeed::Loader::InvalidWorld) { WorldSeed::Loader.new(world).load! }
+      assert_match(/Corbel Ashe.*a list of the names the player calls them/, error.message)
+    end
+  end
+
   test "rejects a hostile character with no body" do
     world = document
     world["universe"]["races"] << { "name" => "Nocturna-Blighted", "monstrous" => true,

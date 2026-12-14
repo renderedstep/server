@@ -871,14 +871,28 @@ class Playthrough::Grammar
   # nothing else resolved. A refusal that says "matches more than one" when a
   # later reading would have found exactly one is the same defect wearing a
   # better message.
+  #
+  # AND LAST, AMONG THE PEOPLE ALONE, the name without the possessive or
+  # determiner in front of it (`Character::Called.without_determiners`): "your mother"
+  # and "Ida's mother" are whoever is called "mother". Last, so it never takes
+  # a line an earlier reading resolved; people alone, so "take your knife" is
+  # still refused for a knife nobody owns. The engine's `Grammar::resolve`.
   def resolve(records, typed)
     ambiguous = nil
+    readings = readings_of(typed)
 
-    readings_of(typed).each do |wanted|
+    readings.each do |wanted|
       match = match_once(records, wanted)
       return match if match.found?
 
       ambiguous ||= match if match.ambiguous?
+    end
+
+    people = records.select { |record| record.is_a?(Character) }
+    bare = normalize(Character::Called.without_determiners(without_leading_words(normalize(typed))))
+    if people.any? && bare.present? && readings.exclude?(bare)
+      match = match_once(people, bare)
+      return match if match.found?
     end
 
     ambiguous || Match.new(record: nil, candidates: [])
@@ -920,13 +934,14 @@ class Playthrough::Grammar
   end
 
   # THE NAMES A RECORD ANSWERS TO. A place and a thing have one; a person has
-  # two, and both are in the closed enum `Playthrough::Classifier` offers a
-  # model (`#cast_names`) -- so both have to be matchable here, or this grammar
-  # would refuse a name the classifier accepts. A player types "Neb" as readily
-  # as "Neb Halloran", which is the same reason
+  # every name of `Character#names` -- fullname, nickname and what the player
+  # calls them -- and all are in the closed enum `Playthrough::Classifier`
+  # offers a model (`#cast_names`), so all have to be matchable here, or this
+  # grammar would refuse a name the classifier accepts. A player types "Neb" as
+  # readily as "Neb Halloran", which is the same reason
   # `Playthrough::Classifier#find_character` matches either.
   def names_of(record)
-    return [ record.fullname, record.nickname ].compact_blank if record.respond_to?(:fullname)
+    return record.names if record.respond_to?(:fullname)
 
     [ record.name ].compact_blank
   end

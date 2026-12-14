@@ -80,7 +80,8 @@ class Playthrough::IntentSchema
   # skipped; the count of lines that overreached is still exact, and that is
   # the number worth having.
   #
-  # `targets` is the exit names, the names and nicknames of whoever is here, the
+  # `targets` is the exit names, every name whoever is here answers to (fullname,
+  # nickname and what the player calls them, `Character#names`), the
   # names of what is lying here and the names of what the player is carrying.
   # Blank and duplicate entries are dropped: JSON Schema enums must be unique,
   # an empty string is not a name, and a thing the player is holding while

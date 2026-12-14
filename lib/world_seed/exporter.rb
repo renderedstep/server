@@ -488,6 +488,12 @@ class WorldSeed::Exporter
       # so in `#warnings`.
       document["stats"] = stats_document(character) if character.stat_block? && character.abilities?
       CHARACTER_FIELDS.each { |field| document[field.to_s] = value(character.public_send(field)) }
+      # WHAT THE PLAYER CALLS THEM ("mother"), and omitted rather than written
+      # as an empty list when nobody calls them anything -- the rule every
+      # optional key here follows, and what keeps a world with no `called:`
+      # reading back as its own file. The loader writes the key in both
+      # directions, so the round trip is exact either way.
+      document["called"] = character.called if character.called.any?
       # WHAT THIS PERSON IS AFTER, and OMITTED RATHER THAN WRITTEN OUT when
       # they have none -- which is `hostile`, `absent` and `opening`'s rule in
       # this file, and the right one here for a stronger reason: a database

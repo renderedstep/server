@@ -255,7 +255,7 @@ class Playthrough::Debug
   # the model is physically able to give, plus `nothing`.
   def candidate_enum
     names = candidate_exits.map(&:name) +
-            candidate_cast.flat_map { |character| [ character.fullname, character.nickname ] } +
+            candidate_cast.flat_map { |character| [ character.fullname, character.nickname, *character.called ] } +
             candidate_items.map(&:name) +
             candidate_carried.map(&:name)
 

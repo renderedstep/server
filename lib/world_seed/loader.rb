@@ -12,7 +12,8 @@
 #                                        answer for a body, re-asserted like a
 #                                        placement and left alone when absent.
 #                                        `hostile` is written on every load, in
-#                                        both directions, like `absent`
+#                                        both directions, like `absent`; so is
+#                                        `called`, and an absent key is no name
 #   Location   (story, name), then the    case-insensitively first, matching
 #              place and the box          Location::Generator#find_location; then
 #                                        on WorldSeed.natural_key, which
@@ -730,9 +731,15 @@ class WorldSeed::Loader
       stood = posted_to&.child_locations&.exists?
 
       character.assign_attributes(
-        attributes.except("race", "items", "location", "absent", "stats", "hostile")
+        attributes.except("race", "items", "location", "absent", "stats", "hostile", "called")
                   .merge(race: race, location: where, deliberately_absent: attributes["absent"] == true,
                          posted_to: posted_to,
+                         # WHAT THE PLAYER CALLS THIS PERSON ("mother"), and
+                         # the file is the decision: written in both
+                         # directions on every load, like `hostile` below, so
+                         # deleting a word from the file and re-seeding takes
+                         # it off the record. Stripped and each once.
+                         called: called_names(attributes),
                          # WHETHER THIS PERSON ATTACKS THE PARTY, and the file
                          # is the decision -- so a hand-authored world can hold
                          # a tame beast of a monstrous race as easily as a
@@ -759,6 +766,13 @@ class WorldSeed::Loader
 
       load_items!(story, attributes["items"], character: character, location: nil)
     end
+  end
+
+  # A character's `called:`, as the list `Character#called` holds: each name
+  # stripped, a repeat dropped. `#validate_called!` has already refused a
+  # shape that is not a list of names.
+  def called_names(attributes)
+    Array(attributes["called"]).map(&:strip).uniq
   end
 
   # `{ guard's name => the floor's place }`, from every floor's `guards:`.
@@ -1276,6 +1290,7 @@ class WorldSeed::Loader
       validate_stats!(attributes)
       validate_hostility!(attributes)
       validate_desires!(attributes)
+      validate_called!(attributes)
 
       next if standing.blank? || names.any? { |name| SameName.same?(name, standing) }
 
@@ -1562,6 +1577,19 @@ class WorldSeed::Loader
 
     raise InvalidWorld, "#{where}: character #{attributes.fetch("fullname").inspect} is `hostile: true` with no " \
                         "`stats` -- a foe needs a body, because a fight is arithmetic over its hit points"
+  end
+
+  # WHAT THE PLAYER CALLS THIS PERSON, a list of names: `called: [mother, ma]`.
+  # A bare word (`called: mother`) or a blank in the list is an editing slip,
+  # named here with the person rather than surfacing as a validation error on
+  # the column -- and a number would otherwise be a name nobody can type.
+  def validate_called!(attributes)
+    called = attributes["called"]
+    return if called.nil?
+    return if called.is_a?(Array) && called.all? { |name| name.is_a?(String) && name.present? }
+
+    raise InvalidWorld, "#{where}: character #{attributes.fetch("fullname").inspect} has `called: #{called.inspect}`; " \
+                        "it is a list of the names the player calls them, such as `called: [mother]`"
   end
 
   # WHAT THIS PERSON IS AFTER, CHECKED THE WAY THE STATS ARE.

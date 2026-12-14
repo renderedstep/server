@@ -12,7 +12,9 @@
 #                "open" unless it says "jammed"; the doorway's own row
 #                carries the exit's id too, which a physical attempt's token
 #                names
-#   cast         [{ id, fullname, nickname }] standing in `here`
+#   cast         [{ id, fullname, nickname, called? }] standing in `here`;
+#                `called` is the list of what the player calls them
+#                (`Character#called`), none where it is left out
 #   lying        [{ id, name, bulk?, use_kind?, combustible? }] on this
 #                game's floor of `here`
 #   carried      the same shape, in this game's hands
@@ -64,7 +66,8 @@ module EngineVectors::Room
 
   def self.person!(story, person, **attributes)
     Character.create!(id: person["id"], story: story, race: story.universe.races.first,
-                      fullname: person["fullname"], nickname: person["nickname"], age: 30, sex: Character.sexes.keys.first,
+                      fullname: person["fullname"], nickname: person["nickname"], called: Array(person["called"]),
+                      age: 30, sex: Character.sexes.keys.first,
                       personality: "Steady.", appearance: "Plain.", likes: "Quiet.", dislikes: "Noise.",
                       fears: "Fire.", backstory: "A life.", **attributes)
   end
