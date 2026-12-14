@@ -558,8 +558,18 @@ class Playthrough::Classifier
   # Either name resolves, because both are in the enum: a player types "talk to
   # Maren" as readily as they type the full name, and forcing the model to
   # translate one into the other is a step it can get wrong for no reason.
+  #
+  # FAILING THAT, ANY NAME THEY ANSWER TO (`Character#names`, which adds what
+  # the player calls them), read as given and again with the possessive or
+  # determiner in front taken off, so "your mother" is whoever is called
+  # "mother". Second, so a person's own name always wins over a word somebody
+  # else is called. The engine's `intent::find_character`.
   def find_character(cast, name)
-    cast.find { |character| SameName.same?(character.fullname, name) || SameName.same?(character.nickname, name) }
+    named = cast.find { |character| SameName.same?(character.fullname, name) || SameName.same?(character.nickname, name) }
+    return named if named
+
+    bare = Character::Called.without_determiners(name)
+    cast.find { |character| character.names.any? { |known| SameName.same?(known, name) || SameName.same?(known, bare) } }
   end
 
   # By name, out of the list that was offered. Two items in one room with the
@@ -575,7 +585,7 @@ class Playthrough::Classifier
   end
 
   def cast_names(cast)
-    cast.flat_map { |character| [ character.fullname, character.nickname ] }
+    cast.flat_map { |character| [ character.fullname, character.nickname, *character.called ] }
   end
 
   def item_names(items)
@@ -600,7 +610,12 @@ class Playthrough::Classifier
   end
 
   def cast_list(cast)
-    lines = cast.map { |character| "- #{character.fullname}#{" (#{character.nickname})" if character.nickname.present?}" }
+    # The nickname, then what the player calls them, in one bracket: the
+    # engine's `classifier::command_prompt` lists them the same way.
+    lines = cast.map do |character|
+      also = [ character.nickname.presence, *character.called ].compact
+      "- #{character.fullname}#{" (#{also.join(", ")})" if also.any?}"
+    end
 
     lines.join("\n").presence || "Nobody. There is no one here to talk to."
   end

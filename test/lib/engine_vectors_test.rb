@@ -52,11 +52,49 @@ class EngineVectorsTest < ActiveSupport::TestCase
   end
 
   # A line standing in a sweep world is the bench's alone: see
-  # `EngineVectors::GrammarCorpus.stage`.
+  # `EngineVectors::GrammarCorpus.stage`. The portion is the engine's, and the
+  # engine adds cases of its own in worlds no corpus position stages -- `kin`,
+  # where somebody is called "mother" (renderedstep/engine#109) -- so the
+  # corpus is matched against the cases standing in its own positions.
   test "every line of the labelled classifier corpus in a seeded world is a vector" do
-    ids = JSON.parse(DIRECTORY.join("grammar_corpus.json").read).fetch("cases").map { |one| one.dig("input", "id") }
+    corpus = Eval::Classifier.corpus.seeded
+    positions = corpus.positions.map { |position| position.id.to_s }
+    cases = JSON.parse(DIRECTORY.join("grammar_corpus.json").read).fetch("cases")
 
-    assert_equal Eval::Classifier.corpus.seeded.lines.map(&:id), ids
+    assert_equal corpus.lines.map(&:id), cases.select { |one| positions.include?(one.dig("input", "world")) }.map { |one| one.dig("input", "id") }
+  end
+
+  # THE RUBY REFERENCE LOOP READS A NAME THE PLAYER CALLS SOMEBODY AS THE ENGINE
+  # DOES. The engine owns these portions and wrote their `kin` cases itself
+  # (renderedstep/engine#109), so nothing here regenerates them; each is read
+  # back through `Playthrough::Classifier` and `Playthrough::Grammar` instead,
+  # in the room its own `worlds` entry describes, and must answer the same.
+  test "the Ruby reference answers the engine's cases where somebody is called a name" do
+    intents = JSON.parse(DIRECTORY.join("classifier_intent.json").read)
+    called = intents.fetch("cases").select { |one| one.dig("input", "world") == "kin" || one.dig("input", "target") == "your mother" }
+    corpus = JSON.parse(DIRECTORY.join("grammar_corpus.json").read)
+    lines = corpus.fetch("cases").select { |one| one.dig("input", "world") == "kin" }
+    assert_operator called.size, :>, 1
+    assert_operator lines.size, :>, 1
+
+    called.group_by { |one| one.dig("input", "world") }.each do |world, cases|
+      EngineVectors.rolled_back do
+        classifier = EngineVectors::Room.build!(intents.dig("constants", "worlds").to_h.fetch(world)).classifier
+        sets = [ classifier.exits_here, classifier.characters_here, classifier.items_here, classifier.items_carried ]
+        offered = (Playthrough::IntentSchema::INTENTS + %w[other]).to_h { |action| [ action.to_sym, classifier.offered_for(action) ] }
+
+        cases.each do |one|
+          assert_equal one["output"], EngineVectors::ClassifierIntent.build(classifier, sets, offered, one["input"]), one["name"]
+        end
+      end
+    end
+
+    EngineVectors.rolled_back do
+      classifier = EngineVectors::Room.build!(corpus.dig("constants", "worlds").to_h.fetch("kin")).classifier
+      lines.each do |one|
+        assert_equal one["output"], EngineVectors::GrammarCorpus.read(classifier, one.dig("input", "typed")), one["name"]
+      end
+    end
   end
 
   # The two System One requests the game keeps as fixtures are cases of the

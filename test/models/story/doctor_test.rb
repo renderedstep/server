@@ -727,6 +727,40 @@ class Story::DoctorTest < ActiveSupport::TestCase
     assert_match(/character/, finding(story, :item_named_after_something_else).message)
   end
 
+  # What the player calls somebody is a name the classifier's closed sets
+  # answer to as surely as the fullname.
+  test "reports an item named after what the player calls somebody" do
+    story = healthy_story
+    story.characters.first.update!(called: [ "mother" ])
+    create(:item, :lying, location: story.locations.first, name: "Mother")
+
+    assert_includes codes(story), :item_named_after_something_else
+    assert_match(/character "mother"/, finding(story, :item_named_after_something_else).message)
+  end
+
+  # --- what the player calls somebody, as the engine reads it ----------------
+
+  test "reports a `called` stored so the engine reads less of it, and says what it reads" do
+    story = healthy_story
+    annis = story.characters.first
+    Character.where(id: annis.id).update_all(%(called = '["mother", ""]'))
+
+    assert_includes codes(story), :called_unreadable
+    assert_match(/reads as only \["mother"\]/, finding(story, :called_unreadable).message)
+    assert_equal annis, finding(story, :called_unreadable).subject
+
+    Character.where(id: annis.id).update_all("called = 'mother'")
+    assert_match(/reads as no name at all/, Story::Doctor.new(story).findings.find { |one| one.code == :called_unreadable }.message)
+  end
+
+  test "is quiet about a `called` the engine reads whole, and about none" do
+    story = healthy_story
+    story.characters.first.update!(called: %w[mother ma])
+    Character.where(id: story.characters.second.id).update_all("called = '[]'") if story.characters.second
+
+    assert_not_includes codes(story), :called_unreadable
+  end
+
   test "reports an item named after a place in the story" do
     story = healthy_story
     create(:item, :lying, location: story.locations.first, name: "the street")

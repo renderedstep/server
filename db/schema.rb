@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_232659) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_002424) do
   create_table "artworks", force: :cascade do |t|
     t.string "subject_type", null: false
     t.integer "subject_id", null: false
@@ -69,6 +69,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_232659) do
     t.string "desire_pursuit"
     t.string "need_pursuit"
     t.integer "posted_to_id"
+    t.text "called"
     t.index "story_id, LOWER(fullname)", name: "index_characters_on_story_id_and_lower_fullname", unique: true
     t.index ["location_id", "hostile"], name: "index_characters_on_location_id_and_hostile"
     t.index ["location_id", "id"], name: "index_characters_on_location_id_and_id"

@@ -288,6 +288,19 @@ class Character < ApplicationRecord
 
   attribute :is_companion, :boolean, default: false
 
+  # WHAT THE PLAYER CALLS THIS PERSON, besides their fullname and nickname:
+  # Ida Marsh calls Annis Marsh "mother", so "say hello to your mother" is
+  # Annis. A world file's `called:` sets it; nothing invents one. Read the way
+  # the engine reads it, and no names is a null -- see `Character::Called`. A
+  # blank or a number in it is dropped on assignment, as the engine drops it
+  # on reading; a world file holding one is refused by the loader.
+  serialize :called, coder: Character::Called, type: Array
+
+  # EVERY NAME THIS PERSON ANSWERS TO, in order: the fullname, the nickname,
+  # then each name the player calls them. A blank is left out. The fullname is
+  # still the one they are shown by. The engine's `Person::names`.
+  def names = [ fullname, nickname, *called ].compact_blank
+
   # THE DICE A BODY CAN BE. Three, and they are the shapes an open-RPG stat
   # block has always used: a d6 body is frail, a d8 body ordinary, a d10 body
   # hard to put down. It is a closed list rather than a range because it is what
@@ -369,7 +382,9 @@ class Character < ApplicationRecord
   # handle on who they are talking to. Case-insensitive, and backed by a unique
   # index on (story_id, LOWER(fullname)) so it holds under concurrency too.
   # `nickname` is deliberately NOT constrained: two people plausibly answer to
-  # "Doc" in the same story, and the full name is the identity.
+  # "Doc" in the same story, and the full name is the identity. Nor is
+  # `called`, for the same reason: two people may both be called "mother", and
+  # the first standing in the room is the one a line names.
   validates :fullname, presence: true,
                        uniqueness: { scope: :story_id, case_sensitive: false }
   validates :age, presence: true, numericality: { greater_than: 0 }

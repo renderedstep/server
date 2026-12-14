@@ -189,6 +189,7 @@ class Playthrough::Exporter
       document = {
         "fullname" => character.fullname,
         "nickname" => character.nickname,
+        "called" => character.called.presence,
         "race" => character.race&.name,
         "is_protagonist" => character.is_protagonist? || nil,
         "is_companion" => character.is_companion? || nil,

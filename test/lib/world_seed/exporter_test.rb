@@ -785,6 +785,33 @@ class WorldSeed::ExporterTest < ActiveSupport::TestCase
     assert_equal first, WorldSeed.dump(WorldSeed::Exporter.new(reloaded).document)
   end
 
+  # WHAT THE PLAYER CALLS SOMEBODY. Omitted rather than written as an empty
+  # list, like every optional key here, so a world nobody wrote a `called:`
+  # into reads back as its own file.
+  test "exports what the player calls a person, and says nothing for a person nobody calls anything" do
+    create(:character, :protagonist, story: @story, fullname: "Ida Marsh")
+    create(:character, story: @story, fullname: "Annis Marsh", called: %w[mother ma])
+
+    document = WorldSeed::Exporter.new(@story).document.fetch("characters").index_by { |row| row["fullname"] }
+
+    assert_equal %w[mother ma], document.dig("Annis Marsh", "called")
+    assert_not document.fetch("Ida Marsh").key?("called")
+  end
+
+  # Export, load the file back over the world it came from, export again: the
+  # names come back on the same person, and the file is the same file.
+  test "what the player calls a person survives a round trip" do
+    create(:character, :protagonist, story: @story, fullname: "Ida Marsh")
+    annis = create(:character, story: @story, fullname: "Annis Marsh", called: %w[mother ma])
+    first = WorldSeed.dump(WorldSeed::Exporter.new(@story).document)
+
+    annis.update!(called: [])
+    reloaded = WorldSeed::Loader.new(WorldSeed.parse(first)).load!
+
+    assert_equal %w[mother ma], reloaded.characters.find_by(fullname: "Annis Marsh").called
+    assert_equal first, WorldSeed.dump(WorldSeed::Exporter.new(reloaded).document)
+  end
+
   private
 
   # ------------------------------------------------------------------------
