@@ -833,6 +833,27 @@ fn built(kind: &str, records: &Records, args: &Value) -> Result<Value, String> {
             )
             .to_request()
         }
+        // The ask on a turn the player put something on, took it off,
+        // picked it up or put it down, told in the game's own line `act`:
+        // only what else the game recorded. Null where nothing else was,
+        // which asks no narrator.
+        "reaction" => {
+            let handled = handled_of(&args["handled"])?;
+            match narration::reaction_call(game()?, text("act").unwrap_or_default(), handled) {
+                Some(call) => call.to_request(),
+                None => Value::Null,
+            }
+        }
+        // The game's own line for a thing put on (`wear`) or taken off
+        // (`remove`), as the turn says it of a thing already in hand.
+        "own_act_words" => {
+            let item = row("items", "item")?;
+            Value::from(match text("act") {
+                Some("wear") => renderedstep_engine::turn::put_on(item, false),
+                Some("remove") => renderedstep_engine::turn::took_off(item),
+                _ => return Err("an act is wear or remove".into()),
+            })
+        }
         "ending" => {
             let outcome = row("quest_outcomes", "outcome")?;
             narration::ending_call(game()?, outcome).to_request()

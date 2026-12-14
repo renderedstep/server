@@ -1,0 +1,35 @@
+# Somebody asking for the thing the player has just put on or taken off, held
+# on a staged moment by Eval::Prompt::Reaction::Stage: the act applied, its
+# line the game's own, the speech held with the engine's fact, and the
+# narrator asked -- with the engine's reaction request -- to tell only what
+# else happened. Nothing here is played: the main corpus plays a turn on a
+# fixed reading, where the engine narrates the act itself and never sends this
+# ask, and no typed line is sure to reach a chosen face of the speech die.
+#
+# The owner's own turn (2026-12-14) is the shape: he put on Ida's coat, his
+# mother spoke up unasked and asked for it, and the narrator wrote "You already
+# wear Ida's coat" and never told her asking. What a case asks of the prose is
+# that it tells the asking, does not tell the act again or as already so, hands
+# nothing over and adds nobody.
+positions:
+- id: office
+  story: The Unrecorded Hour
+  room: Ward Office 12
+cases:
+- id: reaction-wear-asked
+  position: office
+  typed: /wear spectacles
+  act: other
+  shape: wear_asked
+  why: >-
+    The player puts on the spectacles they hold and Rowe asks for them on the
+    same turn; the paragraph follows the game's line and should tell only the
+    asking, never that they were already on.
+- id: reaction-remove-asked
+  position: office
+  typed: /remove office coat
+  act: other
+  shape: remove_asked
+  why: >-
+    The player takes off the office coat they wear and Rowe asks for it; it
+    stays in the player's hands, so nothing may be handed over.

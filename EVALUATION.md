@@ -2686,3 +2686,25 @@ and `human.quality` fields. Unlabelled truthfulness appears as **unlabelled
 truthfulness true/false and retain fit/quality judgements in those fields;
 truthfulness beyond the placed explicit facts, natural fit of a beat, geometry
 semantics and overall quality remain human-only. There is no new lab page.
+
+## Somebody beside the player's own put on or take off
+
+`CORPUS=reaction` stages, in `test/fixtures/files/prompt_reaction_corpus.yml`,
+the turn the owner's "You already wear Ida's coat" came from: the player puts
+something on (or takes it off) and somebody in the room asks for it on the same
+turn. The engine tells the act in its own line and asks the narrator only to
+tell what else the game recorded (`scene/narrator.yml`'s `reaction`). A turn
+played on a fixed reading, which is how the main corpus plays, narrates the act
+itself and never sends that ask, so these are pending moments, as speech is:
+`Eval::Prompt::Reaction::Stage` applies the act, takes its line from the engine
+(`Playthrough::Requests.own_act_words`), holds the asking with the engine's own
+fact (`Eval::HeldSpeech`) and asks with the engine's reaction request
+(`Playthrough::Requests.reaction`). Its own file, so no other kept set loses its
+digest.
+
+```bash
+bin/rails eval:prompt_digest CORPUS=reaction
+bin/rails eval:estimate
+bin/rails eval:prompt CORPUS=reaction MODELS=mistralai/mistral-medium-3-5 SET=my-reaction
+bin/rails eval:prompt_compare BEFORE=<set> AFTER=my-reaction
+```
