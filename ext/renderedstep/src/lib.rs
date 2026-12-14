@@ -925,7 +925,9 @@ fn built(kind: &str, records: &Records, args: &Value) -> Result<Value, String> {
         "handled_note" => Value::from(match text("direction") {
             Some("taken") => Direction::Taken.note(),
             Some("dropped") => Direction::Dropped.note(),
-            _ => return Err("a direction is taken or dropped".into()),
+            Some("worn") => Direction::Worn.note(),
+            Some("removed") => Direction::Removed.note(),
+            _ => return Err("a direction is taken, dropped, worn or removed".into()),
         }),
         "character" => {
             let game = game()?;
@@ -1043,8 +1045,16 @@ fn handled_of(handled: &Value) -> Result<Option<Handled>, String> {
             item,
             direction: Direction::Dropped,
         })),
+        (Some(item), Some("worn")) => Ok(Some(Handled {
+            item,
+            direction: Direction::Worn,
+        })),
+        (Some(item), Some("removed")) => Ok(Some(Handled {
+            item,
+            direction: Direction::Removed,
+        })),
         (None, None) => Ok(None),
-        _ => Err("handled is an item and taken or dropped".into()),
+        _ => Err("handled is an item and taken, dropped, worn or removed".into()),
     }
 }
 
