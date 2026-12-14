@@ -2929,10 +2929,10 @@ test/models/playthrough/turn_recovery_test.rb:
       a consumer failure is swallowed by Playthrough::RustEngine::Turn#observer (Ruby,
       untested on Rust)
   a crisis pickup completes its state and preserves the app notice on redelivery:
-    pins: a crisis narration on a take completes with an engine scene and safety notice,
-      and a redelivery keeps the notice
+    pins: a crisis narration on a put down's reaction call (a take now asks no narrator)
+      completes with an engine scene and safety notice, and a redelivery keeps the notice
     by:
-    - rust tests/rows.rs::a_crisis_answer_to_a_take_is_told_in_the_engines_words_and_the_notice_is_kept_for_a_redelivery
+    - rust tests/rows.rs::a_crisis_answer_to_a_reaction_is_told_in_the_engines_words_and_the_notice_is_kept_for_a_redelivery
   'interruption after #{checkpoint} finishes one pickup and one enemy reply':
     pins: a pickup stopped after any journal checkpoint (take, narrated, scene_facts,
       told_tolls, riposte, room_hazard, arc, fight_closed) finishes on redelivery

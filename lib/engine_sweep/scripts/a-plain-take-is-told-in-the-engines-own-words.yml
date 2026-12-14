@@ -1,7 +1,9 @@
-# A take with nothing else to tell -- nobody speaks, nothing strikes, nobody
-# else acts, no foe, no beat of the arc -- is written in the engine's own
-# sentence and asks no narrator. A take of something already carried says so
-# by name, or lists what is carried when the name lands on nothing.
+# A take is written in the engine's own sentence, and the narrator never
+# tells it. The narrator is asked only when somebody or something else did a
+# thing the game recorded on the turn, and then only to tell that; a foe
+# standing by, or a beat of the arc the take reaches, is not such a thing. A
+# take of something already carried says so by name, or lists what is
+# carried when the name lands on nothing.
 story: The Unrecorded Hour
 why: the engine tells what it can tell exactly, and calls the narrator only when there is more
 steps:
@@ -66,10 +68,9 @@ steps:
     - ward stamp
 - id: a-take-with-something-else-to-tell-is-narrated
   type: "/take blank closure writ"
-  why: somebody else's act is untold, so the take is not plain and goes to the narrator
+  why: the take reaches a beat of the arc and Rowe's untold act changed nothing, so nothing else waits to be told and no reply is offered
   browser:
     token: take-the-writ
-    fail: narration
   expect:
     changed: true
     refused: false

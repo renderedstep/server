@@ -68,14 +68,14 @@ class Playthrough::DrainedTurnTest < ActiveSupport::TestCase
   # this one over the room the player is standing in, and took whatever they
   # had typed since with it.
   test "an overtaken job broadcasts nothing over the turn that passed it" do
-    # The later line is a drop and not a take: a plain take is told in the
-    # engine's own words, and this walk needs a narrated turn to pass the first.
+    # The later line is a plain drop, told in the engine's own words with
+    # nobody else acting, so only the drained line's reading is asked.
     create(:item, :carried, playthrough: @game, name: "red coin")
     Playthrough::Command.accept!(@game, "take red coin", "first")
     reading = { "intent" => "take", "target" => "red coin", "also_named" => "nothing", "thrown_at" => "nothing" }
 
     drained = capture_turbo_stream_broadcasts(@game) do
-      replying(reply(:classifier, reading), reply(:narration, "You drop the red coin.")) do
+      replying(reply(:classifier, reading)) do
         NarrationJob.perform_now(@game.id, "/drop red coin", "second")
       end
     end

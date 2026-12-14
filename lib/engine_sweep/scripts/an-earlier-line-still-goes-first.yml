@@ -14,8 +14,6 @@ steps:
     accepted_first:
     - {token: pickup, type: /take red coin}
     replies:
-    - purpose: narration
-      content: You close your hand around the red coin.
     - purpose: arrival
       content:
         description: The sheltered courtyard opens before you.

@@ -167,6 +167,18 @@ class Playthrough::PromptVersionTest < ActiveSupport::TestCase
     EngineData.fetch("scene/narrator").fetch("doing").each_value { |line| assert_includes text, line }
   end
 
+  # THE REACTION ASK -- what the narrator is handed when the game has told the
+  # player's own act in its line and somebody reacts on the same turn. The
+  # engine renders it against its two placeholders, so a change to its wording
+  # is a change to the digest.
+  test "the reaction ask is rendered into the scaffold" do
+    reaction = EngineData.fetch("scene/narrator").fetch("reaction")
+                         .sub("%{act}", "<the game's line for the act>")
+                         .sub("%{recorded}", "<what else the game recorded>")
+
+    assert_includes Playthrough::PromptVersion::Scaffold.text, reaction
+  end
+
   # AND IT IS NOT A DIGEST OF SOURCE, which is the constraint that keeps it
   # readable: the instruction block is in the narration digest verbatim, so the
   # wider digest is over text and never over the methods that built it.
