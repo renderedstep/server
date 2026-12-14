@@ -278,6 +278,6 @@ class Playthrough::TurnNarrationTest < ActiveSupport::TestCase
     BaseAgent.stub(:new, agent) { Playthrough::Turn.new(playthrough).narrate("wait", doing: :other) }
 
     assert_no_match(/looking more closely/, agent.prompts.first)
-    assert_no_match(/ALREADY happened/, agent.prompts.first)
+    assert_no_match(/What happens on this turn, recorded by the game/, agent.prompts.first)
   end
 end

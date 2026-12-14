@@ -2,7 +2,7 @@
 #
 # The engine throws a speech die before the paragraph (its
 # `data/playthrough/volition/speech.yml`), and the paragraph is told the fact
-# through the "What else happened here" line it already has: greeted, warned,
+# through the "Also on this turn" line it already has: greeted, warned,
 # asked for, demanded, told to leave, and "Nothing changed hands." / "Nobody
 # moved." where the act names a thing or a place. No narrator instruction
 # changed for it, so what this measures is whether the prose renders the fact

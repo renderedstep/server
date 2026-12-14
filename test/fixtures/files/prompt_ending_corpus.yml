@@ -43,7 +43,7 @@
 #
 # AND ONE THING ABOUT THIS CORPUS IS NOT CONSTANT, WHICH IS SAID OUT LOUD
 # BECAUSE EVERY OTHER PROMPT BENCH SET RECORDS `prompt_stable: true`. The ending
-# prompt carries `What just happened:` -- and on this pass that line is the prose
+# prompt carries `The turn before this one:` -- and on this pass that line is the prose
 # the FIRST call of the same turn wrote, so it differs between repetitions by
 # construction. `Eval::Prompt::Version`'s stability check reads the designated
 # case's whole prompt, so it reads false here and will go on reading false. The
