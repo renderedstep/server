@@ -534,7 +534,7 @@ class Playthrough::TurnTest < ActiveSupport::TestCase
                                   "You lift the key.")
     narration_prompt = agent.prompts.last
 
-    assert_match(/ALREADY happened/, narration_prompt)
+    assert_match(/What happens on this turn, recorded by the game/, narration_prompt)
     assert_match(/ON THIS TURN, and not before it, Iri Calder picked the Brass Key up/, narration_prompt)
     assert_match(/bell-shaped bow/, narration_prompt)
     assert_match(/Do not contradict it/, narration_prompt)
@@ -670,7 +670,7 @@ class Playthrough::TurnTest < ActiveSupport::TestCase
                                   "You set the key on the sill.")
     narration_prompt = agent.prompts.last
 
-    assert_match(/ALREADY happened/, narration_prompt)
+    assert_match(/What happens on this turn, recorded by the game/, narration_prompt)
     assert_match(/no longer carried/, narration_prompt)
     assert_match(/lying in Ashgate Market/, narration_prompt)
   end
@@ -1097,7 +1097,7 @@ class Playthrough::TurnTest < ActiveSupport::TestCase
                                   "Wet canvas, and under it the smell of fish.")
 
     assert_match(/looking more closely at something that is here/, agent.prompts.last)
-    assert_no_match(/ALREADY happened/, agent.prompts.last)
+    assert_no_match(/What happens on this turn, recorded by the game/, agent.prompts.last)
   end
 
   # --- reading what is written on something ---------------------------------
@@ -1191,7 +1191,7 @@ class Playthrough::TurnTest < ActiveSupport::TestCase
     _scene, _chunks, agent = play("hum a tune", CLASSIFY.call("other", "nothing"),
                                   "You hum, and the canvas hums back.")
 
-    assert_no_match(/ALREADY happened/, agent.prompts.last)
+    assert_no_match(/What happens on this turn, recorded by the game/, agent.prompts.last)
     assert_no_match(/looking more closely/, agent.prompts.last)
   end
 end

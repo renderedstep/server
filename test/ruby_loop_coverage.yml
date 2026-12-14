@@ -2562,9 +2562,9 @@ test/models/playthrough/turn_exchange_test.rb:
     pins: the engine's narrator request writes its worked example with they/say and
       his/him (Requests.build)
     stays: not-loop
-  the narrator pass asks for the same length as the narrator:
-    pins: both the engine's interaction-narration request and the narrator instructions
-      ask for 'one or two short paragraphs'
+  the narrator asks for no more than what happened needs, and the exchange pass keeps its length:
+    pins: the narrator instructions ask for no more than what happened needs, and the
+      engine's interaction-narration request still asks for 'one or two short paragraphs'
     stays: not-loop
   the character pass is told the moment and who is speaking:
     pins: the engine's character request has '## The moment', the room, the time,

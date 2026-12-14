@@ -101,7 +101,8 @@ class Scene::EndingTest < ActiveSupport::TestCase
 
     prompt = agent.prompts.first
 
-    assert_match "What just happened: You put your shoulder to the cell door.", prompt
+    assert_match "The turn before this one: Earlier narration, not a record: You put your shoulder to the cell door.",
+                 prompt
     assert_equal 1, prompt.scan(@outcome.summary).size, "the ending is stated once, as a fact"
   end
 
