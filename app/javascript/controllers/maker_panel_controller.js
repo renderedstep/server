@@ -196,8 +196,18 @@ export default class extends Controller {
   // rules (`Playthrough::MakerLine::Context`). Runs on the form's `submit`,
   // before Turbo reads the form. Without pocket-kit's core the fields go empty
   // and the line is sent without them.
+  //
+  // A BLANK BOX IS NOT SENT. On the iPhone one tap on Send has arrived as two
+  // submits in the same second, the second after the answer to the first had
+  // cleared the box; the server takes nothing from a blank one, so it is
+  // stopped here, before Turbo reads the form, and the pane is left as it is
+  // (`MakerLinesController#create` has the rest of that report).
   describe(event) {
     if (event.target !== this.element.querySelector("form.maker-say")) return
+    if (this.hasFieldTarget && !this.fieldTarget.value.trim()) {
+      event.preventDefault()
+      return
+    }
 
     const pocketKit = window.PocketKit
     const values = pocketKit?.describeDevice?.() ?? {}

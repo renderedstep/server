@@ -309,6 +309,20 @@ class MakerLinesControllerTest < ActionDispatch::IntegrationTest
     assert_equal 0, @game.maker_lines.count
   end
 
+  # The owner's report of 2026-12-14: a second Send arrived blank, its 302 was
+  # followed by Turbo as a visit to the page without `#maker_panel`, and the
+  # pane came back shut. With script a blank message is answered in place.
+  test "a blank message from the pane is answered in place, never with a redirect Turbo would visit" do
+    post playthrough_maker_lines_path(@game), params: { line: "   ", request_token: "t-1" }, as: :turbo_stream
+
+    assert_response :success
+    assert_equal Mime[:turbo_stream], response.media_type
+    assert_nil response.location
+    assert_nil response.headers[TurnsController::MAKER_LINE_HEADER]
+    assert_equal [ ".request-token" ], Nokogiri::HTML.fragment(response.body).css("turbo-stream").map { |s| s["targets"] }
+    assert_equal 0, @game.maker_lines.count
+  end
+
   test "a talk answer is its prose, and a proposal is a Make it so button beside Not yet" do
     talk = create(:playthrough_maker_line, :talk, playthrough: @game)
     quiet = create(:playthrough_maker_line, :talk, playthrough: @game, reply_proposal: nil)

@@ -19,13 +19,25 @@ class MakerLinesController < ApplicationController
   # the owner's screen said as it was sent (`Playthrough::MakerLine::Context`).
   # Where the page draws no pane -- a game somebody was invited to, or a copy
   # with no letterbox (`Playthrough::MakerLine.paned?`) -- nothing is taken here.
+  #
+  # A BLANK MESSAGE TAKES NOTHING AND MOVES NOTHING: it is answered like a
+  # taken one, minus the line, never with a redirect. Turbo follows a redirect
+  # as a visit to the page, and `fetch` drops the `#maker_panel` fragment on
+  # the way, so the page came back with the pane shut -- the owner's "Why does
+  # the maker sidebar close when I submit text here?" on 2026-12-14 was this:
+  # iOS delivered a second Send in the same second as the first, after the
+  # answer had cleared the box, and the server log has the 200 and then the
+  # 302. The pane also refuses a blank box itself
+  # (`maker_panel_controller.js#describe`); this is the answer for a request
+  # that gets here anyway. Without script it is still the redirect, which the
+  # pane opens on (`:target`).
   def create
     return head(:not_found) unless Playthrough::MakerLine.paned?(@playthrough)
 
     context = Playthrough::MakerLine::Context.from(params, viewer: ->(id) { pocket_kit.replay_path(id) })
     maker_line = Playthrough::Session.new(@playthrough).talk_to_maker!(params[:line], params[:request_token],
                                                                        context: context)
-    return redirect_to(playthrough_path(@playthrough, anchor: "maker_panel")) if maker_line.nil?
+    return respond_with_fresh_tokens if maker_line.nil?
 
     maker_line.broadcast_drawn! if maker_line.previously_new_record?
     response.headers[TurnsController::MAKER_LINE_HEADER] = maker_line.id.to_s
