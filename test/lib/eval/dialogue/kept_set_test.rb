@@ -15,7 +15,9 @@ class Eval::Dialogue::KeptSetTest < ActiveSupport::TestCase
     assert_equal Eval::Dialogue.cases.size * result.data.fetch("reps"), result.rows.size
     result.rows.each do |row|
       assert_equal 2, row.fetch("calls").size
-      row.fetch("calls").each { |call| assert_equal Eval::Dialogue.model, call.fetch("actual_model") }
+      # The set's `model` is the study's label; what answered is the arm the
+      # budget pins, which is what a live run can reach.
+      row.fetch("calls").each { |call| assert_equal Eval::Dialogue::Budget::MODEL, call.fetch("actual_model") }
     end
   end
 

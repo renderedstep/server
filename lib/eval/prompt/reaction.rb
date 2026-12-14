@@ -15,6 +15,10 @@
 # die would have written, and the narrator's request is the engine's reaction
 # request built from them. Its own file, so no other corpus loses its kept set.
 module Eval::Prompt::Reaction
+  # Bought with the narrator's fidelity wording, and judged against
+  # `prompt-reaction-2026-12-14-fidelity-before` bought the same day.
+  BASELINE = "prompt-reaction-2026-12-14-fidelity".freeze
+
   def self.capture(corpus = Eval::Prompt.corpus("reaction"))
     corpus.cases.sort_by(&:id).group_by(&:shape).transform_values do |cases|
       kase = cases.first

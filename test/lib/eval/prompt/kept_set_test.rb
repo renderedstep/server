@@ -12,9 +12,11 @@ require "test_helper"
 # never paid for a call. The one exception is the cost row, which reads the
 # `models` registry and degrades to `unpriced` rather than failing.
 class Eval::Prompt::KeptSetTest < ActiveSupport::TestCase
-  BASELINE = "prompt-2026-10-29-dressed".freeze
+  BASELINE = "prompt-2026-12-14-fidelity".freeze
 
-  ARM = "mistralai/mistral-medium-3.1".freeze
+  ARM = "mistralai/mistral-medium-3-5".freeze
+  # The model the historical take/drop baseline below was bought on.
+  HISTORICAL_ARM = "mistralai/mistral-medium-3.1".freeze
 
   test "the checked-in baseline loads off disk with its provenance in the file" do
     result = kept
@@ -24,7 +26,7 @@ class Eval::Prompt::KeptSetTest < ActiveSupport::TestCase
     assert_equal [ ARM ], result.answered_by, "answered_by is the check on arms, and the pinning has to have held"
     assert_equal Eval::Noise::MIN_RUNS, result.reps, "four is Eval::Noise::MIN_RUNS -- fewer cannot be given a verdict"
     assert_equal Eval::Prompt.corpus.size, result.corpus_size
-    assert_match(/\A2026-10-/, result.recorded_at.to_s, "the date belongs in the file, not the filename")
+    assert_match(/\A2026-12-/, result.recorded_at.to_s, "the date belongs in the file, not the filename")
     assert result.prompt_stable, "one case sending two prompts would make every figure in it suspect"
   end
 
@@ -57,7 +59,7 @@ class Eval::Prompt::KeptSetTest < ActiveSupport::TestCase
   # deliberate re-baseline is a failing test.
   test "the baseline reproduces the take/drop defect the bench was built for" do
     historical = Eval::Prompt::Result.load(Eval.kept_root.join("prompt-2026-09-05"))
-    spread = historical.spread(:take_denied, arm: ARM)
+    spread = historical.spread(:take_denied, arm: HISTORICAL_ARM)
 
     assert_operator spread.median, :>, 0.5,
                     "the narration denied the pickup on most takes -- that is what this baseline is for"

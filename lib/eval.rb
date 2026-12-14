@@ -126,6 +126,9 @@ module Eval
     db/eval/arrival-parts-after-2026-10-18/arrival.json
     db/eval/prompt-parts-before-2026-10-18/prompt.json
     db/eval/prompt-parts-after-2026-10-18/prompt.json
+    db/eval/prompt-parts-2026-12-14-fidelity/prompt.json
+    db/eval/prompt-parts-2026-12-14-fidelity/receipts.json
+    db/eval/prompt-parts-2026-12-14-fidelity/README.md
     db/eval/realization-parts-before-2026-10-18/realization.json
     db/eval/realization-parts-before-2026-10-18/requests.json
     db/eval/realization-parts-after-2026-10-18/realization.json
@@ -171,6 +174,11 @@ module Eval
     db/eval/prompt-2026-10-29-dressed/prompt.json
     db/eval/prompt-2026-10-29-dressed/receipts.json
     db/eval/prompt-2026-10-29-dressed/README.md
+    db/eval/prompt-2026-12-14-fidelity-before/prompt.json
+    db/eval/prompt-2026-12-14-fidelity-before/receipts.json
+    db/eval/prompt-2026-12-14-fidelity/prompt.json
+    db/eval/prompt-2026-12-14-fidelity/receipts.json
+    db/eval/prompt-2026-12-14-fidelity/README.md
     lib/eval/prompt/speech.rb
     lib/eval/prompt/speech/stage.rb
     lib/eval/prompt/speech/bench.rb
@@ -180,6 +188,20 @@ module Eval
     db/eval/prompt-speech-2026-10-29-dressed/prompt.json
     db/eval/prompt-speech-2026-10-29-dressed/receipts.json
     db/eval/prompt-speech-2026-10-29-dressed/README.md
+    db/eval/prompt-speech-2026-12-14-fidelity-before/prompt.json
+    db/eval/prompt-speech-2026-12-14-fidelity-before/receipts.json
+    db/eval/prompt-speech-2026-12-14-fidelity/prompt.json
+    db/eval/prompt-speech-2026-12-14-fidelity/receipts.json
+    db/eval/prompt-speech-2026-12-14-fidelity/README.md
+    lib/eval/prompt/reaction.rb
+    lib/eval/prompt/reaction/stage.rb
+    lib/eval/prompt/reaction/bench.rb
+    test/fixtures/files/prompt_reaction_corpus.yml
+    db/eval/prompt-reaction-2026-12-14-fidelity-before/prompt.json
+    db/eval/prompt-reaction-2026-12-14-fidelity-before/receipts.json
+    db/eval/prompt-reaction-2026-12-14-fidelity/prompt.json
+    db/eval/prompt-reaction-2026-12-14-fidelity/receipts.json
+    db/eval/prompt-reaction-2026-12-14-fidelity/README.md
     db/eval/classifier-2026-09-10/classifier.json
     db/eval/classifier-2026-09-10/receipts.json
     db/eval/classifier-2026-09-10/offline.json
@@ -193,6 +215,9 @@ module Eval
     db/eval/prompt-ending-h2-after/README.md
     db/eval/prompt-ending-dressed-after/prompt.json
     db/eval/prompt-ending-dressed-after/README.md
+    db/eval/prompt-ending-2026-12-14-fidelity/prompt.json
+    db/eval/prompt-ending-2026-12-14-fidelity/receipts.json
+    db/eval/prompt-ending-2026-12-14-fidelity/README.md
     lib/eval/prompt/ending_version.rb
     lib/eval/prompt/request_version.rb
     lib/eval/realization/request_version.rb
@@ -226,6 +251,8 @@ module Eval
     db/eval/dialogue-bystander-2026-10-02/trial.json
     db/eval/dialogue-bystander-2026-10-02/aborted-budget.json
     db/eval/dialogue-bystander-2026-10-02/README.md
+    db/eval/dialogue-bystander-2026-12-14-fidelity/dialogue.json
+    db/eval/dialogue-bystander-2026-12-14-fidelity/README.md
     db/eval/dialogue-2026-09-10/dialogue.json
     db/eval/physical-dialogue-20260910/dialogue.json
     db/eval/physical-dialogue-20260910/before-board.json
@@ -286,6 +313,9 @@ module Eval
     db/eval/prompt-branches-body-before-2026-10-02/receipts.json
     db/eval/prompt-branches-body-after-2026-10-02/prompt.json
     db/eval/prompt-branches-body-after-2026-10-02/receipts.json
+    db/eval/prompt-branches-2026-12-14-fidelity/prompt.json
+    db/eval/prompt-branches-2026-12-14-fidelity/receipts.json
+    db/eval/prompt-branches-2026-12-14-fidelity/README.md
     lib/eval/realization.rb
     lib/eval/realization/admissions.rb
     lib/eval/realization/branches.rb
@@ -600,6 +630,8 @@ module Eval
     db/eval/desires-dialogue-20260919/replay.rb
     db/eval/desires-dialogue-20260919/run-provenance.json
     db/eval/desires-dialogue-20260919/source-manifest.json
+    db/eval/dialogue-2026-12-14-fidelity/dialogue.json
+    db/eval/dialogue-2026-12-14-fidelity/README.md
   ].freeze
 
   # CHECKS A SCRIPTED RUN CANNOT ANSWER, AND WHY -- reported unavailable rather

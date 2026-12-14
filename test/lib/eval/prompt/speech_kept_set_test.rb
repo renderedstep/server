@@ -12,7 +12,7 @@ class Eval::Prompt::SpeechKeptSetTest < ActiveSupport::TestCase
     assert_equal kept.prompt_digest, shared.fetch(:prompt_digest)
     assert_equal Eval::Prompt.digest(Eval::Prompt.corpus("speech")), kept.corpus_digest
     assert_equal Eval::Noise::MIN_RUNS, kept.reps
-    assert_equal [ "mistralai/mistral-medium-3.1" ], kept.arms
+    assert_equal [ "mistralai/mistral-medium-3-5" ], kept.arms
     assert_equal kept.arms, kept.answered_by
     assert_equal captured.keys, kept.prompt_shapes.keys
     assert_equal Eval::Prompt.corpus("speech").size * kept.reps, kept.rows.size
@@ -23,7 +23,7 @@ class Eval::Prompt::SpeechKeptSetTest < ActiveSupport::TestCase
       # Less the token's id, which is the row id of the database a set was
       # staged in; the fact it names is compared whole.
       assert_equal held(designated.fetch("facts")), held(row.fetch("facts").slice(*designated.fetch("facts").keys))
-      stated = row.fetch("prompt")[/^What else happened here, recorded by the game: (.*)$/, 1]
+      stated = row.fetch("prompt")[/^Also on this turn, recorded by the game, and to be told: (.*)$/, 1]
       assert_equal row.dig("facts", "acts").join(" "), stated, row.fetch("id")
       assert_includes stated, row.dig("facts", "speech", "fact")
       assert_equal 1, row.fetch("calls")

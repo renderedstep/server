@@ -1,0 +1,12 @@
+{
+  "model": "mistralai/mistral-medium-3-5",
+  "calls": 9,
+  "input_tokens": 6995,
+  "output_tokens": 94,
+  "input_per_million": 1.5,
+  "output_per_million": 7.5,
+  "actual_usd": 0.0111975,
+  "estimate_usd": 0.036,
+  "authorized_usd": 0.6,
+  "includes_warmup": true
+}

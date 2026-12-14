@@ -15,7 +15,11 @@
 # engine's own fact, and the narrator's request is the engine's, built from
 # the rows. Its own file, so neither `main` nor `branches` loses its kept set.
 module Eval::Prompt::Speech
-  BASELINE = "prompt-speech-2026-10-29-dressed".freeze
+  # Bought with the narrator's fidelity wording ("Also on this turn ..."), on
+  # the shipped model, and judged against
+  # `prompt-speech-2026-12-14-fidelity-before` bought the same day;
+  # `prompt-speech-2026-10-29-dressed` stays as history.
+  BASELINE = "prompt-speech-2026-12-14-fidelity".freeze
 
   def self.capture(corpus = Eval::Prompt.corpus("speech"))
     corpus.cases.sort_by(&:id).group_by(&:shape).transform_values do |cases|

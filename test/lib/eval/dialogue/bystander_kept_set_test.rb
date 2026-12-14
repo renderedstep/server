@@ -16,8 +16,8 @@ class Eval::Dialogue::BystanderKeptSetTest < ActiveSupport::TestCase
     result.rows.each do |row|
       assert_equal 2, row.fetch("calls").size
       said = row.dig("facts", "bystander_said").sole
-      assert_includes row.fetch("requests").last.fetch("user"), "What else happened here, recorded by the game: #{said}"
-      assert_includes row.fetch("requests").last.fetch("user"), "Tobin also spoke up unasked, as \"What else happened here\" above records."
+      assert_includes row.fetch("requests").last.fetch("user"), "Also on this turn, recorded by the game, and to be told: #{said}"
+      assert_includes row.fetch("requests").last.fetch("user"), "Tobin also spoke up unasked, as \"Also on this turn\" above records."
     end
   end
 

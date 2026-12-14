@@ -26,7 +26,10 @@ class Eval::Prompt::BranchesStageTest < ActiveSupport::TestCase
     assert_includes prompt(captured, "throw"), "stone weight at Gorva the Wanderer and it hit them"
     assert_includes prompt(captured, "throw"), "NO LONGER CARRIED"
     assert_includes prompt(captured, "recap"), "Earlier, in order:"
-    assert_includes prompt(captured, "recap"), facts(captured, "recap")["recap"]
+    # Each line of the recap the model wrote is labelled as narration, not a record.
+    facts(captured, "recap")["recap"].each_line(chomp: true) do |line|
+      assert_includes prompt(captured, "recap"), "Earlier narration, not a record: #{line}"
+    end
     assert_includes prompt(captured, "wounded"), "hurt (5 of 8)"
     assert_includes prompt(captured, "dead_foe"), "dead: that was the blow that killed them"
     assert_predicate facts(captured, "plan")["plan"], :present?
