@@ -350,9 +350,11 @@ class NarrationJobTest < ActiveJob::TestCase
   # on, so it is the one that names what to do.
   test "an install with no model configured keeps its committed turn and says why the prose is plain" do
     playthrough = create(:playthrough, :started)
-    # A drop and not a take: a plain take is told in the engine's own words and
-    # never asks the narrator whose absence this turn has to name.
+    # A drop with a blow still untold: a plain drop is told in the engine's own
+    # words and never asks the narrator whose absence this turn has to name,
+    # but the blow is somebody else's act, so the narrator is asked to tell it.
     item = create(:item, :carried, playthrough: playthrough, name: "red coin")
+    create(:playthrough_blow, playthrough: playthrough)
 
     html = play(playthrough, "/drop red coin", reply(:narration, failure: :no_model)).last.to_html
 

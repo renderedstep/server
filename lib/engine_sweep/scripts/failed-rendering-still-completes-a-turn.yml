@@ -2,11 +2,14 @@
 # Before recovery, the first step took the coin but skipped Maren's reply;
 # the arrival charged its crossing and left the party behind. Retrying then
 # charged twice. A form token follows the same command through redelivery.
+# A pickup is now told in the engine's own line and asks no renderer at all,
+# so its step keeps only the redelivery; the crossing still fails at its
+# renderer.
 story: A Turn at the Gate
 steps:
 - id: a-pickup-outlives-its-renderer
   type: /take red coin
-  browser: {token: pickup, fail: narration}
+  browser: {token: pickup}
   expect:
     carrying: [red coin]
     location: Market (realized)

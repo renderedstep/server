@@ -22,9 +22,8 @@ class TurnsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "interruption_acknowledged", old.reload.error_kind
     assert_equal "failed", old.status
     assert_includes game.carried, coin
-    replying(reply(:narration, "You put down the red coin.")) do
-      Playthrough::Session.new(game).play(later.command, request_token: later.request_token)
-    end
+    # A plain drop is told in the engine's own words, so nothing is asked.
+    replying { Playthrough::Session.new(game).play(later.command, request_token: later.request_token) }
     assert_equal game.current_location, coin.reload.location
     assert_predicate later.reload, :completed?
   end
@@ -106,9 +105,12 @@ class TurnsControllerTest < ActionDispatch::IntegrationTest
 
   test "a job finishing before the HTTP response cannot strand the browser in a pending turn" do
     playthrough = create(:playthrough, :started)
-    # A drop and not a take: a plain take is told in the engine's own words and
-    # never reaches the narrator whose failure this turn has to survive.
+    # A drop with a blow still untold: a plain drop is told in the engine's own
+    # words and never reaches the narrator whose failure this turn has to
+    # survive, but the blow is somebody else's act, so the narrator is asked
+    # to tell it.
     item = create(:item, :carried, playthrough: playthrough, name: "red coin")
+    create(:playthrough_blow, playthrough: playthrough)
     immediate = ->(*arguments) { NarrationJob.perform_now(*arguments) }
     streams = capture_turbo_stream_broadcasts(playthrough) do
       replying(reply(:narration, failure: :provider, message: "provider unavailable")) do

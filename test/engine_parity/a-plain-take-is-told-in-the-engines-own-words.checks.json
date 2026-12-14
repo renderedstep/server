@@ -5,7 +5,7 @@
     "findings": []
   },
   "audit": {
-    "headline": "2 scenes: 0 contradictions, 0 defects, 2 drifts, 0 still turns",
+    "headline": "3 scenes: 0 contradictions, 0 defects, 2 drifts, 0 still turns",
     "flags": [
       [
         "reached_for_nothing",

@@ -30,8 +30,21 @@
     ]
   },
   "audit": {
-    "headline": "3 scenes, nothing to report",
-    "flags": [],
+    "headline": "3 scenes: 1 contradiction, 0 defects, 0 drifts, 0 still turns",
+    "flags": [
+      [
+        "item_not_held",
+        1000000002,
+        "the player is told they have the red coin, which the records say is lying in Market (the world's own)",
+        {
+          "item": "red coin",
+          "named as": "red coin",
+          "records say": "lying in Market (the world's own)",
+          "claim": "You pick up the red coin.",
+          "where": "Market"
+        }
+      ]
+    ],
     "unjudged": [
       [
         "third_person_protagonist",
