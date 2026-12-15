@@ -1,0 +1,58 @@
+# A LOOK AROUND THE ROOM, OR AT SOMEBODY IN IT, WITH PEOPLE THERE.
+#
+# `Eval::Prompt::LOOK_CORPUS`. The owner's turn (2026-12-14): "Look around the
+# room" in his kitchen with his mother in it, and the narrator told only the
+# furniture -- it was handed her name and nothing else, and adds nothing the
+# game does not give. On a look (an `examine` with nothing read to examine)
+# the engine now tells how each person here looks, in the world's own words
+# ("How each of them looks:"), and asks for the people along with the room.
+# No scorer reads that, so what this measures is read by hand: whether the
+# prose describes each person present as the world gives them, adds nothing to
+# them, and adds nobody.
+#
+# Its own file, so no other corpus loses its kept set. The main corpus's own
+# "look around" is played as `other`, which is not a look.
+---
+positions:
+- id: office
+  story: The Unrecorded Hour
+  room: Ward Office 12
+  why: >-
+    The opening room as seeded, with ONE person in it besides the player:
+    Halkett Rowe, whose appearance the world gives.
+
+- id: tide-post-two
+  story: The Salt Assizes
+  room: The Tide Post
+  cast:
+    Ammon Brace: The Tide Post
+  why: >-
+    The held-out world, with TWO people in it besides the player: Neb Halloran
+    chained to the post, and Ammon Brace brought down from the court -- two
+    appearances, so a passage that tells one person and drops the other shows.
+
+cases:
+- id: look-around-one
+  position: office
+  typed: Look around the room
+  act: examine
+  shape: look
+  why: >-
+    The owner's own line, read as he was read: an examine with nothing to
+    examine. One person here, who should be described as the world gives him.
+
+- id: look-around-two
+  position: tide-post-two
+  typed: look around
+  act: examine
+  shape: look
+  why: Two people here; each should be described as the world gives them, and nobody else.
+
+- id: look-at-person
+  position: office
+  typed: look at Rowe
+  act: examine
+  shape: look
+  why: >-
+    A look at a person, which reads no thing to examine and so is a look: the
+    person should be described as the world gives him, and nothing should move.

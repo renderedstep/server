@@ -29,9 +29,16 @@ class Playthrough::ActionListsTest < ActiveSupport::TestCase
     assert_equal INTENTS.map(&:to_sym), Eval::Classifier::INTENTS
   end
 
+  # `look` is the narrator's line for an `examine` that read nothing to
+  # examine -- a look around the room, or at somebody in it. It is a kind of
+  # turn the narrator is told, never a label a scene is written with: that
+  # scene is still an `examine`.
+  NARRATED_ONLY = %w[look].freeze
+
   test "every label the engine writes or narrates is a scene action" do
     assert_empty INTENTS - Scene::ACTIONS
     assert_empty Scene::ENGINE_AUTHORED - Scene::ACTIONS
-    assert_empty EngineData.fetch("scene/narrator").fetch("doing").keys - Scene::ACTIONS
+    assert_empty EngineData.fetch("scene/narrator").fetch("doing").keys - Scene::ACTIONS - NARRATED_ONLY
+    assert_empty NARRATED_ONLY & Scene::ACTIONS
   end
 end

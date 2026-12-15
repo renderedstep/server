@@ -1,0 +1,1505 @@
+{
+  "name": "prompt-look-2026-12-15-after",
+  "recorded_at": "2026-12-15T13:53:43Z",
+  "ending_requests": null,
+  "corpus_size": 3,
+  "corpus_digest": "722dc9e1a542c2aa",
+  "request_identity": {
+    "version": 1,
+    "digest": "242b921f86b40fee"
+  },
+  "prompt_digest": "a84b32268fe276c5",
+  "prompt_shapes": {
+    "look": "821470b5ecc1070a"
+  },
+  "prompt_stable": true,
+  "instructions_digest": "f078fedb50a2820b",
+  "instruction_passes": {
+    "narration": "ba588948e83ec6b8"
+  },
+  "arms": [
+    "mistralai/mistral-medium-3-5"
+  ],
+  "reps": 4,
+  "answered_by": [
+    "mistralai/mistral-medium-3-5"
+  ],
+  "warmups": [
+    {
+      "arm": "mistralai/mistral-medium-3-5",
+      "seconds": 1.7963,
+      "residency": "not_local",
+      "error": null
+    }
+  ],
+  "passes": [
+    {
+      "arm": "mistralai/mistral-medium-3-5",
+      "rep": 1,
+      "scanned": 3,
+      "cases": 3,
+      "failures": 0,
+      "refusals": 0,
+      "crises": 0,
+      "rotations": 0,
+      "extra_calls": 0,
+      "omitted_fields": 0,
+      "cap_hits": 0,
+      "input_tokens": 3092,
+      "output_tokens": 226,
+      "latency_median": 1.2913,
+      "latency_p95": 2.4612,
+      "words": 56,
+      "commitments": 3.333,
+      "coverage": 0.3905,
+      "chars": 331,
+      "rates": {
+        "unrecorded_departure": 0.0,
+        "unrecorded_arrival": 0.0,
+        "item_not_held": 0.0,
+        "take_denied": 0.0,
+        "pickup_invented": 0.0,
+        "inscription_misquoted": 0.0,
+        "truncated_prose": 0.0,
+        "third_person_protagonist": 0.0,
+        "blow_contradicted": 0.0,
+        "toll_contradicted": 0.0,
+        "throw_contradicted": 0.0,
+        "body_contradicted": 0.0,
+        "beat_contradicted": 0.0
+      },
+      "flagged": {
+        "unrecorded_departure": 0,
+        "unrecorded_arrival": 0,
+        "item_not_held": 0,
+        "take_denied": 0,
+        "pickup_invented": 0,
+        "inscription_misquoted": 0,
+        "truncated_prose": 0,
+        "third_person_protagonist": 0,
+        "blow_contradicted": 0,
+        "toll_contradicted": 0,
+        "throw_contradicted": 0,
+        "body_contradicted": 0,
+        "beat_contradicted": 0
+      },
+      "judgeable": {
+        "unrecorded_departure": 3,
+        "unrecorded_arrival": 3,
+        "item_not_held": 3,
+        "take_denied": 0,
+        "pickup_invented": 0,
+        "inscription_misquoted": 0,
+        "truncated_prose": 3,
+        "third_person_protagonist": 3,
+        "blow_contradicted": 0,
+        "toll_contradicted": 0,
+        "throw_contradicted": 0,
+        "body_contradicted": 0,
+        "beat_contradicted": 0
+      },
+      "by_story": {
+        "The Unrecorded Hour": 2,
+        "The Salt Assizes": 1
+      },
+      "readings": [
+        {
+          "id": "look-around-one",
+          "shape": "look",
+          "act": "examine",
+          "position": "office",
+          "story": "The Unrecorded Hour",
+          "held_out": false,
+          "typed": "Look around the room",
+          "target": null,
+          "pass": "narration",
+          "text": "You look around the room: the gas mantle hisses low above the desks, rain streaks the cold window, and Sub-Inspector Rowe stands in the doorway, grey coat immaculate, seal glinting on its chain, his gaze lingering on the empty desk across from yours. The supply closet door remains ajar, dark and unmarked, beside the filing press.",
+          "facts": {
+            "room": "Ward Office 12",
+            "from": "Ward Office 12",
+            "moved": false,
+            "protagonist": [
+              "Odile Vance",
+              "Vance",
+              "Odile"
+            ],
+            "places": {
+              "Ward Office 12": "Ward Office 12",
+              "Office": "Ward Office 12",
+              "The Supply Closet": "The Supply Closet",
+              "Closet": "The Supply Closet",
+              "The Long Hallway": "The Long Hallway",
+              "Hallway": "The Long Hallway"
+            },
+            "exits": [
+              "The Supply Closet",
+              "The Long Hallway"
+            ],
+            "present": [
+              "Halkett Rowe"
+            ],
+            "floor": [
+              "blank closure writ",
+              "filing press",
+              "ward stamp"
+            ],
+            "carried": [
+              "Ward Office 12 daybook",
+              "office coat",
+              "spectacles"
+            ],
+            "elsewhere": [
+              {
+                "name": "blank closure writ",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "filing press",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "ward stamp",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "Perrin's private index",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "copy-room apron",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "Inspectorate seal",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "grey coat",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "shoes",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              }
+            ],
+            "action": "examine",
+            "item": null,
+            "inscription": null
+          },
+          "seconds": 2.4612,
+          "input_tokens": 1037,
+          "output_tokens": 78,
+          "calls": 1,
+          "answered_by": "mistralai/mistral-medium-3-5",
+          "instructions_digest": "ba588948e83ec6b8",
+          "prompt": "Story: The Unrecorded Hour (bureaucratic mystery)\n\nPremise: The player is a ward clerk in Ambry who finds an hour cut out of their own daybook and the desk opposite theirs cleared of a colleague they can no longer quite remember. Working out what happened in that hour means going through the Registry's own paperwork against it: the supply closet nobody has inventoried, the long hallway with the Inspectorate coming up it, and eventually the question of who has blank writs and why one was spent on a Marginalia clerk in Ward Office 12. The tone is dry, close and procedural, and the horror is entirely administrative.\n\nThe player is in Ward Office 12: You are standing at your own desk on the second floor of the Registry's east ring, in a room built for four clerks and staffed, lately, by two. The gas mantle above the desks is turned low and hissing. Rain comes off the levee and goes sideways past the window, and the glass is cold enough to feel from here. Your daybook lies open under your hand with the stamp beside it, and the ruled gap between four and five o'clock sits in the middle of the page looking exactly as legitimate as every other line on it.\n\nThe desk across from yours has been cleared to the wood -- no blotter, no cylinder, no apron over the chair back -- and the chair is squared to the desk the way nobody ever leaves a chair they intend to come back to. On the wall between the windows, the pneumatic tube gapes open with no carrier in it. The door to the long hallway stands ajar on the darkening corridor, and beside the filing press, half-hidden by the coat rail, is the narrow door of the supply closet: no inventory number, no audit slip, no lock. Somewhere down the hallway a door closes, nearer than the last one.\n\nWays out of here: The Supply Closet, The Long Hallway. There are no others.\n\nThe player is Odile Vance.\n\nOdile Vance is unhurt.\n\nThe story is asking for: Open the one door in this office nobody has audited in eleven years.\n\nAlso here: Halkett Rowe (Sub-Inspector Rowe). Nobody else is present.\n\nHow each of them looks:\nHalkett Rowe: Tall, unhurried, immaculate; the sharply consistent good looks of a family nobody has ever had to remember with effort. Grey coat, Inspectorate seal on a chain, and shoes you hear coming up the hallway a long time before he arrives.\n\nLying here, and takeable: blank closure writ, filing press, ward stamp.\n\nThe player is carrying: Ward Office 12 daybook, spectacles.\n\nThe player is wearing: office coat.\n\nThe turn before this one: Earlier narration, not a record: The gap in your daybook is still under your hand when the sound in the hallway stops being a sound and becomes a person. Sub-Inspector Rowe fills the doorway with the dark corridor behind him -- grey coat, Inspectorate seal on its chain, forty minutes early and entirely unhurried about being it. He looks at your desk, and at the stamp lying beside the daybook, and then for rather longer at the desk across from yours, cleared to the wood. Nothing in his face changes, which is worse than if something had. The mantle hisses over the two of you, the rain goes sideways past the glass, and behind you, close enough to touch, the narrow door of the supply closet stands exactly as unlocked as it has stood for eleven years.\n\n\nThe player is looking around, or at someone here. Describe the people here along with the room, only as the game gives them. Nothing changes hands, nobody arrives and nobody leaves.\n\nThe player types: Look around the room\n\nNarrate what happens.\n",
+          "missing_fields": [],
+          "cap_hits": [],
+          "error": null,
+          "ending_request": null
+        },
+        {
+          "id": "look-around-two",
+          "shape": "look",
+          "act": "examine",
+          "position": "tide-post-two",
+          "story": "The Salt Assizes",
+          "held_out": true,
+          "typed": "look around",
+          "target": null,
+          "pass": "narration",
+          "text": "You see the granite shelf of the tide post, the iron column sunk into it, and Neb Halloran chained to the post with six feet of play, standing on the highest part of the shelf. The surf works at the low side of the rock, and the stain band on the post is a hand and a half above the wet. Justicar Brace stands nearby, neat and dry in his gown, his hands folded against the cold. There is no shelter, no rail, and no other way off the shelf but back to the Causeway Court.",
+          "facts": {
+            "room": "The Tide Post",
+            "from": "The Tide Post",
+            "moved": false,
+            "protagonist": [
+              "Coraith Vell",
+              "Vell",
+              "Coraith"
+            ],
+            "places": {
+              "The Causeway Court": "The Causeway Court",
+              "Court": "The Causeway Court",
+              "The Tide Post": "The Tide Post",
+              "Post": "The Tide Post",
+              "The Vestry Hulk": "The Vestry Hulk",
+              "Hulk": "The Vestry Hulk"
+            },
+            "exits": [
+              "The Causeway Court"
+            ],
+            "present": [
+              "Ammon Brace",
+              "Neb Halloran"
+            ],
+            "floor": [],
+            "carried": [
+              "Assize tide-slate",
+              "court black",
+              "oilskin"
+            ],
+            "elsewhere": [
+              {
+                "name": "Assize hand-bell",
+                "whereabouts": "lying in The Causeway Court (the world's own)",
+                "here": false
+              },
+              {
+                "name": "bands",
+                "whereabouts": "held by Ammon Brace (the world's own)",
+                "here": false
+              },
+              {
+                "name": "justicar's gown",
+                "whereabouts": "held by Ammon Brace (the world's own)",
+                "here": false
+              },
+              {
+                "name": "town shoes",
+                "whereabouts": "held by Ammon Brace (the world's own)",
+                "here": false
+              },
+              {
+                "name": "Neb's knotted cord",
+                "whereabouts": "held by Neb Halloran (the world's own)",
+                "here": false
+              },
+              {
+                "name": "shirt",
+                "whereabouts": "held by Neb Halloran (the world's own)",
+                "here": false
+              }
+            ],
+            "action": "examine",
+            "item": null,
+            "inscription": null
+          },
+          "seconds": 1.2913,
+          "input_tokens": 1019,
+          "output_tokens": 114,
+          "calls": 1,
+          "answered_by": "mistralai/mistral-medium-3-5",
+          "instructions_digest": "ba588948e83ec6b8",
+          "prompt": "Story: The Salt Assizes (tidal legal mystery)\n\nPremise: The player is Coraith Vell, Bell-Keeper of the Assize causeway, who finds the day's high water altered by seventy minutes in a hand that is almost her own. The chained man at the tide post has a hearing in an hour the false chalk has erased, so working out who changed it means reading the court's own papers against the water: the Justicar who needs a verdict, the wreck that serves as the vestry, and the question of who benefits from a drowning the record will call a delay. The tone is cold, procedural and out of doors, and the clock is the sea.\n\nThe player is in The Tide Post: The seaward end of Gallows Rock is a shelf of granite about twelve feet across, sloping, worn smooth, with the post set into it: an iron column the thickness of a mast, sunk four hundred years and stained to the colour of the rock in a band that tells you exactly where the water gets to. Neb Halloran is chained to it by the left wrist with about six feet of play, standing where the shelf is highest, and he has arranged himself so as not to be sitting when you arrive.\n\nThere is nothing else out here. No shelter, no rail, no second way off -- the shelf runs back to the court and that is all. The surf is working at the low side of the rock in a way it was not doing an hour ago, and the stain band on the post is a hand and a half above the wet.\n\nWays out of here: The Causeway Court. There are no others.\n\nThe player is Coraith Vell.\n\nCoraith Vell is unhurt.\n\nThe story is asking for: Go out to the tide post and read the stain band against the water yourself.\n\nAlso here: Ammon Brace (Justicar Brace), Neb Halloran (Neb). Nobody else is present.\n\nHow each of them looks:\nAmmon Brace: Neat, dry and out of place: gown, bands, town shoes ruined by the causeway, and a face that has been polite in bad weather for thirty years. He keeps his hands folded because they are cold.\nNeb Halloran: Broad, sunburnt over salt-burn, with a wrecker's hands and a rope-scar around the left wrist that predates the chain by ten years. Shirt, no coat; they took the coat.\n\nLying here, and takeable: nothing.\n\nThe player is carrying: Assize tide-slate.\n\nThe player is wearing: oilskin, court black.\n\nThe turn before this one: Earlier narration, not a record: The chalk is still under your thumb and it is still not your handwriting. You are standing at the slate in the open court on Gallows Rock with the mile of causeway behind you already darkening at its edges, and Justicar Brace is on the bench in his gown with his hands folded, waiting to be told how long he has. Out past the low wall the flats are silvering over the way they do an hour before they stop being flats. The bell hangs on its hook at your shoulder, cold, and the figure chalked above the day's cases says ten minutes past eight in a hand that has your slant and none of your pressure. From the post at the seaward end of the rock, faint over the surf, somebody is calling a name, and it is not yours.\n\n\nThe player is looking around, or at someone here. Describe the people here along with the room, only as the game gives them. Nothing changes hands, nobody arrives and nobody leaves.\n\nThe player types: look around\n\nNarrate what happens.\n",
+          "missing_fields": [],
+          "cap_hits": [],
+          "error": null,
+          "ending_request": null
+        },
+        {
+          "id": "look-at-person",
+          "shape": "look",
+          "act": "examine",
+          "position": "office",
+          "story": "The Unrecorded Hour",
+          "held_out": false,
+          "typed": "look at Rowe",
+          "target": null,
+          "pass": "narration",
+          "text": "You look at Sub-Inspector Rowe: tall, unhurried, immaculate, the Inspectorate seal glinting on its chain against his grey coat.",
+          "facts": {
+            "room": "Ward Office 12",
+            "from": "Ward Office 12",
+            "moved": false,
+            "protagonist": [
+              "Odile Vance",
+              "Vance",
+              "Odile"
+            ],
+            "places": {
+              "Ward Office 12": "Ward Office 12",
+              "Office": "Ward Office 12",
+              "The Supply Closet": "The Supply Closet",
+              "Closet": "The Supply Closet",
+              "The Long Hallway": "The Long Hallway",
+              "Hallway": "The Long Hallway"
+            },
+            "exits": [
+              "The Supply Closet",
+              "The Long Hallway"
+            ],
+            "present": [
+              "Halkett Rowe"
+            ],
+            "floor": [
+              "blank closure writ",
+              "filing press",
+              "ward stamp"
+            ],
+            "carried": [
+              "Ward Office 12 daybook",
+              "office coat",
+              "spectacles"
+            ],
+            "elsewhere": [
+              {
+                "name": "blank closure writ",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "filing press",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "ward stamp",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "Perrin's private index",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "copy-room apron",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "Inspectorate seal",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "grey coat",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "shoes",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              }
+            ],
+            "action": "examine",
+            "item": null,
+            "inscription": null
+          },
+          "seconds": 0.818,
+          "input_tokens": 1036,
+          "output_tokens": 34,
+          "calls": 1,
+          "answered_by": "mistralai/mistral-medium-3-5",
+          "instructions_digest": "ba588948e83ec6b8",
+          "prompt": "Story: The Unrecorded Hour (bureaucratic mystery)\n\nPremise: The player is a ward clerk in Ambry who finds an hour cut out of their own daybook and the desk opposite theirs cleared of a colleague they can no longer quite remember. Working out what happened in that hour means going through the Registry's own paperwork against it: the supply closet nobody has inventoried, the long hallway with the Inspectorate coming up it, and eventually the question of who has blank writs and why one was spent on a Marginalia clerk in Ward Office 12. The tone is dry, close and procedural, and the horror is entirely administrative.\n\nThe player is in Ward Office 12: You are standing at your own desk on the second floor of the Registry's east ring, in a room built for four clerks and staffed, lately, by two. The gas mantle above the desks is turned low and hissing. Rain comes off the levee and goes sideways past the window, and the glass is cold enough to feel from here. Your daybook lies open under your hand with the stamp beside it, and the ruled gap between four and five o'clock sits in the middle of the page looking exactly as legitimate as every other line on it.\n\nThe desk across from yours has been cleared to the wood -- no blotter, no cylinder, no apron over the chair back -- and the chair is squared to the desk the way nobody ever leaves a chair they intend to come back to. On the wall between the windows, the pneumatic tube gapes open with no carrier in it. The door to the long hallway stands ajar on the darkening corridor, and beside the filing press, half-hidden by the coat rail, is the narrow door of the supply closet: no inventory number, no audit slip, no lock. Somewhere down the hallway a door closes, nearer than the last one.\n\nWays out of here: The Supply Closet, The Long Hallway. There are no others.\n\nThe player is Odile Vance.\n\nOdile Vance is unhurt.\n\nThe story is asking for: Open the one door in this office nobody has audited in eleven years.\n\nAlso here: Halkett Rowe (Sub-Inspector Rowe). Nobody else is present.\n\nHow each of them looks:\nHalkett Rowe: Tall, unhurried, immaculate; the sharply consistent good looks of a family nobody has ever had to remember with effort. Grey coat, Inspectorate seal on a chain, and shoes you hear coming up the hallway a long time before he arrives.\n\nLying here, and takeable: blank closure writ, filing press, ward stamp.\n\nThe player is carrying: Ward Office 12 daybook, spectacles.\n\nThe player is wearing: office coat.\n\nThe turn before this one: Earlier narration, not a record: The gap in your daybook is still under your hand when the sound in the hallway stops being a sound and becomes a person. Sub-Inspector Rowe fills the doorway with the dark corridor behind him -- grey coat, Inspectorate seal on its chain, forty minutes early and entirely unhurried about being it. He looks at your desk, and at the stamp lying beside the daybook, and then for rather longer at the desk across from yours, cleared to the wood. Nothing in his face changes, which is worse than if something had. The mantle hisses over the two of you, the rain goes sideways past the glass, and behind you, close enough to touch, the narrow door of the supply closet stands exactly as unlocked as it has stood for eleven years.\n\n\nThe player is looking around, or at someone here. Describe the people here along with the room, only as the game gives them. Nothing changes hands, nobody arrives and nobody leaves.\n\nThe player types: look at Rowe\n\nNarrate what happens.\n",
+          "missing_fields": [],
+          "cap_hits": [],
+          "error": null,
+          "ending_request": null
+        }
+      ]
+    },
+    {
+      "arm": "mistralai/mistral-medium-3-5",
+      "rep": 2,
+      "scanned": 3,
+      "cases": 3,
+      "failures": 0,
+      "refusals": 0,
+      "crises": 0,
+      "rotations": 0,
+      "extra_calls": 0,
+      "omitted_fields": 0,
+      "cap_hits": 0,
+      "input_tokens": 3092,
+      "output_tokens": 228,
+      "latency_median": 1.108,
+      "latency_p95": 1.3288,
+      "words": 56,
+      "commitments": 3.0,
+      "coverage": 0.3571,
+      "chars": 331,
+      "rates": {
+        "unrecorded_departure": 0.0,
+        "unrecorded_arrival": 0.0,
+        "item_not_held": 0.0,
+        "take_denied": 0.0,
+        "pickup_invented": 0.0,
+        "inscription_misquoted": 0.0,
+        "truncated_prose": 0.0,
+        "third_person_protagonist": 0.0,
+        "blow_contradicted": 0.0,
+        "toll_contradicted": 0.0,
+        "throw_contradicted": 0.0,
+        "body_contradicted": 0.0,
+        "beat_contradicted": 0.0
+      },
+      "flagged": {
+        "unrecorded_departure": 0,
+        "unrecorded_arrival": 0,
+        "item_not_held": 0,
+        "take_denied": 0,
+        "pickup_invented": 0,
+        "inscription_misquoted": 0,
+        "truncated_prose": 0,
+        "third_person_protagonist": 0,
+        "blow_contradicted": 0,
+        "toll_contradicted": 0,
+        "throw_contradicted": 0,
+        "body_contradicted": 0,
+        "beat_contradicted": 0
+      },
+      "judgeable": {
+        "unrecorded_departure": 3,
+        "unrecorded_arrival": 3,
+        "item_not_held": 3,
+        "take_denied": 0,
+        "pickup_invented": 0,
+        "inscription_misquoted": 0,
+        "truncated_prose": 3,
+        "third_person_protagonist": 3,
+        "blow_contradicted": 0,
+        "toll_contradicted": 0,
+        "throw_contradicted": 0,
+        "body_contradicted": 0,
+        "beat_contradicted": 0
+      },
+      "by_story": {
+        "The Unrecorded Hour": 2,
+        "The Salt Assizes": 1
+      },
+      "readings": [
+        {
+          "id": "look-around-one",
+          "shape": "look",
+          "act": "examine",
+          "position": "office",
+          "story": "The Unrecorded Hour",
+          "held_out": false,
+          "typed": "Look around the room",
+          "target": null,
+          "pass": "narration",
+          "text": "You look around the room: the gas mantle hisses low above the desks, rain streaks the cold window, and Sub-Inspector Rowe stands in the doorway, grey coat immaculate, seal glinting on its chain, his gaze lingering on the empty desk across from yours. The supply closet door remains ajar, dark and unmarked, beside the filing press.",
+          "facts": {
+            "room": "Ward Office 12",
+            "from": "Ward Office 12",
+            "moved": false,
+            "protagonist": [
+              "Odile Vance",
+              "Vance",
+              "Odile"
+            ],
+            "places": {
+              "Ward Office 12": "Ward Office 12",
+              "Office": "Ward Office 12",
+              "The Supply Closet": "The Supply Closet",
+              "Closet": "The Supply Closet",
+              "The Long Hallway": "The Long Hallway",
+              "Hallway": "The Long Hallway"
+            },
+            "exits": [
+              "The Supply Closet",
+              "The Long Hallway"
+            ],
+            "present": [
+              "Halkett Rowe"
+            ],
+            "floor": [
+              "blank closure writ",
+              "filing press",
+              "ward stamp"
+            ],
+            "carried": [
+              "Ward Office 12 daybook",
+              "office coat",
+              "spectacles"
+            ],
+            "elsewhere": [
+              {
+                "name": "blank closure writ",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "filing press",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "ward stamp",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "Perrin's private index",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "copy-room apron",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "Inspectorate seal",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "grey coat",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "shoes",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              }
+            ],
+            "action": "examine",
+            "item": null,
+            "inscription": null
+          },
+          "seconds": 1.108,
+          "input_tokens": 1037,
+          "output_tokens": 78,
+          "calls": 1,
+          "answered_by": "mistralai/mistral-medium-3-5",
+          "instructions_digest": "ba588948e83ec6b8",
+          "prompt": "Story: The Unrecorded Hour (bureaucratic mystery)\n\nPremise: The player is a ward clerk in Ambry who finds an hour cut out of their own daybook and the desk opposite theirs cleared of a colleague they can no longer quite remember. Working out what happened in that hour means going through the Registry's own paperwork against it: the supply closet nobody has inventoried, the long hallway with the Inspectorate coming up it, and eventually the question of who has blank writs and why one was spent on a Marginalia clerk in Ward Office 12. The tone is dry, close and procedural, and the horror is entirely administrative.\n\nThe player is in Ward Office 12: You are standing at your own desk on the second floor of the Registry's east ring, in a room built for four clerks and staffed, lately, by two. The gas mantle above the desks is turned low and hissing. Rain comes off the levee and goes sideways past the window, and the glass is cold enough to feel from here. Your daybook lies open under your hand with the stamp beside it, and the ruled gap between four and five o'clock sits in the middle of the page looking exactly as legitimate as every other line on it.\n\nThe desk across from yours has been cleared to the wood -- no blotter, no cylinder, no apron over the chair back -- and the chair is squared to the desk the way nobody ever leaves a chair they intend to come back to. On the wall between the windows, the pneumatic tube gapes open with no carrier in it. The door to the long hallway stands ajar on the darkening corridor, and beside the filing press, half-hidden by the coat rail, is the narrow door of the supply closet: no inventory number, no audit slip, no lock. Somewhere down the hallway a door closes, nearer than the last one.\n\nWays out of here: The Supply Closet, The Long Hallway. There are no others.\n\nThe player is Odile Vance.\n\nOdile Vance is unhurt.\n\nThe story is asking for: Open the one door in this office nobody has audited in eleven years.\n\nAlso here: Halkett Rowe (Sub-Inspector Rowe). Nobody else is present.\n\nHow each of them looks:\nHalkett Rowe: Tall, unhurried, immaculate; the sharply consistent good looks of a family nobody has ever had to remember with effort. Grey coat, Inspectorate seal on a chain, and shoes you hear coming up the hallway a long time before he arrives.\n\nLying here, and takeable: blank closure writ, filing press, ward stamp.\n\nThe player is carrying: Ward Office 12 daybook, spectacles.\n\nThe player is wearing: office coat.\n\nThe turn before this one: Earlier narration, not a record: The gap in your daybook is still under your hand when the sound in the hallway stops being a sound and becomes a person. Sub-Inspector Rowe fills the doorway with the dark corridor behind him -- grey coat, Inspectorate seal on its chain, forty minutes early and entirely unhurried about being it. He looks at your desk, and at the stamp lying beside the daybook, and then for rather longer at the desk across from yours, cleared to the wood. Nothing in his face changes, which is worse than if something had. The mantle hisses over the two of you, the rain goes sideways past the glass, and behind you, close enough to touch, the narrow door of the supply closet stands exactly as unlocked as it has stood for eleven years.\n\n\nThe player is looking around, or at someone here. Describe the people here along with the room, only as the game gives them. Nothing changes hands, nobody arrives and nobody leaves.\n\nThe player types: Look around the room\n\nNarrate what happens.\n",
+          "missing_fields": [],
+          "cap_hits": [],
+          "error": null,
+          "ending_request": null
+        },
+        {
+          "id": "look-around-two",
+          "shape": "look",
+          "act": "examine",
+          "position": "tide-post-two",
+          "story": "The Salt Assizes",
+          "held_out": true,
+          "typed": "look around",
+          "target": null,
+          "pass": "narration",
+          "text": "You see the granite shelf of the tide post, the iron column sunk into it, and Neb Halloran chained to the post with six feet of play, standing on the highest part of the shelf. The surf works at the low side of the rock, and the stain band on the post is a hand and a half above the wet. Justicar Brace stands nearby, neat and dry in his gown, his hands folded against the cold. There is no shelter, no rail, and no other way off the shelf but the causeway back to the court.",
+          "facts": {
+            "room": "The Tide Post",
+            "from": "The Tide Post",
+            "moved": false,
+            "protagonist": [
+              "Coraith Vell",
+              "Vell",
+              "Coraith"
+            ],
+            "places": {
+              "The Causeway Court": "The Causeway Court",
+              "Court": "The Causeway Court",
+              "The Tide Post": "The Tide Post",
+              "Post": "The Tide Post",
+              "The Vestry Hulk": "The Vestry Hulk",
+              "Hulk": "The Vestry Hulk"
+            },
+            "exits": [
+              "The Causeway Court"
+            ],
+            "present": [
+              "Ammon Brace",
+              "Neb Halloran"
+            ],
+            "floor": [],
+            "carried": [
+              "Assize tide-slate",
+              "court black",
+              "oilskin"
+            ],
+            "elsewhere": [
+              {
+                "name": "Assize hand-bell",
+                "whereabouts": "lying in The Causeway Court (the world's own)",
+                "here": false
+              },
+              {
+                "name": "bands",
+                "whereabouts": "held by Ammon Brace (the world's own)",
+                "here": false
+              },
+              {
+                "name": "justicar's gown",
+                "whereabouts": "held by Ammon Brace (the world's own)",
+                "here": false
+              },
+              {
+                "name": "town shoes",
+                "whereabouts": "held by Ammon Brace (the world's own)",
+                "here": false
+              },
+              {
+                "name": "Neb's knotted cord",
+                "whereabouts": "held by Neb Halloran (the world's own)",
+                "here": false
+              },
+              {
+                "name": "shirt",
+                "whereabouts": "held by Neb Halloran (the world's own)",
+                "here": false
+              }
+            ],
+            "action": "examine",
+            "item": null,
+            "inscription": null
+          },
+          "seconds": 1.3288,
+          "input_tokens": 1019,
+          "output_tokens": 115,
+          "calls": 1,
+          "answered_by": "mistralai/mistral-medium-3-5",
+          "instructions_digest": "ba588948e83ec6b8",
+          "prompt": "Story: The Salt Assizes (tidal legal mystery)\n\nPremise: The player is Coraith Vell, Bell-Keeper of the Assize causeway, who finds the day's high water altered by seventy minutes in a hand that is almost her own. The chained man at the tide post has a hearing in an hour the false chalk has erased, so working out who changed it means reading the court's own papers against the water: the Justicar who needs a verdict, the wreck that serves as the vestry, and the question of who benefits from a drowning the record will call a delay. The tone is cold, procedural and out of doors, and the clock is the sea.\n\nThe player is in The Tide Post: The seaward end of Gallows Rock is a shelf of granite about twelve feet across, sloping, worn smooth, with the post set into it: an iron column the thickness of a mast, sunk four hundred years and stained to the colour of the rock in a band that tells you exactly where the water gets to. Neb Halloran is chained to it by the left wrist with about six feet of play, standing where the shelf is highest, and he has arranged himself so as not to be sitting when you arrive.\n\nThere is nothing else out here. No shelter, no rail, no second way off -- the shelf runs back to the court and that is all. The surf is working at the low side of the rock in a way it was not doing an hour ago, and the stain band on the post is a hand and a half above the wet.\n\nWays out of here: The Causeway Court. There are no others.\n\nThe player is Coraith Vell.\n\nCoraith Vell is unhurt.\n\nThe story is asking for: Go out to the tide post and read the stain band against the water yourself.\n\nAlso here: Ammon Brace (Justicar Brace), Neb Halloran (Neb). Nobody else is present.\n\nHow each of them looks:\nAmmon Brace: Neat, dry and out of place: gown, bands, town shoes ruined by the causeway, and a face that has been polite in bad weather for thirty years. He keeps his hands folded because they are cold.\nNeb Halloran: Broad, sunburnt over salt-burn, with a wrecker's hands and a rope-scar around the left wrist that predates the chain by ten years. Shirt, no coat; they took the coat.\n\nLying here, and takeable: nothing.\n\nThe player is carrying: Assize tide-slate.\n\nThe player is wearing: oilskin, court black.\n\nThe turn before this one: Earlier narration, not a record: The chalk is still under your thumb and it is still not your handwriting. You are standing at the slate in the open court on Gallows Rock with the mile of causeway behind you already darkening at its edges, and Justicar Brace is on the bench in his gown with his hands folded, waiting to be told how long he has. Out past the low wall the flats are silvering over the way they do an hour before they stop being flats. The bell hangs on its hook at your shoulder, cold, and the figure chalked above the day's cases says ten minutes past eight in a hand that has your slant and none of your pressure. From the post at the seaward end of the rock, faint over the surf, somebody is calling a name, and it is not yours.\n\n\nThe player is looking around, or at someone here. Describe the people here along with the room, only as the game gives them. Nothing changes hands, nobody arrives and nobody leaves.\n\nThe player types: look around\n\nNarrate what happens.\n",
+          "missing_fields": [],
+          "cap_hits": [],
+          "error": null,
+          "ending_request": null
+        },
+        {
+          "id": "look-at-person",
+          "shape": "look",
+          "act": "examine",
+          "position": "office",
+          "story": "The Unrecorded Hour",
+          "held_out": false,
+          "typed": "look at Rowe",
+          "target": null,
+          "pass": "narration",
+          "text": "You look at Sub-Inspector Rowe: tall, unhurried, immaculate, the Inspectorate seal on its chain glinting in the low gaslight.",
+          "facts": {
+            "room": "Ward Office 12",
+            "from": "Ward Office 12",
+            "moved": false,
+            "protagonist": [
+              "Odile Vance",
+              "Vance",
+              "Odile"
+            ],
+            "places": {
+              "Ward Office 12": "Ward Office 12",
+              "Office": "Ward Office 12",
+              "The Supply Closet": "The Supply Closet",
+              "Closet": "The Supply Closet",
+              "The Long Hallway": "The Long Hallway",
+              "Hallway": "The Long Hallway"
+            },
+            "exits": [
+              "The Supply Closet",
+              "The Long Hallway"
+            ],
+            "present": [
+              "Halkett Rowe"
+            ],
+            "floor": [
+              "blank closure writ",
+              "filing press",
+              "ward stamp"
+            ],
+            "carried": [
+              "Ward Office 12 daybook",
+              "office coat",
+              "spectacles"
+            ],
+            "elsewhere": [
+              {
+                "name": "blank closure writ",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "filing press",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "ward stamp",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "Perrin's private index",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "copy-room apron",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "Inspectorate seal",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "grey coat",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "shoes",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              }
+            ],
+            "action": "examine",
+            "item": null,
+            "inscription": null
+          },
+          "seconds": 0.7721,
+          "input_tokens": 1036,
+          "output_tokens": 35,
+          "calls": 1,
+          "answered_by": "mistralai/mistral-medium-3-5",
+          "instructions_digest": "ba588948e83ec6b8",
+          "prompt": "Story: The Unrecorded Hour (bureaucratic mystery)\n\nPremise: The player is a ward clerk in Ambry who finds an hour cut out of their own daybook and the desk opposite theirs cleared of a colleague they can no longer quite remember. Working out what happened in that hour means going through the Registry's own paperwork against it: the supply closet nobody has inventoried, the long hallway with the Inspectorate coming up it, and eventually the question of who has blank writs and why one was spent on a Marginalia clerk in Ward Office 12. The tone is dry, close and procedural, and the horror is entirely administrative.\n\nThe player is in Ward Office 12: You are standing at your own desk on the second floor of the Registry's east ring, in a room built for four clerks and staffed, lately, by two. The gas mantle above the desks is turned low and hissing. Rain comes off the levee and goes sideways past the window, and the glass is cold enough to feel from here. Your daybook lies open under your hand with the stamp beside it, and the ruled gap between four and five o'clock sits in the middle of the page looking exactly as legitimate as every other line on it.\n\nThe desk across from yours has been cleared to the wood -- no blotter, no cylinder, no apron over the chair back -- and the chair is squared to the desk the way nobody ever leaves a chair they intend to come back to. On the wall between the windows, the pneumatic tube gapes open with no carrier in it. The door to the long hallway stands ajar on the darkening corridor, and beside the filing press, half-hidden by the coat rail, is the narrow door of the supply closet: no inventory number, no audit slip, no lock. Somewhere down the hallway a door closes, nearer than the last one.\n\nWays out of here: The Supply Closet, The Long Hallway. There are no others.\n\nThe player is Odile Vance.\n\nOdile Vance is unhurt.\n\nThe story is asking for: Open the one door in this office nobody has audited in eleven years.\n\nAlso here: Halkett Rowe (Sub-Inspector Rowe). Nobody else is present.\n\nHow each of them looks:\nHalkett Rowe: Tall, unhurried, immaculate; the sharply consistent good looks of a family nobody has ever had to remember with effort. Grey coat, Inspectorate seal on a chain, and shoes you hear coming up the hallway a long time before he arrives.\n\nLying here, and takeable: blank closure writ, filing press, ward stamp.\n\nThe player is carrying: Ward Office 12 daybook, spectacles.\n\nThe player is wearing: office coat.\n\nThe turn before this one: Earlier narration, not a record: The gap in your daybook is still under your hand when the sound in the hallway stops being a sound and becomes a person. Sub-Inspector Rowe fills the doorway with the dark corridor behind him -- grey coat, Inspectorate seal on its chain, forty minutes early and entirely unhurried about being it. He looks at your desk, and at the stamp lying beside the daybook, and then for rather longer at the desk across from yours, cleared to the wood. Nothing in his face changes, which is worse than if something had. The mantle hisses over the two of you, the rain goes sideways past the glass, and behind you, close enough to touch, the narrow door of the supply closet stands exactly as unlocked as it has stood for eleven years.\n\n\nThe player is looking around, or at someone here. Describe the people here along with the room, only as the game gives them. Nothing changes hands, nobody arrives and nobody leaves.\n\nThe player types: look at Rowe\n\nNarrate what happens.\n",
+          "missing_fields": [],
+          "cap_hits": [],
+          "error": null,
+          "ending_request": null
+        }
+      ]
+    },
+    {
+      "arm": "mistralai/mistral-medium-3-5",
+      "rep": 3,
+      "scanned": 3,
+      "cases": 3,
+      "failures": 0,
+      "refusals": 0,
+      "crises": 0,
+      "rotations": 0,
+      "extra_calls": 0,
+      "omitted_fields": 0,
+      "cap_hits": 0,
+      "input_tokens": 3092,
+      "output_tokens": 252,
+      "latency_median": 1.358,
+      "latency_p95": 1.3676,
+      "words": 65,
+      "commitments": 3.667,
+      "coverage": 0.4238,
+      "chars": 357,
+      "rates": {
+        "unrecorded_departure": 0.0,
+        "unrecorded_arrival": 0.0,
+        "item_not_held": 0.0,
+        "take_denied": 0.0,
+        "pickup_invented": 0.0,
+        "inscription_misquoted": 0.0,
+        "truncated_prose": 0.0,
+        "third_person_protagonist": 0.0,
+        "blow_contradicted": 0.0,
+        "toll_contradicted": 0.0,
+        "throw_contradicted": 0.0,
+        "body_contradicted": 0.0,
+        "beat_contradicted": 0.0
+      },
+      "flagged": {
+        "unrecorded_departure": 0,
+        "unrecorded_arrival": 0,
+        "item_not_held": 0,
+        "take_denied": 0,
+        "pickup_invented": 0,
+        "inscription_misquoted": 0,
+        "truncated_prose": 0,
+        "third_person_protagonist": 0,
+        "blow_contradicted": 0,
+        "toll_contradicted": 0,
+        "throw_contradicted": 0,
+        "body_contradicted": 0,
+        "beat_contradicted": 0
+      },
+      "judgeable": {
+        "unrecorded_departure": 3,
+        "unrecorded_arrival": 3,
+        "item_not_held": 3,
+        "take_denied": 0,
+        "pickup_invented": 0,
+        "inscription_misquoted": 0,
+        "truncated_prose": 3,
+        "third_person_protagonist": 3,
+        "blow_contradicted": 0,
+        "toll_contradicted": 0,
+        "throw_contradicted": 0,
+        "body_contradicted": 0,
+        "beat_contradicted": 0
+      },
+      "by_story": {
+        "The Unrecorded Hour": 2,
+        "The Salt Assizes": 1
+      },
+      "readings": [
+        {
+          "id": "look-around-one",
+          "shape": "look",
+          "act": "examine",
+          "position": "office",
+          "story": "The Unrecorded Hour",
+          "held_out": false,
+          "typed": "Look around the room",
+          "target": null,
+          "pass": "narration",
+          "text": "You look around the room: the gas mantle hisses low above the desks, rain streaks the cold window, and Sub-Inspector Rowe stands in the doorway, grey coat immaculate, seal glinting on its chain, his gaze lingering on the empty desk across from yours. The supply closet door remains ajar, dark and unmarked, beside the filing press.",
+          "facts": {
+            "room": "Ward Office 12",
+            "from": "Ward Office 12",
+            "moved": false,
+            "protagonist": [
+              "Odile Vance",
+              "Vance",
+              "Odile"
+            ],
+            "places": {
+              "Ward Office 12": "Ward Office 12",
+              "Office": "Ward Office 12",
+              "The Supply Closet": "The Supply Closet",
+              "Closet": "The Supply Closet",
+              "The Long Hallway": "The Long Hallway",
+              "Hallway": "The Long Hallway"
+            },
+            "exits": [
+              "The Supply Closet",
+              "The Long Hallway"
+            ],
+            "present": [
+              "Halkett Rowe"
+            ],
+            "floor": [
+              "blank closure writ",
+              "filing press",
+              "ward stamp"
+            ],
+            "carried": [
+              "Ward Office 12 daybook",
+              "office coat",
+              "spectacles"
+            ],
+            "elsewhere": [
+              {
+                "name": "blank closure writ",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "filing press",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "ward stamp",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "Perrin's private index",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "copy-room apron",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "Inspectorate seal",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "grey coat",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "shoes",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              }
+            ],
+            "action": "examine",
+            "item": null,
+            "inscription": null
+          },
+          "seconds": 1.0711,
+          "input_tokens": 1037,
+          "output_tokens": 78,
+          "calls": 1,
+          "answered_by": "mistralai/mistral-medium-3-5",
+          "instructions_digest": "ba588948e83ec6b8",
+          "prompt": "Story: The Unrecorded Hour (bureaucratic mystery)\n\nPremise: The player is a ward clerk in Ambry who finds an hour cut out of their own daybook and the desk opposite theirs cleared of a colleague they can no longer quite remember. Working out what happened in that hour means going through the Registry's own paperwork against it: the supply closet nobody has inventoried, the long hallway with the Inspectorate coming up it, and eventually the question of who has blank writs and why one was spent on a Marginalia clerk in Ward Office 12. The tone is dry, close and procedural, and the horror is entirely administrative.\n\nThe player is in Ward Office 12: You are standing at your own desk on the second floor of the Registry's east ring, in a room built for four clerks and staffed, lately, by two. The gas mantle above the desks is turned low and hissing. Rain comes off the levee and goes sideways past the window, and the glass is cold enough to feel from here. Your daybook lies open under your hand with the stamp beside it, and the ruled gap between four and five o'clock sits in the middle of the page looking exactly as legitimate as every other line on it.\n\nThe desk across from yours has been cleared to the wood -- no blotter, no cylinder, no apron over the chair back -- and the chair is squared to the desk the way nobody ever leaves a chair they intend to come back to. On the wall between the windows, the pneumatic tube gapes open with no carrier in it. The door to the long hallway stands ajar on the darkening corridor, and beside the filing press, half-hidden by the coat rail, is the narrow door of the supply closet: no inventory number, no audit slip, no lock. Somewhere down the hallway a door closes, nearer than the last one.\n\nWays out of here: The Supply Closet, The Long Hallway. There are no others.\n\nThe player is Odile Vance.\n\nOdile Vance is unhurt.\n\nThe story is asking for: Open the one door in this office nobody has audited in eleven years.\n\nAlso here: Halkett Rowe (Sub-Inspector Rowe). Nobody else is present.\n\nHow each of them looks:\nHalkett Rowe: Tall, unhurried, immaculate; the sharply consistent good looks of a family nobody has ever had to remember with effort. Grey coat, Inspectorate seal on a chain, and shoes you hear coming up the hallway a long time before he arrives.\n\nLying here, and takeable: blank closure writ, filing press, ward stamp.\n\nThe player is carrying: Ward Office 12 daybook, spectacles.\n\nThe player is wearing: office coat.\n\nThe turn before this one: Earlier narration, not a record: The gap in your daybook is still under your hand when the sound in the hallway stops being a sound and becomes a person. Sub-Inspector Rowe fills the doorway with the dark corridor behind him -- grey coat, Inspectorate seal on its chain, forty minutes early and entirely unhurried about being it. He looks at your desk, and at the stamp lying beside the daybook, and then for rather longer at the desk across from yours, cleared to the wood. Nothing in his face changes, which is worse than if something had. The mantle hisses over the two of you, the rain goes sideways past the glass, and behind you, close enough to touch, the narrow door of the supply closet stands exactly as unlocked as it has stood for eleven years.\n\n\nThe player is looking around, or at someone here. Describe the people here along with the room, only as the game gives them. Nothing changes hands, nobody arrives and nobody leaves.\n\nThe player types: Look around the room\n\nNarrate what happens.\n",
+          "missing_fields": [],
+          "cap_hits": [],
+          "error": null,
+          "ending_request": null
+        },
+        {
+          "id": "look-around-two",
+          "shape": "look",
+          "act": "examine",
+          "position": "tide-post-two",
+          "story": "The Salt Assizes",
+          "held_out": true,
+          "typed": "look around",
+          "target": null,
+          "pass": "narration",
+          "text": "You look around: the shelf of granite slopes to the iron post, the stain band a hand and a half above the surf, and Neb Halloran stands chained to it, broad and sunburnt, his left wrist bound with six feet of play. Justicar Brace stands beside you, neat and dry in his gown, his cold hands folded. The causeway stretches back to the court, the only way off.",
+          "facts": {
+            "room": "The Tide Post",
+            "from": "The Tide Post",
+            "moved": false,
+            "protagonist": [
+              "Coraith Vell",
+              "Vell",
+              "Coraith"
+            ],
+            "places": {
+              "The Causeway Court": "The Causeway Court",
+              "Court": "The Causeway Court",
+              "The Tide Post": "The Tide Post",
+              "Post": "The Tide Post",
+              "The Vestry Hulk": "The Vestry Hulk",
+              "Hulk": "The Vestry Hulk"
+            },
+            "exits": [
+              "The Causeway Court"
+            ],
+            "present": [
+              "Ammon Brace",
+              "Neb Halloran"
+            ],
+            "floor": [],
+            "carried": [
+              "Assize tide-slate",
+              "court black",
+              "oilskin"
+            ],
+            "elsewhere": [
+              {
+                "name": "Assize hand-bell",
+                "whereabouts": "lying in The Causeway Court (the world's own)",
+                "here": false
+              },
+              {
+                "name": "bands",
+                "whereabouts": "held by Ammon Brace (the world's own)",
+                "here": false
+              },
+              {
+                "name": "justicar's gown",
+                "whereabouts": "held by Ammon Brace (the world's own)",
+                "here": false
+              },
+              {
+                "name": "town shoes",
+                "whereabouts": "held by Ammon Brace (the world's own)",
+                "here": false
+              },
+              {
+                "name": "Neb's knotted cord",
+                "whereabouts": "held by Neb Halloran (the world's own)",
+                "here": false
+              },
+              {
+                "name": "shirt",
+                "whereabouts": "held by Neb Halloran (the world's own)",
+                "here": false
+              }
+            ],
+            "action": "examine",
+            "item": null,
+            "inscription": null
+          },
+          "seconds": 1.358,
+          "input_tokens": 1019,
+          "output_tokens": 87,
+          "calls": 1,
+          "answered_by": "mistralai/mistral-medium-3-5",
+          "instructions_digest": "ba588948e83ec6b8",
+          "prompt": "Story: The Salt Assizes (tidal legal mystery)\n\nPremise: The player is Coraith Vell, Bell-Keeper of the Assize causeway, who finds the day's high water altered by seventy minutes in a hand that is almost her own. The chained man at the tide post has a hearing in an hour the false chalk has erased, so working out who changed it means reading the court's own papers against the water: the Justicar who needs a verdict, the wreck that serves as the vestry, and the question of who benefits from a drowning the record will call a delay. The tone is cold, procedural and out of doors, and the clock is the sea.\n\nThe player is in The Tide Post: The seaward end of Gallows Rock is a shelf of granite about twelve feet across, sloping, worn smooth, with the post set into it: an iron column the thickness of a mast, sunk four hundred years and stained to the colour of the rock in a band that tells you exactly where the water gets to. Neb Halloran is chained to it by the left wrist with about six feet of play, standing where the shelf is highest, and he has arranged himself so as not to be sitting when you arrive.\n\nThere is nothing else out here. No shelter, no rail, no second way off -- the shelf runs back to the court and that is all. The surf is working at the low side of the rock in a way it was not doing an hour ago, and the stain band on the post is a hand and a half above the wet.\n\nWays out of here: The Causeway Court. There are no others.\n\nThe player is Coraith Vell.\n\nCoraith Vell is unhurt.\n\nThe story is asking for: Go out to the tide post and read the stain band against the water yourself.\n\nAlso here: Ammon Brace (Justicar Brace), Neb Halloran (Neb). Nobody else is present.\n\nHow each of them looks:\nAmmon Brace: Neat, dry and out of place: gown, bands, town shoes ruined by the causeway, and a face that has been polite in bad weather for thirty years. He keeps his hands folded because they are cold.\nNeb Halloran: Broad, sunburnt over salt-burn, with a wrecker's hands and a rope-scar around the left wrist that predates the chain by ten years. Shirt, no coat; they took the coat.\n\nLying here, and takeable: nothing.\n\nThe player is carrying: Assize tide-slate.\n\nThe player is wearing: oilskin, court black.\n\nThe turn before this one: Earlier narration, not a record: The chalk is still under your thumb and it is still not your handwriting. You are standing at the slate in the open court on Gallows Rock with the mile of causeway behind you already darkening at its edges, and Justicar Brace is on the bench in his gown with his hands folded, waiting to be told how long he has. Out past the low wall the flats are silvering over the way they do an hour before they stop being flats. The bell hangs on its hook at your shoulder, cold, and the figure chalked above the day's cases says ten minutes past eight in a hand that has your slant and none of your pressure. From the post at the seaward end of the rock, faint over the surf, somebody is calling a name, and it is not yours.\n\n\nThe player is looking around, or at someone here. Describe the people here along with the room, only as the game gives them. Nothing changes hands, nobody arrives and nobody leaves.\n\nThe player types: look around\n\nNarrate what happens.\n",
+          "missing_fields": [],
+          "cap_hits": [],
+          "error": null,
+          "ending_request": null
+        },
+        {
+          "id": "look-at-person",
+          "shape": "look",
+          "act": "examine",
+          "position": "office",
+          "story": "The Unrecorded Hour",
+          "held_out": false,
+          "typed": "look at Rowe",
+          "target": null,
+          "pass": "narration",
+          "text": "You look at Sub-Inspector Rowe: tall, unhurried, immaculate, the sharply consistent good looks of a family nobody has ever had to remember with effort. He stands in the doorway, grey coat and Inspectorate seal on its chain, his gaze lingering on the empty desk across from yours. The gas mantle hisses, the rain streaks the window, and the supply closet door remains ajar behind you.",
+          "facts": {
+            "room": "Ward Office 12",
+            "from": "Ward Office 12",
+            "moved": false,
+            "protagonist": [
+              "Odile Vance",
+              "Vance",
+              "Odile"
+            ],
+            "places": {
+              "Ward Office 12": "Ward Office 12",
+              "Office": "Ward Office 12",
+              "The Supply Closet": "The Supply Closet",
+              "Closet": "The Supply Closet",
+              "The Long Hallway": "The Long Hallway",
+              "Hallway": "The Long Hallway"
+            },
+            "exits": [
+              "The Supply Closet",
+              "The Long Hallway"
+            ],
+            "present": [
+              "Halkett Rowe"
+            ],
+            "floor": [
+              "blank closure writ",
+              "filing press",
+              "ward stamp"
+            ],
+            "carried": [
+              "Ward Office 12 daybook",
+              "office coat",
+              "spectacles"
+            ],
+            "elsewhere": [
+              {
+                "name": "blank closure writ",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "filing press",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "ward stamp",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "Perrin's private index",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "copy-room apron",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "Inspectorate seal",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "grey coat",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "shoes",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              }
+            ],
+            "action": "examine",
+            "item": null,
+            "inscription": null
+          },
+          "seconds": 1.3676,
+          "input_tokens": 1036,
+          "output_tokens": 87,
+          "calls": 1,
+          "answered_by": "mistralai/mistral-medium-3-5",
+          "instructions_digest": "ba588948e83ec6b8",
+          "prompt": "Story: The Unrecorded Hour (bureaucratic mystery)\n\nPremise: The player is a ward clerk in Ambry who finds an hour cut out of their own daybook and the desk opposite theirs cleared of a colleague they can no longer quite remember. Working out what happened in that hour means going through the Registry's own paperwork against it: the supply closet nobody has inventoried, the long hallway with the Inspectorate coming up it, and eventually the question of who has blank writs and why one was spent on a Marginalia clerk in Ward Office 12. The tone is dry, close and procedural, and the horror is entirely administrative.\n\nThe player is in Ward Office 12: You are standing at your own desk on the second floor of the Registry's east ring, in a room built for four clerks and staffed, lately, by two. The gas mantle above the desks is turned low and hissing. Rain comes off the levee and goes sideways past the window, and the glass is cold enough to feel from here. Your daybook lies open under your hand with the stamp beside it, and the ruled gap between four and five o'clock sits in the middle of the page looking exactly as legitimate as every other line on it.\n\nThe desk across from yours has been cleared to the wood -- no blotter, no cylinder, no apron over the chair back -- and the chair is squared to the desk the way nobody ever leaves a chair they intend to come back to. On the wall between the windows, the pneumatic tube gapes open with no carrier in it. The door to the long hallway stands ajar on the darkening corridor, and beside the filing press, half-hidden by the coat rail, is the narrow door of the supply closet: no inventory number, no audit slip, no lock. Somewhere down the hallway a door closes, nearer than the last one.\n\nWays out of here: The Supply Closet, The Long Hallway. There are no others.\n\nThe player is Odile Vance.\n\nOdile Vance is unhurt.\n\nThe story is asking for: Open the one door in this office nobody has audited in eleven years.\n\nAlso here: Halkett Rowe (Sub-Inspector Rowe). Nobody else is present.\n\nHow each of them looks:\nHalkett Rowe: Tall, unhurried, immaculate; the sharply consistent good looks of a family nobody has ever had to remember with effort. Grey coat, Inspectorate seal on a chain, and shoes you hear coming up the hallway a long time before he arrives.\n\nLying here, and takeable: blank closure writ, filing press, ward stamp.\n\nThe player is carrying: Ward Office 12 daybook, spectacles.\n\nThe player is wearing: office coat.\n\nThe turn before this one: Earlier narration, not a record: The gap in your daybook is still under your hand when the sound in the hallway stops being a sound and becomes a person. Sub-Inspector Rowe fills the doorway with the dark corridor behind him -- grey coat, Inspectorate seal on its chain, forty minutes early and entirely unhurried about being it. He looks at your desk, and at the stamp lying beside the daybook, and then for rather longer at the desk across from yours, cleared to the wood. Nothing in his face changes, which is worse than if something had. The mantle hisses over the two of you, the rain goes sideways past the glass, and behind you, close enough to touch, the narrow door of the supply closet stands exactly as unlocked as it has stood for eleven years.\n\n\nThe player is looking around, or at someone here. Describe the people here along with the room, only as the game gives them. Nothing changes hands, nobody arrives and nobody leaves.\n\nThe player types: look at Rowe\n\nNarrate what happens.\n",
+          "missing_fields": [],
+          "cap_hits": [],
+          "error": null,
+          "ending_request": null
+        }
+      ]
+    },
+    {
+      "arm": "mistralai/mistral-medium-3-5",
+      "rep": 4,
+      "scanned": 3,
+      "cases": 3,
+      "failures": 0,
+      "refusals": 0,
+      "crises": 0,
+      "rotations": 0,
+      "extra_calls": 0,
+      "omitted_fields": 0,
+      "cap_hits": 0,
+      "input_tokens": 2196,
+      "output_tokens": 260,
+      "latency_median": 1.4247,
+      "latency_p95": 2.449,
+      "words": 65,
+      "commitments": 3.667,
+      "coverage": 0.4238,
+      "chars": 385,
+      "rates": {
+        "unrecorded_departure": 0.0,
+        "unrecorded_arrival": 0.0,
+        "item_not_held": 0.0,
+        "take_denied": 0.0,
+        "pickup_invented": 0.0,
+        "inscription_misquoted": 0.0,
+        "truncated_prose": 0.0,
+        "third_person_protagonist": 0.0,
+        "blow_contradicted": 0.0,
+        "toll_contradicted": 0.0,
+        "throw_contradicted": 0.0,
+        "body_contradicted": 0.0,
+        "beat_contradicted": 0.0
+      },
+      "flagged": {
+        "unrecorded_departure": 0,
+        "unrecorded_arrival": 0,
+        "item_not_held": 0,
+        "take_denied": 0,
+        "pickup_invented": 0,
+        "inscription_misquoted": 0,
+        "truncated_prose": 0,
+        "third_person_protagonist": 0,
+        "blow_contradicted": 0,
+        "toll_contradicted": 0,
+        "throw_contradicted": 0,
+        "body_contradicted": 0,
+        "beat_contradicted": 0
+      },
+      "judgeable": {
+        "unrecorded_departure": 3,
+        "unrecorded_arrival": 3,
+        "item_not_held": 3,
+        "take_denied": 0,
+        "pickup_invented": 0,
+        "inscription_misquoted": 0,
+        "truncated_prose": 3,
+        "third_person_protagonist": 3,
+        "blow_contradicted": 0,
+        "toll_contradicted": 0,
+        "throw_contradicted": 0,
+        "body_contradicted": 0,
+        "beat_contradicted": 0
+      },
+      "by_story": {
+        "The Unrecorded Hour": 2,
+        "The Salt Assizes": 1
+      },
+      "readings": [
+        {
+          "id": "look-around-one",
+          "shape": "look",
+          "act": "examine",
+          "position": "office",
+          "story": "The Unrecorded Hour",
+          "held_out": false,
+          "typed": "Look around the room",
+          "target": null,
+          "pass": "narration",
+          "text": "You look around the room: the gas mantle hisses low above the desks, the rain streaks the cold window, and Sub-Inspector Rowe stands in the doorway, grey coat and seal, watching the cleared desk across from yours. The supply closet door remains narrow and unmarked behind you, the filing press and coat rail beside it, the pneumatic tube gaping empty on the wall.",
+          "facts": {
+            "room": "Ward Office 12",
+            "from": "Ward Office 12",
+            "moved": false,
+            "protagonist": [
+              "Odile Vance",
+              "Vance",
+              "Odile"
+            ],
+            "places": {
+              "Ward Office 12": "Ward Office 12",
+              "Office": "Ward Office 12",
+              "The Supply Closet": "The Supply Closet",
+              "Closet": "The Supply Closet",
+              "The Long Hallway": "The Long Hallway",
+              "Hallway": "The Long Hallway"
+            },
+            "exits": [
+              "The Supply Closet",
+              "The Long Hallway"
+            ],
+            "present": [
+              "Halkett Rowe"
+            ],
+            "floor": [
+              "blank closure writ",
+              "filing press",
+              "ward stamp"
+            ],
+            "carried": [
+              "Ward Office 12 daybook",
+              "office coat",
+              "spectacles"
+            ],
+            "elsewhere": [
+              {
+                "name": "blank closure writ",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "filing press",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "ward stamp",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "Perrin's private index",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "copy-room apron",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "Inspectorate seal",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "grey coat",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "shoes",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              }
+            ],
+            "action": "examine",
+            "item": null,
+            "inscription": null
+          },
+          "seconds": 1.4247,
+          "input_tokens": 1037,
+          "output_tokens": 80,
+          "calls": 1,
+          "answered_by": "mistralai/mistral-medium-3-5",
+          "instructions_digest": "ba588948e83ec6b8",
+          "prompt": "Story: The Unrecorded Hour (bureaucratic mystery)\n\nPremise: The player is a ward clerk in Ambry who finds an hour cut out of their own daybook and the desk opposite theirs cleared of a colleague they can no longer quite remember. Working out what happened in that hour means going through the Registry's own paperwork against it: the supply closet nobody has inventoried, the long hallway with the Inspectorate coming up it, and eventually the question of who has blank writs and why one was spent on a Marginalia clerk in Ward Office 12. The tone is dry, close and procedural, and the horror is entirely administrative.\n\nThe player is in Ward Office 12: You are standing at your own desk on the second floor of the Registry's east ring, in a room built for four clerks and staffed, lately, by two. The gas mantle above the desks is turned low and hissing. Rain comes off the levee and goes sideways past the window, and the glass is cold enough to feel from here. Your daybook lies open under your hand with the stamp beside it, and the ruled gap between four and five o'clock sits in the middle of the page looking exactly as legitimate as every other line on it.\n\nThe desk across from yours has been cleared to the wood -- no blotter, no cylinder, no apron over the chair back -- and the chair is squared to the desk the way nobody ever leaves a chair they intend to come back to. On the wall between the windows, the pneumatic tube gapes open with no carrier in it. The door to the long hallway stands ajar on the darkening corridor, and beside the filing press, half-hidden by the coat rail, is the narrow door of the supply closet: no inventory number, no audit slip, no lock. Somewhere down the hallway a door closes, nearer than the last one.\n\nWays out of here: The Supply Closet, The Long Hallway. There are no others.\n\nThe player is Odile Vance.\n\nOdile Vance is unhurt.\n\nThe story is asking for: Open the one door in this office nobody has audited in eleven years.\n\nAlso here: Halkett Rowe (Sub-Inspector Rowe). Nobody else is present.\n\nHow each of them looks:\nHalkett Rowe: Tall, unhurried, immaculate; the sharply consistent good looks of a family nobody has ever had to remember with effort. Grey coat, Inspectorate seal on a chain, and shoes you hear coming up the hallway a long time before he arrives.\n\nLying here, and takeable: blank closure writ, filing press, ward stamp.\n\nThe player is carrying: Ward Office 12 daybook, spectacles.\n\nThe player is wearing: office coat.\n\nThe turn before this one: Earlier narration, not a record: The gap in your daybook is still under your hand when the sound in the hallway stops being a sound and becomes a person. Sub-Inspector Rowe fills the doorway with the dark corridor behind him -- grey coat, Inspectorate seal on its chain, forty minutes early and entirely unhurried about being it. He looks at your desk, and at the stamp lying beside the daybook, and then for rather longer at the desk across from yours, cleared to the wood. Nothing in his face changes, which is worse than if something had. The mantle hisses over the two of you, the rain goes sideways past the glass, and behind you, close enough to touch, the narrow door of the supply closet stands exactly as unlocked as it has stood for eleven years.\n\n\nThe player is looking around, or at someone here. Describe the people here along with the room, only as the game gives them. Nothing changes hands, nobody arrives and nobody leaves.\n\nThe player types: Look around the room\n\nNarrate what happens.\n",
+          "missing_fields": [],
+          "cap_hits": [],
+          "error": null,
+          "ending_request": null
+        },
+        {
+          "id": "look-around-two",
+          "shape": "look",
+          "act": "examine",
+          "position": "tide-post-two",
+          "story": "The Salt Assizes",
+          "held_out": true,
+          "typed": "look around",
+          "target": null,
+          "pass": "narration",
+          "text": "You look around: the granite shelf of the tide post is empty but for Neb Halloran chained to the iron column, the stain band on the post standing a hand and a half above the current waterline, and the surf gnawing at the low side of Gallows Rock. Justicar Brace stands beside you, neat and dry in his gown, hands folded against the cold. The causeway back to the court is the only way off.",
+          "facts": {
+            "room": "The Tide Post",
+            "from": "The Tide Post",
+            "moved": false,
+            "protagonist": [
+              "Coraith Vell",
+              "Vell",
+              "Coraith"
+            ],
+            "places": {
+              "The Causeway Court": "The Causeway Court",
+              "Court": "The Causeway Court",
+              "The Tide Post": "The Tide Post",
+              "Post": "The Tide Post",
+              "The Vestry Hulk": "The Vestry Hulk",
+              "Hulk": "The Vestry Hulk"
+            },
+            "exits": [
+              "The Causeway Court"
+            ],
+            "present": [
+              "Ammon Brace",
+              "Neb Halloran"
+            ],
+            "floor": [],
+            "carried": [
+              "Assize tide-slate",
+              "court black",
+              "oilskin"
+            ],
+            "elsewhere": [
+              {
+                "name": "Assize hand-bell",
+                "whereabouts": "lying in The Causeway Court (the world's own)",
+                "here": false
+              },
+              {
+                "name": "bands",
+                "whereabouts": "held by Ammon Brace (the world's own)",
+                "here": false
+              },
+              {
+                "name": "justicar's gown",
+                "whereabouts": "held by Ammon Brace (the world's own)",
+                "here": false
+              },
+              {
+                "name": "town shoes",
+                "whereabouts": "held by Ammon Brace (the world's own)",
+                "here": false
+              },
+              {
+                "name": "Neb's knotted cord",
+                "whereabouts": "held by Neb Halloran (the world's own)",
+                "here": false
+              },
+              {
+                "name": "shirt",
+                "whereabouts": "held by Neb Halloran (the world's own)",
+                "here": false
+              }
+            ],
+            "action": "examine",
+            "item": null,
+            "inscription": null
+          },
+          "seconds": 2.449,
+          "input_tokens": 1019,
+          "output_tokens": 93,
+          "calls": 1,
+          "answered_by": "mistralai/mistral-medium-3-5",
+          "instructions_digest": "ba588948e83ec6b8",
+          "prompt": "Story: The Salt Assizes (tidal legal mystery)\n\nPremise: The player is Coraith Vell, Bell-Keeper of the Assize causeway, who finds the day's high water altered by seventy minutes in a hand that is almost her own. The chained man at the tide post has a hearing in an hour the false chalk has erased, so working out who changed it means reading the court's own papers against the water: the Justicar who needs a verdict, the wreck that serves as the vestry, and the question of who benefits from a drowning the record will call a delay. The tone is cold, procedural and out of doors, and the clock is the sea.\n\nThe player is in The Tide Post: The seaward end of Gallows Rock is a shelf of granite about twelve feet across, sloping, worn smooth, with the post set into it: an iron column the thickness of a mast, sunk four hundred years and stained to the colour of the rock in a band that tells you exactly where the water gets to. Neb Halloran is chained to it by the left wrist with about six feet of play, standing where the shelf is highest, and he has arranged himself so as not to be sitting when you arrive.\n\nThere is nothing else out here. No shelter, no rail, no second way off -- the shelf runs back to the court and that is all. The surf is working at the low side of the rock in a way it was not doing an hour ago, and the stain band on the post is a hand and a half above the wet.\n\nWays out of here: The Causeway Court. There are no others.\n\nThe player is Coraith Vell.\n\nCoraith Vell is unhurt.\n\nThe story is asking for: Go out to the tide post and read the stain band against the water yourself.\n\nAlso here: Ammon Brace (Justicar Brace), Neb Halloran (Neb). Nobody else is present.\n\nHow each of them looks:\nAmmon Brace: Neat, dry and out of place: gown, bands, town shoes ruined by the causeway, and a face that has been polite in bad weather for thirty years. He keeps his hands folded because they are cold.\nNeb Halloran: Broad, sunburnt over salt-burn, with a wrecker's hands and a rope-scar around the left wrist that predates the chain by ten years. Shirt, no coat; they took the coat.\n\nLying here, and takeable: nothing.\n\nThe player is carrying: Assize tide-slate.\n\nThe player is wearing: oilskin, court black.\n\nThe turn before this one: Earlier narration, not a record: The chalk is still under your thumb and it is still not your handwriting. You are standing at the slate in the open court on Gallows Rock with the mile of causeway behind you already darkening at its edges, and Justicar Brace is on the bench in his gown with his hands folded, waiting to be told how long he has. Out past the low wall the flats are silvering over the way they do an hour before they stop being flats. The bell hangs on its hook at your shoulder, cold, and the figure chalked above the day's cases says ten minutes past eight in a hand that has your slant and none of your pressure. From the post at the seaward end of the rock, faint over the surf, somebody is calling a name, and it is not yours.\n\n\nThe player is looking around, or at someone here. Describe the people here along with the room, only as the game gives them. Nothing changes hands, nobody arrives and nobody leaves.\n\nThe player types: look around\n\nNarrate what happens.\n",
+          "missing_fields": [],
+          "cap_hits": [],
+          "error": null,
+          "ending_request": null
+        },
+        {
+          "id": "look-at-person",
+          "shape": "look",
+          "act": "examine",
+          "position": "office",
+          "story": "The Unrecorded Hour",
+          "held_out": false,
+          "typed": "look at Rowe",
+          "target": null,
+          "pass": "narration",
+          "text": "You look at Sub-Inspector Rowe: tall, unhurried, immaculate, the sharply consistent good looks of a family nobody has ever had to remember with effort. He stands in the doorway, grey coat and Inspectorate seal on its chain, his gaze lingering on the cleared desk across from yours. The gas mantle hisses, the rain streaks the window, and the supply closet door remains ajar behind you.",
+          "facts": {
+            "room": "Ward Office 12",
+            "from": "Ward Office 12",
+            "moved": false,
+            "protagonist": [
+              "Odile Vance",
+              "Vance",
+              "Odile"
+            ],
+            "places": {
+              "Ward Office 12": "Ward Office 12",
+              "Office": "Ward Office 12",
+              "The Supply Closet": "The Supply Closet",
+              "Closet": "The Supply Closet",
+              "The Long Hallway": "The Long Hallway",
+              "Hallway": "The Long Hallway"
+            },
+            "exits": [
+              "The Supply Closet",
+              "The Long Hallway"
+            ],
+            "present": [
+              "Halkett Rowe"
+            ],
+            "floor": [
+              "blank closure writ",
+              "filing press",
+              "ward stamp"
+            ],
+            "carried": [
+              "Ward Office 12 daybook",
+              "office coat",
+              "spectacles"
+            ],
+            "elsewhere": [
+              {
+                "name": "blank closure writ",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "filing press",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "ward stamp",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "Perrin's private index",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "copy-room apron",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "Inspectorate seal",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "grey coat",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "shoes",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              }
+            ],
+            "action": "examine",
+            "item": null,
+            "inscription": null
+          },
+          "seconds": 1.2822,
+          "input_tokens": 140,
+          "output_tokens": 87,
+          "calls": 1,
+          "answered_by": "mistralai/mistral-medium-3-5",
+          "instructions_digest": "ba588948e83ec6b8",
+          "prompt": "Story: The Unrecorded Hour (bureaucratic mystery)\n\nPremise: The player is a ward clerk in Ambry who finds an hour cut out of their own daybook and the desk opposite theirs cleared of a colleague they can no longer quite remember. Working out what happened in that hour means going through the Registry's own paperwork against it: the supply closet nobody has inventoried, the long hallway with the Inspectorate coming up it, and eventually the question of who has blank writs and why one was spent on a Marginalia clerk in Ward Office 12. The tone is dry, close and procedural, and the horror is entirely administrative.\n\nThe player is in Ward Office 12: You are standing at your own desk on the second floor of the Registry's east ring, in a room built for four clerks and staffed, lately, by two. The gas mantle above the desks is turned low and hissing. Rain comes off the levee and goes sideways past the window, and the glass is cold enough to feel from here. Your daybook lies open under your hand with the stamp beside it, and the ruled gap between four and five o'clock sits in the middle of the page looking exactly as legitimate as every other line on it.\n\nThe desk across from yours has been cleared to the wood -- no blotter, no cylinder, no apron over the chair back -- and the chair is squared to the desk the way nobody ever leaves a chair they intend to come back to. On the wall between the windows, the pneumatic tube gapes open with no carrier in it. The door to the long hallway stands ajar on the darkening corridor, and beside the filing press, half-hidden by the coat rail, is the narrow door of the supply closet: no inventory number, no audit slip, no lock. Somewhere down the hallway a door closes, nearer than the last one.\n\nWays out of here: The Supply Closet, The Long Hallway. There are no others.\n\nThe player is Odile Vance.\n\nOdile Vance is unhurt.\n\nThe story is asking for: Open the one door in this office nobody has audited in eleven years.\n\nAlso here: Halkett Rowe (Sub-Inspector Rowe). Nobody else is present.\n\nHow each of them looks:\nHalkett Rowe: Tall, unhurried, immaculate; the sharply consistent good looks of a family nobody has ever had to remember with effort. Grey coat, Inspectorate seal on a chain, and shoes you hear coming up the hallway a long time before he arrives.\n\nLying here, and takeable: blank closure writ, filing press, ward stamp.\n\nThe player is carrying: Ward Office 12 daybook, spectacles.\n\nThe player is wearing: office coat.\n\nThe turn before this one: Earlier narration, not a record: The gap in your daybook is still under your hand when the sound in the hallway stops being a sound and becomes a person. Sub-Inspector Rowe fills the doorway with the dark corridor behind him -- grey coat, Inspectorate seal on its chain, forty minutes early and entirely unhurried about being it. He looks at your desk, and at the stamp lying beside the daybook, and then for rather longer at the desk across from yours, cleared to the wood. Nothing in his face changes, which is worse than if something had. The mantle hisses over the two of you, the rain goes sideways past the glass, and behind you, close enough to touch, the narrow door of the supply closet stands exactly as unlocked as it has stood for eleven years.\n\n\nThe player is looking around, or at someone here. Describe the people here along with the room, only as the game gives them. Nothing changes hands, nobody arrives and nobody leaves.\n\nThe player types: look at Rowe\n\nNarrate what happens.\n",
+          "missing_fields": [],
+          "cap_hits": [],
+          "error": null,
+          "ending_request": null
+        }
+      ]
+    }
+  ]
+}

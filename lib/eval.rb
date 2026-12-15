@@ -202,6 +202,13 @@ module Eval
     db/eval/prompt-reaction-2026-12-14-fidelity/prompt.json
     db/eval/prompt-reaction-2026-12-14-fidelity/receipts.json
     db/eval/prompt-reaction-2026-12-14-fidelity/README.md
+    test/fixtures/files/prompt_look_corpus.yml
+    test/lib/eval/prompt/look_kept_set_test.rb
+    db/eval/prompt-look-2026-12-15-before/prompt.json
+    db/eval/prompt-look-2026-12-15-before/receipts.json
+    db/eval/prompt-look-2026-12-15/prompt.json
+    db/eval/prompt-look-2026-12-15/receipts.json
+    db/eval/prompt-look-2026-12-15/README.md
     db/eval/classifier-2026-09-10/classifier.json
     db/eval/classifier-2026-09-10/receipts.json
     db/eval/classifier-2026-09-10/offline.json
