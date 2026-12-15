@@ -1312,6 +1312,15 @@ bin/rails runner 'Eval::Prompt::Result.load(Eval.root.join("my-set")) \
 
 ### Current kept sets and historical comparisons
 
+**The opt-in prose route's model has its own main baseline.**
+`prompt-2026-12-14-claude-haiku` is the main corpus on
+`claude_hub:claude-haiku-5-5` (`ProseRoute`), on the same prompt version as
+`prompt-2026-12-14-fidelity`. It is the set a prompt change is judged against
+only for a copy that turns the route on; the shipped model's baselines below
+are unchanged. Against Mistral, `item_not_held` and
+`third_person_protagonist` read REAL and worse, and the prose is about five
+times as long. Its README has the reading and the arrival caveat.
+
 **The narrator's fidelity wording, and eight sets bought again on the
 shipped model.** The owner approved wording for the narrator (2026-12-14):
 - the system message asks for no more than what happened needs, and says
