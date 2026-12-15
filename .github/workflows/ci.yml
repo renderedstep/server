@@ -115,6 +115,10 @@ jobs:
         working-directory: ext/renderedstep
         run: cargo fmt --check && cargo clippy --release --locked -- -D warnings
 
+      - name: Test the extension's own Rust (offline, against stand-in transports)
+        working-directory: ext/renderedstep
+        run: cargo test --release --locked
+
       - name: Build the extension
         run: bin/rails engine:build
 

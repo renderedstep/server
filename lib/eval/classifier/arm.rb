@@ -59,8 +59,18 @@
 # the transport as a cascade arm's suffix does -- but it never asks a chat
 # model, so it needs no chat key and its rotation is pinned empty like a
 # pointer arm's.
+#
+# `claude_hub:<model>` IS A CLAUDE MODEL THROUGH THE OWNER'S LOCAL HUB, the way
+# the opt-in prose route reaches it in play (`ProseRoute`): `BaseAgent` on the
+# `claude_hub` provider (config/initializers/ruby_llm.rb), which sends
+# `ProseRoute::BODY` -- thinking off, the cap -- on every request, so the bench
+# measures what a player on that route would be sent. It needs
+# `TA_PROSE_HUB_KEY` and no OpenRouter key, and it is paid for in subscription
+# quota rather than dollars, so it is unpriced here rather than priced as the
+# API would charge. Its id keeps the prefix, so its sets never read as an
+# OpenRouter model's.
 class Eval::Classifier::Arm
-  PROVIDERS = %i[openrouter ollama pointer jev].freeze
+  PROVIDERS = %i[openrouter ollama pointer jev claude_hub].freeze
 
   # The spec, and model name, of Jev alone.
   JEV = "jev".freeze
@@ -232,7 +242,7 @@ class Eval::Classifier::Arm
   # otherwise be one row in a cross-model table -- an arm with the thinking off
   # keeps that in the label too, and a tool-shaped arm keeps its suffix, all for
   # the same reason: each is a different measurement of the same model.
-  def id = [ local? ? "#{provider}:#{model}" : model, shape_suffix, system_one_suffix,
+  def id = [ local? || hub? ? "#{provider}:#{model}" : model, shape_suffix, system_one_suffix,
              thinking_off? ? NOTHINK_SUFFIX : nil, precision == "int8" ? INT8_SUFFIX : nil ]
              .compact.join
 
@@ -265,6 +275,16 @@ class Eval::Classifier::Arm
   def pointer? = provider == :pointer
 
   def jev? = provider == :jev
+
+  def hub? = provider == :claude_hub
+
+  # The variable a chat arm's calls need: the hub's key for a `claude_hub` arm,
+  # OpenRouter's for any other hosted one, nothing for a local one.
+  def chat_credential_variable
+    if hub? then ProseRoute::KEY_VARIABLE
+    elsif !local? then SystemOneAgent::OPENROUTER_API_KEY_VARIABLE
+    end
+  end
 
   # Whether this arm's lines go through the cascade whatever the bench was
   # told: a pinned transport implies it, and a pointer arm and Jev alone are
@@ -303,8 +323,9 @@ class Eval::Classifier::Arm
   # WHAT IT COSTS PER CALL. A local model costs nothing -- it is the captain's
   # own hardware and his own electricity -- and saying "unpriced" for it would
   # read as "we do not know". Priced off the registry for a hosted one, the same
-  # way `Eval::Cost` prices a sweep.
-  def price = local? ? Eval::Cost::UNKNOWN : Eval::Cost.price(model)
+  # way `Eval::Cost` prices a sweep. A `claude_hub` arm is unpriced: it spends
+  # subscription quota, which no registry price describes.
+  def price = local? || hub? ? Eval::Cost::UNKNOWN : Eval::Cost.price(model)
 
   def free? = local?
 

@@ -29,6 +29,20 @@ class Eval::Classifier::ArmTest < ActiveSupport::TestCase
     assert_equal "ollama:qwen3:8b", arm.id, "a local arm keeps its provider in the label, or two rows collapse"
   end
 
+  # THE PROSE ROUTE'S MODEL ON THE BENCH: the hub's provider, the hub's key,
+  # unpriced quota, and a label no OpenRouter set can share.
+  test "a claude_hub spec is the hub's provider, needs the hub's key, and keeps its prefix" do
+    arm = Eval::Classifier::Arm.parse("claude_hub:claude-haiku-5-5")
+
+    assert_equal [ :claude_hub, "claude-haiku-5-5", "claude_hub:claude-haiku-5-5" ], [ arm.provider, arm.model, arm.id ]
+    assert_equal({ provider: :claude_hub, model: "claude-haiku-5-5", assume_model_exists: true }, arm.model_options)
+    assert_equal "TA_PROSE_HUB_KEY", arm.chat_credential_variable
+    assert_equal Eval::Cost::UNKNOWN, arm.price
+    assert_not_predicate arm, :local?
+    assert_equal "OPENROUTER_API_KEY", Eval::Classifier::Arm.parse("minimax/minimax-m3").chat_credential_variable
+    assert_nil Eval::Classifier::Arm.parse("ollama:qwen3:8b").chat_credential_variable
+  end
+
   test "the model options are the ones BaseAgent understands, assume_model_exists and all" do
     assert_equal({ provider: :ollama, model: "gemma3:12b", assume_model_exists: true },
                  Eval::Classifier::Arm.parse("ollama:gemma3:12b").model_options)

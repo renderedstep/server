@@ -582,10 +582,14 @@ namespace :eval do
       result
     end
 
+    # Each hosted arm's own key: OpenRouter's, or the hub's for a
+    # `claude_hub:` arm, which needs no OpenRouter key at all.
     def abort_without_a_key(arms)
-      if arms.any? { |arm| !arm.local? } && ENV["OPENROUTER_API_KEY"].blank?
-        abort "OPENROUTER_API_KEY is not set and #{arms.reject(&:local?).map(&:id).join(", ")} " \
-              "#{arms.reject(&:local?).one? ? "is" : "are"} hosted. Score a stored set instead, " \
+      arms.group_by(&:chat_credential_variable).each do |variable, needing|
+        next if variable.nil? || ENV[variable].present?
+
+        abort "#{variable} is not set and #{needing.map(&:id).join(", ")} " \
+              "#{needing.one? ? "is" : "are"} hosted. Score a stored set instead, " \
               "which needs nothing: `rake eval:prompt_score SET=<name>`."
       end
       abort "The bench must not run in the test environment." if Rails.env.test?

@@ -1148,7 +1148,7 @@ rake eval:prompt_board                  # every stored set as one table
 | knob | what it does |
 | --- | --- |
 | `REPS=4` | repetitions. **Four is the default because four is `Eval::Noise::MIN_RUNS`** — a run taken at the default can actually be judged later |
-| `MODELS=a,b` | **the arm selector**, `Eval::Classifier::Arm` and not a second one. Defaults to ONE model — `BaseAgent::REMOTE_MODEL_IDS.first`, which is what a player's turn is written by — because a prompt change is judged on the model that ships |
+| `MODELS=a,b` | **the arm selector**, `Eval::Classifier::Arm` and not a second one. Defaults to ONE model — `BaseAgent::REMOTE_MODEL_IDS.first`, which is what a player's turn is written by — because a prompt change is judged on the model that ships. `claude_hub:claude-haiku-5-5` is the opt-in prose route's model (`ProseRoute`), sent as play sends it; it needs `TA_PROSE_HUB_KEY`, no OpenRouter key, and spends quota rather than dollars |
 | `SET=name` | where the numbers land (`tmp/eval/<set>/prompt.json`). Defaults to a timestamp |
 | `SAMPLE=12` | how many flagged cases the board prints in full |
 | `YES=1` | spend past the $1.00 ceiling |

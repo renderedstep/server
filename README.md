@@ -695,6 +695,16 @@ weights' digest, and no key reaches it. The local
 rotation (`TA_LOCAL_MODELS`) is not the engine's, so it never reaches a turn.
 `app/models/playthrough/rust_engine.rb` says all of this at the source.
 
+**The prose route is opt-in and off by default.** With `TA_PROSE_ROUTE=hub`, a
+turn's streamed prose (the narration, the ending and talk's narrator pass) is
+asked first of a Claude model (`TA_PROSE_MODEL`, default `claude-haiku-5-5`)
+through the owner's local Claude hub (`TA_PROSE_HUB_URL`, with its key in
+`TA_PROSE_HUB_KEY`), with thinking off and an output cap. Every other call
+stays where it was, and the OpenRouter rotation stands behind the Claude
+model. Turn it on only once a Claude baseline exists
+(`bin/rails eval:prompt MODELS=claude_hub:claude-haiku-5-5`).
+`app/models/prose_route.rb` and `ext/renderedstep/src/prose.rs` say how.
+
 **The engine owns behaviour.** The goldens a Rust walk is held to
 (`test/engine_parity/<script>.json`) are the engine's own: its parity binary
 writes them, and a change to a rule rewrites them there as a reviewed diff. This

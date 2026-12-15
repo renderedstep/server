@@ -50,6 +50,10 @@ ENV["RAILS_ENV"] ||= "test"
 #   WRITING_MODE               `WritingMode.on?`: `off` takes the game the player
 #                              narrates off Play and 404s a request for one.
 #                              WritingModeTest sets it itself.
+#   TA_PROSE_ROUTE             `ProseRoute`: on, a live models document sends the
+#   TA_PROSE_MODEL             turn's prose to the owner's Claude hub. Tests set
+#   TA_PROSE_HUB_URL           them themselves, against a stand-in hub.
+#   TA_PROSE_HUB_KEY
 #
 # It takes TWO passes, and the second one is not belt-and-braces. `dotenv-rails`
 # is in the `:development, :test` group, so it loads `.env` while
@@ -68,7 +72,7 @@ declare_environment = lambda do
     OPENROUTER_API_KEY OPENROUTER_MODEL TA_DEBUG_VIEW
     TA_CHAT_KEEP_TURNS TA_CHAT_HISTORY_EXCHANGES TYPESAFE_API_KEY RELAY_OPENROUTER_API_KEY
     POINTER_CLASSIFIER_URL POINTER_CLASSIFIER_WEIGHTS POINTER_CLASSIFIER_PYTHON ERRORS_COMMAND
-    SINGLE_STORY WRITING_MODE
+    SINGLE_STORY WRITING_MODE TA_PROSE_ROUTE TA_PROSE_MODEL TA_PROSE_HUB_URL TA_PROSE_HUB_KEY
   ].each { |key| ENV.delete(key) }
 end
 

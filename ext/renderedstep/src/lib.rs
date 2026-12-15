@@ -61,6 +61,8 @@ use std::panic::{self, AssertUnwindSafe};
 use std::path::Path;
 use std::ptr;
 
+mod prose;
+
 #[magnus::init]
 fn init(ruby: &Ruby) -> Result<(), RubyError> {
     let module = ruby.define_module("RenderedStep")?;
@@ -689,7 +691,7 @@ fn submitted(
                 playthrough,
                 played,
                 token,
-                &mut live,
+                live.as_mut(),
                 deliver,
                 stop_after,
             );
@@ -724,7 +726,24 @@ fn play_one(
 /// The classifier is always the local reader's, set up or not: with no
 /// address a free-typed line is refused as the reader being down, and is
 /// never handed to the model call instead.
-fn live(config: &Value) -> Live {
+///
+/// With a `prose` route in the document (`TA_PROSE_ROUTE`), the turn's
+/// streamed prose is asked of the route's model and everything else of this
+/// `Live`, unchanged (`prose`).
+fn live(config: &Value) -> Box<dyn Models> {
+    let rest = rest_of_live(config);
+    match prose::Settings::read(&config["prose"]) {
+        Some(settings) => {
+            let route = rest.route().clone();
+            Box::new(prose::Prose::new(&settings, &route, rest))
+        }
+        None => Box::new(rest),
+    }
+}
+
+/// Every call a turn makes, or every call but its streamed prose when the
+/// prose route is on.
+fn rest_of_live(config: &Value) -> Live {
     let secret = |key: &str| {
         config[key]
             .as_str()

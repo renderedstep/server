@@ -550,6 +550,10 @@ module Playthrough::RustEngine
   # reader's reading refuses in `refused_lines` (`RefusedLine`), and is asked
   # only where `Playthrough::Debug.enabled?` says the person at the keyboard
   # is the one building the game: an invited player's words are never kept.
+  #
+  # `prose` is the opt-in Claude route for the turn's streamed prose
+  # (`ProseRoute`), nil -- and every call where it always was -- unless
+  # `TA_PROSE_ROUTE=hub`.
   def self.models
     live_models_guard&.call
     key = ENV[SystemOneAgent::OPENROUTER_API_KEY_VARIABLE].presence
@@ -559,7 +563,8 @@ module Playthrough::RustEngine
       system_one: if typesafe then "typesafe" elsif key then "decisions" else "off" end,
       typesafe_key: typesafe,
       classifier_endpoint: PointerClassifierAgent.endpoint, classifier_model: PointerClassifierAgent.model,
-      keep_refusals: Playthrough::Debug.enabled?
+      keep_refusals: Playthrough::Debug.enabled?,
+      prose: ProseRoute.document
     }.tap { |models| warn_reader_down(models) }
   end
 
