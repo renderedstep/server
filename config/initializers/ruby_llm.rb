@@ -7,10 +7,10 @@
 module RubyLLM
   module Providers
     class ClaudeHub < Provider
-      # The hub's chat completions, with `ProseRoute::BODY` on every request:
-      # the same thinking-off and cap the engine sends in play.
+      # The hub's chat completions, with `ProseRoute.body` on every request:
+      # the same effort and cap the engine sends in play.
       class ChatCompletions < Protocols::ChatCompletions
-        def render_payload(...) = super.merge(::ProseRoute::BODY)
+        def render_payload(...) = super.merge(::ProseRoute.body)
       end
 
       protocol :chat_completions, ChatCompletions

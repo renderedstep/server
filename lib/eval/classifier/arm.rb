@@ -63,7 +63,7 @@
 # `claude_hub:<model>` IS A CLAUDE MODEL THROUGH THE OWNER'S LOCAL HUB, the way
 # the opt-in prose route reaches it in play (`ProseRoute`): `BaseAgent` on the
 # `claude_hub` provider (config/initializers/ruby_llm.rb), which sends
-# `ProseRoute::BODY` -- thinking off, the cap -- on every request, so the bench
+# `ProseRoute.body` -- the effort (`TA_PROSE_EFFORT`), the cap -- on every request, so the bench
 # measures what a player on that route would be sent. It needs
 # `TA_PROSE_HUB_KEY` and no OpenRouter key, and it is paid for in subscription
 # quota rather than dollars, so it is unpriced here rather than priced as the

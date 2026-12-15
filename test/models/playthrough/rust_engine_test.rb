@@ -79,7 +79,7 @@ class Playthrough::RustEngineTest < ActiveSupport::TestCase
       models = Playthrough::RustEngine.models
       assert_equal [ "direct", "sk-or-test" ], models.values_at(:route, :key)
       assert_equal({ url: "http://127.0.0.1:8317/v1/chat/completions", key: "hub-test", model: "claude-haiku-5-5",
-                     body: ProseRoute::BODY }, models[:prose])
+                     body: { reasoning_effort: "none", max_tokens: ProseRoute::MAX_TOKENS } }, models[:prose])
     end
     with_env("OPENROUTER_API_KEY" => "sk-or-test", "TA_PROSE_HUB_KEY" => "hub-test") do
       assert_nil Playthrough::RustEngine.models[:prose], "a key alone turns nothing on"

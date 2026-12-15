@@ -4,9 +4,6 @@ require "test_helper"
 # hub (`RubyLLM::Providers::ClaudeHub`). The engine's half is held to its own
 # Rust tests and to `RustEngineExtensionTest`, against a stand-in hub.
 class ProseRouteTest < ActiveSupport::TestCase
-  NAMES = [ ProseRoute::ROUTE_VARIABLE, ProseRoute::MODEL_VARIABLE, ProseRoute::URL_VARIABLE,
-            ProseRoute::KEY_VARIABLE ].freeze
-
   def with_env(values)
     saved = ENV.to_h.slice(*values.keys)
     values.each { |key, value| value.nil? ? ENV.delete(key) : ENV[key] = value }
@@ -43,8 +40,20 @@ class ProseRouteTest < ActiveSupport::TestCase
     end
   end
 
+  # Sonnet 5.5 refuses `none` through the hub, so the effort is a setting, and
+  # one the hub does not read is refused rather than sent.
+  test "the effort is none unless TA_PROSE_EFFORT names one the hub reads" do
+    assert_equal({ reasoning_effort: "none", max_tokens: ProseRoute::MAX_TOKENS }, ProseRoute.body)
+    with_env("TA_PROSE_EFFORT" => "low") { assert_equal "low", ProseRoute.body[:reasoning_effort] }
+    with_env("TA_PROSE_EFFORT" => "off") do
+      error = assert_raises(ProseRoute::Unknown) { ProseRoute.body }
+      assert_equal "TA_PROSE_EFFORT=off is not an effort the hub reads: one of none, minimal, low, medium, high",
+                   error.message
+    end
+  end
+
   # THE BENCH'S DOOR: a `BaseAgent` call on the `claude_hub` provider posts to
-  # the hub with its key and `ProseRoute::BODY`, as play does.
+  # the hub with its key and `ProseRoute.body`, as play does.
   test "a BaseAgent call on the claude_hub provider carries the hub's key and the route's body" do
     posted = Queue.new
     hub = TCPServer.new("127.0.0.1", 0)
@@ -62,8 +71,9 @@ class ProseRouteTest < ActiveSupport::TestCase
       client.close
     end
 
-    with_env("TA_PROSE_HUB_URL" => "http://127.0.0.1:#{hub.addr[1]}/v1", "TA_PROSE_HUB_KEY" => "hub-test") do
-      agent = BaseAgent.new("Narrate.", model_options: [ { provider: :claude_hub, model: "claude-haiku-5-5",
+    with_env("TA_PROSE_HUB_URL" => "http://127.0.0.1:#{hub.addr[1]}/v1", "TA_PROSE_HUB_KEY" => "hub-test",
+             "TA_PROSE_EFFORT" => "low") do
+      agent = BaseAgent.new("Narrate.", model_options: [ { provider: :claude_hub, model: "claude-sonnet-5-5",
                                                            assume_model_exists: true } ])
       assert_equal "Grey light.", agent.ask("Where am I?").content
     end
@@ -71,7 +81,7 @@ class ProseRouteTest < ActiveSupport::TestCase
     request = posted.pop
     assert_equal "POST /v1/chat/completions", request[:line]
     assert_equal "Bearer hub-test", request[:authorization]
-    assert_equal [ "claude-haiku-5-5", "none", ProseRoute::MAX_TOKENS ],
+    assert_equal [ "claude-sonnet-5-5", "low", ProseRoute::MAX_TOKENS ],
                  request[:body].values_at("model", "reasoning_effort", "max_tokens")
   ensure
     answering&.kill

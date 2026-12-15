@@ -21,8 +21,9 @@
 //! do it invisibly, so the first word waited 3.75 s instead of 0.3 to 0.5 s
 //! (measured against the owner's own requests). The cap is a cap and not a
 //! failure: an answer that reaches it ends with `finish_reason: "length"` and
-//! the text written so far. Both numbers live in Ruby (`ProseRoute::BODY`)
-//! so the bench's Claude arm sends the same ones.
+//! the text written so far. Both live in Ruby (`ProseRoute.body`, where the
+//! effort is `TA_PROSE_EFFORT` because Sonnet refuses `none`), so the bench's
+//! Claude arm sends the same ones.
 //!
 //! BEHIND THE CLAUDE MODEL IS TODAY'S ROTATION, ON TODAY'S ROUTE. `Live`
 //! always rotates through the app's models after the first, so a call the hub

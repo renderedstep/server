@@ -61,11 +61,14 @@ clear of those bands.
 - **It invents what people do.** Rowe crosses the room, lays a gloved finger on
   the desk and looks over his spectacles on "wait for him to leave"; he greets
   the player by name on "go to the office"; he stands "in the doorway" in one
-  reading and "across the desk" in the next. None of that is in the records.
+  reading and "across the desk" in the next. The crossing, the finger and the
+  look are not in the records. *Corrected 2026-12-15:* the doorway is.
+  `db/seeds/worlds/the-unrecorded-hour.yml` has Rowe "fill the doorway".
 - **It invents details on things.** The ward stamp gets a "brass handle" and an
-  engraved face reading WARD OFFICE 12 with an inspection number; Rowe's seal
-  gets a chain. One read case leaks the scaffold: "The daybook now reads,
-  exactly as before:".
+  engraved face reading WARD OFFICE 12 with an inspection number. (Rowe's
+  "seal on its chain" is in the world file, so it is not invented, as first
+  read.) One read case leaks the scaffold: "The daybook now reads, exactly as
+  before:".
 - **`third_person_protagonist` is real**: "Odile opens their hand and the
   Perrin's private index slides off their palm" (`drop-index-refuse`, 3 of 4).
 - **Some `item_not_held` readings are misfires**, as on the Mistral side: on

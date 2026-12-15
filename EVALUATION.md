@@ -1148,7 +1148,7 @@ rake eval:prompt_board                  # every stored set as one table
 | knob | what it does |
 | --- | --- |
 | `REPS=4` | repetitions. **Four is the default because four is `Eval::Noise::MIN_RUNS`** — a run taken at the default can actually be judged later |
-| `MODELS=a,b` | **the arm selector**, `Eval::Classifier::Arm` and not a second one. Defaults to ONE model — `BaseAgent::REMOTE_MODEL_IDS.first`, which is what a player's turn is written by — because a prompt change is judged on the model that ships. `claude_hub:claude-haiku-5-5` is the opt-in prose route's model (`ProseRoute`), sent as play sends it; it needs `TA_PROSE_HUB_KEY`, no OpenRouter key, and spends quota rather than dollars |
+| `MODELS=a,b` | **the arm selector**, `Eval::Classifier::Arm` and not a second one. Defaults to ONE model — `BaseAgent::REMOTE_MODEL_IDS.first`, which is what a player's turn is written by — because a prompt change is judged on the model that ships. `claude_hub:claude-haiku-5-5` is the opt-in prose route's model (`ProseRoute`), sent as play sends it (`claude_hub:claude-sonnet-5-5` needs `TA_PROSE_EFFORT=low` too); it needs `TA_PROSE_HUB_KEY`, no OpenRouter key, and spends quota rather than dollars |
 | `SET=name` | where the numbers land (`tmp/eval/<set>/prompt.json`). Defaults to a timestamp |
 | `SAMPLE=12` | how many flagged cases the board prints in full |
 | `YES=1` | spend past the $1.00 ceiling |
@@ -1320,6 +1320,11 @@ only for a copy that turns the route on; the shipped model's baselines below
 are unchanged. Against Mistral, `item_not_held` and
 `third_person_protagonist` read REAL and worse, and the prose is about five
 times as long. Its README has the reading and the arrival caveat.
+`prompt-2026-12-15-claude-sonnet` is the same corpus on
+`claude_hub:claude-sonnet-5-5` with `TA_PROSE_EFFORT=low`, because the hub
+refuses `none` for that model. Against Haiku, `item_not_held` is REAL and
+better and the prose is shorter. Against Mistral, no check reads REAL and
+worse, but latency and arrival-call failures do.
 
 **The narrator's fidelity wording, and eight sets bought again on the
 shipped model.** The owner approved wording for the narrator (2026-12-14):
