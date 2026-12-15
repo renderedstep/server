@@ -1,0 +1,13 @@
+{
+  "model": "claude_hub:claude-haiku-5-5",
+  "calls": 360,
+  "input_tokens": null,
+  "output_tokens": 71621,
+  "input_per_million": null,
+  "output_per_million": null,
+  "actual_usd": 0.0,
+  "estimate_usd": 0.0,
+  "authorized_usd": 0.0,
+  "includes_warmup": false,
+  "note": "subscription quota through the owner's local Claude hub, not dollars; input tokens are not measured on this arm (RubyLLM records 1 per streamed hub call); this bench records no tokens for its one warm-up call"
+}

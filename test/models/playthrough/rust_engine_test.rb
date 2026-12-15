@@ -32,7 +32,7 @@ class Playthrough::RustEngineTest < ActiveSupport::TestCase
   end
 
   test "the model calls go where Ruby's go: the OpenRouter key as the Direct route" do
-    unread = { classifier_endpoint: nil, classifier_model: nil, keep_refusals: true }
+    unread = { classifier_endpoint: nil, classifier_model: nil, keep_refusals: true, prose: nil }
     Dir.mktmpdir do |nothing|
       with_env("POINTER_CLASSIFIER_WEIGHTS" => nothing) do
         with_env("OPENROUTER_API_KEY" => "sk-or-test", "TYPESAFE_API_KEY" => nil, "OPENROUTER_MODEL" => "some/model") do
@@ -72,6 +72,18 @@ class Playthrough::RustEngineTest < ActiveSupport::TestCase
     assert Playthrough::RustEngine.models[:keep_refusals], "local, so the builder's own"
     with_env("TA_DEBUG_VIEW" => "0") { assert_equal false, Playthrough::RustEngine.models[:keep_refusals] }
     with_env("TA_DEBUG_VIEW" => "1") { assert_equal true, Playthrough::RustEngine.models[:keep_refusals] }
+  end
+
+  test "the prose route is in the document only when it is on, beside the OpenRouter route it leaves alone" do
+    with_env("OPENROUTER_API_KEY" => "sk-or-test", "TA_PROSE_ROUTE" => "hub", "TA_PROSE_HUB_KEY" => "hub-test") do
+      models = Playthrough::RustEngine.models
+      assert_equal [ "direct", "sk-or-test" ], models.values_at(:route, :key)
+      assert_equal({ url: "http://127.0.0.1:8317/v1/chat/completions", key: "hub-test", model: "claude-haiku-5-5",
+                     body: { reasoning_effort: "none", max_tokens: ProseRoute::MAX_TOKENS } }, models[:prose])
+    end
+    with_env("OPENROUTER_API_KEY" => "sk-or-test", "TA_PROSE_HUB_KEY" => "hub-test") do
+      assert_nil Playthrough::RustEngine.models[:prose], "a key alone turns nothing on"
+    end
   end
 
   test "a model is configured exactly when the models document takes the Direct route" do

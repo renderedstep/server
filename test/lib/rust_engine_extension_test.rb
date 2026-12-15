@@ -206,6 +206,75 @@ class RustEngineExtensionTest < ActiveSupport::TestCase
     reader&.close
   end
 
+  # THE PROSE ROUTE (`ProseRoute`, ext/renderedstep/src/prose.rs), against a
+  # stand-in for the hub on a port the system picks: the narration of an inspect
+  # goes there with the hub's key, the route's model, the thinking off and the
+  # cap, streams back to the block, and is filed under the model that wrote
+  # it. With no OpenRouter key in the suite, nothing else could be asked.
+  test "with the prose route on, a turn's narration is the hub's, filed under its model" do
+    script = EngineSweep.scripts.find { |candidate| candidate.name == "a-thing-can-be-thrown" }
+    hub, posted, answering = prose_hub([ "The lamp ", "gutters." ])
+
+    Dir.mktmpdir do |directory|
+      file = File.join(directory, "prose.sqlite3")
+      EngineSweep::Parity.copy_database!(file)
+      EngineSweep::Parity::InProcess.new(:rust).on_file(file) do
+        walk = EngineSweep::Walk.new(script)
+        walk.prepare!
+        game = walk.game_of(script.steps.first.player)
+        chunks = []
+
+        answer = with_prose_route("http://127.0.0.1:#{hub.addr[1]}/v1") do
+          Playthrough::RustEngine.submit(game, "/inspect ward stamp", "prose") { |chunk| chunks << chunk }
+        end
+
+        assert_nil answer["error"], answer.inspect
+        assert_equal "The lamp gutters.", chunks.join
+        request = posted.pop
+        assert_equal "POST /v1/chat/completions", request[:line]
+        assert_equal "Bearer a-test-hub-key", request[:authorization]
+        assert_equal [ "claude-haiku-5-5", true, "none", ProseRoute::MAX_TOKENS ],
+                     request[:body].values_at("model", "stream", "reasoning_effort", "max_tokens")
+        assert posted.empty?, "the inspect asked nothing else"
+        assert_equal "claude-haiku-5-5", Chat.where(playthrough: game, purpose: "narration").sole.model_id_string
+      end
+    end
+  ensure
+    answering&.kill
+    hub&.close
+  end
+
+  # A look the narrator could not write is told in the engine's own words, as
+  # any failed narration is; the hub was the only thing asked.
+  test "a hub that refuses its key leaves the turn in the engine's own words, and asks nothing else" do
+    script = EngineSweep.scripts.find { |candidate| candidate.name == "a-thing-can-be-thrown" }
+    hub, posted, answering = prose_hub(nil)
+
+    Dir.mktmpdir do |directory|
+      file = File.join(directory, "refused.sqlite3")
+      EngineSweep::Parity.copy_database!(file)
+      EngineSweep::Parity::InProcess.new(:rust).on_file(file) do
+        walk = EngineSweep::Walk.new(script)
+        walk.prepare!
+        game = walk.game_of(script.steps.first.player)
+
+        answer = with_prose_route("http://127.0.0.1:#{hub.addr[1]}/v1") do
+          Playthrough::RustEngine.submit(game, "/inspect ward stamp", "refused")
+        end
+
+        assert_nil answer["error"], answer.inspect
+        scene = Scene.find(answer.dig("turned", "scene"))
+        assert scene.engine_fallback, "the narration failed, so the engine told it"
+        assert_match "ward stamp", scene.description
+        assert_equal "Bearer a-test-hub-key", posted.pop[:authorization]
+        assert posted.empty?, "nothing but the hub was asked"
+      end
+    end
+  ensure
+    answering&.kill
+    hub&.close
+  end
+
   # TWO COPIES OF SQLITE IN ONE PROCESS, the `sqlite3` gem's and the
   # extension's, on one file in write-ahead-log mode. The engine's connection
   # closing must leave the log to this process's own connection: a checkpoint
@@ -410,6 +479,53 @@ class RustEngineExtensionTest < ActiveSupport::TestCase
       items: Item.templates.where(location: story.locations).order(:id).pluck(:name, :x, :y),
       people: story.characters.reload.order(:id).pluck(:fullname, :x, :y)
     }
+  end
+
+  # A stand-in for the Claude hub: each request is kept (its request line, its
+  # bearer, its body) and answered with `chunks` as a chat completions stream,
+  # or with a 401 when there are none.
+  def prose_hub(chunks)
+    posted = Queue.new
+    hub = TCPServer.new("127.0.0.1", 0)
+    answering = Thread.new do
+      loop do
+        client = hub.accept
+        head = +""
+        head << client.gets until head.end_with?("\r\n\r\n")
+        posted << { line: head.lines.first.split[0, 2].join(" "), authorization: head[/^authorization: (.*?)\r$/i, 1],
+                    body: JSON.parse(client.read(head[/content-length: (\d+)/i, 1].to_i)) }
+        if chunks
+          events = chunks.map { |chunk| { choices: [ { delta: { content: chunk } } ] } } +
+                   [ { choices: [ { delta: {}, finish_reason: "stop" } ], usage: { prompt_tokens: 9, completion_tokens: 4 } } ]
+          stream = events.map { |event| "data: #{event.to_json}\n\n" }.join + "data: [DONE]\n\n"
+          client.write("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n#{stream}")
+        else
+          body = { error: { message: "no such key" } }.to_json
+          client.write("HTTP/1.1 401 Unauthorized\r\nContent-Type: application/json\r\n" \
+                       "Content-Length: #{body.bytesize}\r\nConnection: close\r\n\r\n#{body}")
+        end
+        client.close
+      end
+    end
+    [ hub, posted, answering ]
+  end
+
+  # The prose route on, at `url`, for a live models document the sweep's guard
+  # would refuse; the suite has no OpenRouter key, so the hub is all there is.
+  def with_prose_route(url)
+    names = [ ProseRoute::ROUTE_VARIABLE, ProseRoute::URL_VARIABLE, ProseRoute::KEY_VARIABLE, ProseRoute::MODEL_VARIABLE ]
+    saved = ENV.to_h.slice(*names)
+    guard = Playthrough::RustEngine.live_models_guard
+    Playthrough::RustEngine.live_models_guard = nil
+    ENV.update(ProseRoute::ROUTE_VARIABLE => ProseRoute::HUB, ProseRoute::URL_VARIABLE => url,
+               ProseRoute::KEY_VARIABLE => "a-test-hub-key")
+    ENV.delete(ProseRoute::MODEL_VARIABLE)
+    assert_not_predicate Playthrough::RustEngine, :model_configured?
+    yield
+  ensure
+    Playthrough::RustEngine.live_models_guard = guard
+    names.each { |name| ENV.delete(name) }
+    ENV.update(saved)
   end
 
   # A live models document, which the sweep's guard refuses: with no key in
