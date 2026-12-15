@@ -1,0 +1,13 @@
+{
+  "model": "mistralai/mistral-medium-3-5",
+  "calls": 12,
+  "input_tokens": 6944,
+  "output_tokens": 691,
+  "input_per_million": 1.5,
+  "output_per_million": 7.5,
+  "actual_usd": 0.0155985,
+  "estimate_usd": 0.053,
+  "authorized_usd": 1.2,
+  "includes_warmup": false,
+  "note": "this bench records no tokens for its one warm-up call, so it is not in these figures"
+}
