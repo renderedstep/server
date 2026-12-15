@@ -86,8 +86,16 @@ module Eval::Prompt
   # the narrator's reaction ask, which a turn played on a fixed reading never
   # sends. See `Eval::Prompt::Reaction`.
   REACTION_CORPUS = Rails.root.join("test/fixtures/files/prompt_reaction_corpus.yml")
+  # A LOOK AROUND THE ROOM, OR AT SOMEBODY IN IT, with people there, a
+  # seventh file: the engine tells a look how each person here looks, and the
+  # main corpus plays its "look around" as `other`, which is not a look.
+  LOOK_CORPUS = Rails.root.join("test/fixtures/files/prompt_look_corpus.yml")
+  # Its baseline, bought with the look's words, and judged against
+  # `prompt-look-2026-12-15-before` bought the same day on the engine before.
+  LOOK_BASELINE = "prompt-look-2026-12-15".freeze
   CORPORA = { "main" => CORPUS, "ending" => ENDING_CORPUS, "branches" => BRANCHES_CORPUS,
-              "speech" => SPEECH_CORPUS, "parts" => PARTS_CORPUS, "reaction" => REACTION_CORPUS }.freeze
+              "speech" => SPEECH_CORPUS, "parts" => PARTS_CORPUS, "reaction" => REACTION_CORPUS,
+              "look" => LOOK_CORPUS }.freeze
 
   # WHERE A STAGED WORLD IS READ FROM, IN ORDER, and the second root is what
   # makes an ending case possible at all.

@@ -1312,6 +1312,24 @@ bin/rails runner 'Eval::Prompt::Result.load(Eval.root.join("my-set")) \
 
 ### Current kept sets and historical comparisons
 
+**A look tells the people here as the world gives them** (approved by the
+owner, 2026-12-15). On a look around the room, or at somebody in it, the
+engine tells the narrator how each person here looks, in the world's words,
+and asks for them along with the room. This answers the owner's "Look around
+the room", which was told only the furniture with his mother standing there.
+Only the new look corpus plays such a turn, so it is the only corpus whose
+request identity moved. It was bought before and after on the same day and
+model:
+
+| Corpus | Before side | Current baseline |
+|---|---|---|
+| look (new) | `prompt-look-2026-12-15-before` | `prompt-look-2026-12-15` |
+
+Every check reads NOISE. The REAL figures are reported ones that come with the
+people being described: words 38 -> 60, and median latency 0.99s -> 1.32s.
+Before, a person present was left out of 7 of 8 look-around passages. After,
+every person was told in every passage. The README has the readings.
+
 **The opt-in prose route's model has its own main baseline.**
 `prompt-2026-12-14-claude-haiku` is the main corpus on
 `claude_hub:claude-haiku-5-5` (`ProseRoute`), on the same prompt version as
@@ -1324,7 +1342,8 @@ times as long. Its README has the reading and the arrival caveat.
 `claude_hub:claude-sonnet-5-5` with `TA_PROSE_EFFORT=low`, because the hub
 refuses `none` for that model. Against Haiku, `item_not_held` is REAL and
 better and the prose is shorter. Against Mistral, no check reads REAL and
-worse, but latency and arrival-call failures do.
+worse, but latency and arrival-call failures do. The owner kept the route
+off (2026-12-15), so play stays on Mistral.
 
 **The narrator's fidelity wording, and eight sets bought again on the
 shipped model.** The owner approved wording for the narrator (2026-12-14):
