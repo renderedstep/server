@@ -967,6 +967,18 @@ class WorldSeed::ExporterTest < ActiveSupport::TestCase
     assert_raises(WorldSeed::Loader::InvalidWorld) { WorldSeed::Loader.new(WorldSeed.parse(WorldSeed.dump(document))).load! }
   end
 
+  test "a room boxed at its own origin inside nothing exports with no warning, and loads" do
+    create(:location, story: @story, name: "The Pit-Head", x: 0, y: 0, z: 0, width: 7, depth: 8)
+
+    exporter = WorldSeed::Exporter.new(@story)
+    document = exporter.document
+
+    assert_equal 7, document["locations"].detect { |row| row["name"] == "The Pit-Head" }["width"]
+    assert_no_match(/will not load/, exporter.warnings.join)
+    assert_no_match(/location_with_a_box_and_no_parent/, exporter.warnings.join)
+    assert_nothing_raised { WorldSeed::Loader.new(WorldSeed.parse(WorldSeed.dump(document))).load! }
+  end
+
   test "a room placed inside a place with no footprint is exported as it stands, with a warning" do
     place = create(:location, :stub, story: @story, name: "The Rusted Anchor")
     create(:location, story: @story, parent_location: place, name: "The Taproom",

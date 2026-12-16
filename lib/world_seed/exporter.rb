@@ -221,6 +221,8 @@ class WorldSeed::Exporter
   # `#interior?` and `#overlaps?` -- rather than re-derived here, so the
   # exporter, the doctor and the loader cannot drift apart about what a fault is.
   # Each warning names the matching `rake game:doctor` code for the same reason.
+  # A parentless room boxed at 0, 0 on storey 0 is its own plane (`#own_plane?`)
+  # and loads (`Loader#validate_one_parent!`), so it is no fault and not warned.
   #
   # NOTHING IS TIDIED ON THE WAY OUT. The file is written as the records stand,
   # which is the rule the partial box already states: moving one of two
@@ -239,6 +241,8 @@ class WorldSeed::Exporter
     placed = story.locations.includes(:parent_location).order(:id).select(&:placed?)
 
     placed.each do |room|
+      next if room.own_plane?
+
       parent = room.parent_location
 
       if parent.nil?
