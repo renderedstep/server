@@ -20,10 +20,11 @@
 # whatever reads the letterbox (`Letterbox`), and answered later, by whatever
 # changes the world, through `rake maker:answer`. Play goes on while it waits.
 #
-# THE LOG AND THE PANEL READ THE SAME ROWS TWO WAYS. The log draws the
-# directions under the turn each was said in; the panel's thread draws every
-# line of the game, from either door, with its answer. So a direction appears
-# in both, by two elements (`#dom_id_in`), and an answer or a press redraws both.
+# THE PANEL DRAWS THE ROWS; THE STORY DOES NOT. The panel's thread draws every
+# line of the game, from either door, with its answer and its buttons. The
+# story's log draws none of them, a `//` direction included: the owner asked
+# for the story to be the story ("Why are my conversations with the maker
+# inserted as turns in the story?"), so `#places` is the thread alone.
 #
 # WHAT A ROW IS.
 #   text            the words after the `//`, or the message, as typed; for a
@@ -410,20 +411,20 @@ class Playthrough::MakerLine < ApplicationRecord
   def notice = SEATS.dig(text, :notice)
 
   # WHERE THE PLAY PAGE DRAWS A NEW LINE before anything else is redrawn: the
-  # foot of the log (`playthroughs/_turn_log`) for a direction, which is where
-  # the scene it was typed in stands until a turn lands after it, and the foot
-  # of the panel's thread (`playthroughs/_maker_panel`) for every line.
-  LOG = "log_entries".freeze
+  # foot of the panel's thread (`playthroughs/_maker_panel`), for every line of
+  # every channel. NEVER THE STORY'S LOG (`playthroughs/_turn_log`): the owner
+  # reads the story as the story, and a word to the Maker is not part of it --
+  # a `//` typed in the story's box is acknowledged there by a notice that goes
+  # away (`play_controller.js`), and the line itself lives in the panel.
   THREAD = "maker_thread".freeze
   SEAT = "maker_seat".freeze
 
-  # THE PLACES ON THE PAGE THIS LINE IS DRAWN: the thread always, the log only
-  # for a direction.
-  def places = direction? ? %i[log thread] : %i[thread]
+  # THE PLACES ON THE PAGE THIS LINE IS DRAWN: the thread, whatever its channel.
+  def places = %i[thread]
 
-  # ITS ELEMENT IN EACH PLACE. The log's is the plain `dom_id`, as it was
-  # before the panel; the thread's is prefixed, so the two never collide.
-  def dom_id_in(place) = ActionView::RecordIdentifier.dom_id(self, (place == :thread ? :thread : nil))
+  # ITS ELEMENT IN ITS PLACE, prefixed so it never collides with the plain
+  # `dom_id` a redirect anchors on.
+  def dom_id_in(_place = :thread) = ActionView::RecordIdentifier.dom_id(self, :thread)
 
   # THE PLAY PAGE, TOLD. A new line is appended to each of its places; an
   # answer or a press replaces it where it stands, in each. Over the cable the
@@ -432,7 +433,7 @@ class Playthrough::MakerLine < ApplicationRecord
   # moment is not overwritten by it. A session line also redraws the switch.
   def broadcast_drawn!
     places.each do |place|
-      Turbo::StreamsChannel.broadcast_append_to(playthrough, target: place == :log ? LOG : THREAD,
+      Turbo::StreamsChannel.broadcast_append_to(playthrough, target: THREAD,
                                                              partial: "playthroughs/maker_line",
                                                              locals: { maker_line: self, place: place })
     end

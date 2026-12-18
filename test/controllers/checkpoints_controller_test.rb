@@ -191,20 +191,19 @@ class CheckpointsControllerTest < ActionDispatch::IntegrationTest
     assert_nil line.reload.press
     assert_equal @house, @game.reload.current_location
     streams = Nokogiri::HTML.fragment(response.body).css("turbo-stream")
-    assert_equal [ line.dom_id_in(:thread), line.dom_id_in(:log) ], streams.map { |s| s["target"] },
-                 "the place pressed from comes first, so its reason is the one Turbo focuses"
+    assert_equal [ line.dom_id_in(:thread) ], streams.map { |s| s["target"] },
+                 "redrawn in the panel, the one place it is drawn, with its reason focused"
     streams.each do |stream|
       reason = Nokogiri::HTML.fragment(stream.at_css("template").inner_html).at_css("p.maker-refusal[autofocus][tabindex='-1']")
       assert_equal Playthrough::Checkpoint::Restore::REFUSALS.fetch(:turn_in_hand), reason&.text
     end
   end
 
-  test "each press form says which place it was drawn in" do
+  test "each press form says which place it was drawn in, and that is the panel" do
     create(:playthrough_maker_line, :done, playthrough: @game).then do |line|
       get playthrough_path(@game)
-      %i[log thread].each do |place|
-        assert_select "##{line.dom_id_in(place)} form input[name=place][value=?]", place.to_s, count: 4
-      end
+      assert_select "##{line.dom_id_in(:thread)} form input[name=place][value=?]", "thread", count: 4
+      assert_select "form input[name=place][value=?]", "log", count: 0
     end
   end
 end

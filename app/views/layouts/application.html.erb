@@ -144,6 +144,9 @@
          the words the answer applied or clashed with, set in from its lead. */
       .maker-line { border-left-color: #7fb2d8; }
       .maker-said { color: #7fb2d8; }
+      /* A `//` line typed in the story's box went to the Maker's panel, and this
+         says so for a few seconds (`play_controller.js#noteSent`). */
+      .maker-sent { color: #7fb2d8; font-style: italic; margin: .35rem 0 0; }
       .maker-waiting, .maker-pressed { color: #6b737b; font-style: italic; }
       .maker-quote { margin: .25rem 0 .5rem; padding: 0 0 0 .75rem; border-left: 1px solid #333b44; color: #cfd3d8; }
       .maker-talk p { margin: .5rem 0; }
@@ -536,7 +539,7 @@
       html.paged .reader > #turn_log { display: contents; }
       html.paged .reader > turbo-cable-stream-source, html.paged #bottom, html.paged .preface-rule { display: none; }
       html.paged .reader-pages { order: 1; flex: 1 1 auto; min-height: 0; position: relative; }
-      html.paged .reader > .alert, html.paged .reader > [data-play-target=recovery] { order: 3; margin: .35rem 0 0; }
+      html.paged .reader > .alert, html.paged .reader > .maker-sent, html.paged .reader > [data-play-target=recovery] { order: 3; margin: .35rem 0 0; }
       /* The dock keeps the box's height while a turn is in flight and the
          box is gone, so the pages the prose streams into are the pages the
          finished turn is laid out on, and nothing reflows as it lands. */

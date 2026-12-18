@@ -35,7 +35,7 @@ class MakerTasksTest < ActiveSupport::TestCase
     assert_equal "done", @line.reply_kind
     assert_equal "A narrow window.", @line.reply_quote
     assert_includes @out, "Answered line #{@line.id} (done)"
-    assert_equal [ @line.dom_id_in(:log), @line.dom_id_in(:thread) ], streams.map { |s| s["target"] }
+    assert_equal [ @line.dom_id_in(:thread) ], streams.map { |s| s["target"] }
     streams.each do |stream|
       assert_equal "replace", stream["action"]
       assert_includes stream.to_html, "Undo"
@@ -79,7 +79,7 @@ class MakerTasksTest < ActiveSupport::TestCase
     assert_predicate @line.reload, :pending?
   end
 
-  test "a press is answered with its own file, written under the choice and redrawn in both places" do
+  test "a press is answered with its own file, written under the choice and redrawn in the panel" do
     line = create(:playthrough_maker_line, :done, playthrough: @line.playthrough, press: "undo", pressed_at: Time.current)
     Letterbox.press_reply_path(line).write({ words: "Undone: the kitchen has no window again." }.to_json)
 
@@ -87,7 +87,7 @@ class MakerTasksTest < ActiveSupport::TestCase
 
     assert_equal "Undone: the kitchen has no window again.", line.reload.press_reply
     assert_includes @out, "Answered the press on line #{line.id} (undo)"
-    assert_equal [ line.dom_id_in(:log), line.dom_id_in(:thread) ], streams.map { |s| s["target"] }
+    assert_equal [ line.dom_id_in(:thread) ], streams.map { |s| s["target"] }
     streams.each { |stream| assert_includes stream.to_html, "Undone: the kitchen has no window again." }
   end
 

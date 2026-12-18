@@ -67,20 +67,14 @@
   <%# And what the owner did with what each person said on a conversation
       turn, keyed by scene and person: one more query, in writing mode only. %>
   <% lines = writing ? playthrough.paragraphs.lines.index_by { |line| [ line.scene_id, line.character_id ] } : {} %>
-  <%# WHAT THE OWNER SAID TO THE MAKER, each `//` line under the turn whose
-      scene it was typed in and in the order it was typed, and one whose scene
-      the log does not hold at its foot. One query for the whole log; a game
-      nobody may direct has none. `id` is where a new line is appended before
-      anything else is redrawn (`Playthrough::MakerLine::LOG`). %>
-  <% maker_lines = playthrough.maker_lines.directions.order(:id).group_by(&:scene_id) %>
-  <div class="<%= class_names("log", streaming: command) %>" id="<%= Playthrough::MakerLine::LOG %>">
+  <%# THE STORY AND NOTHING ELSE. What the owner says to the Maker -- a `//`
+      line typed here included -- is drawn in the Maker's panel
+      (`playthroughs/_maker_panel`), never between the turns. %>
+  <div class="<%= class_names("log", streaming: command) %>" id="log_entries">
     <% playthrough.turn_log.each do |turn| %>
       <%= render "turns/turn", turn: turn, playthrough: playthrough, verdicts: verdicts, paragraphs: paragraphs,
                                lines: lines, writing: writing %>
-      <%= render partial: "playthroughs/maker_line", collection: maker_lines.delete(turn.id) || [], as: :maker_line %>
     <% end %>
-    <%= render partial: "playthroughs/maker_line", collection: maker_lines.values.flatten.sort_by(&:id),
-               as: :maker_line %>
   </div>
 
   <%# A turn that failed -- a model that would not answer, a schema it ignored,
