@@ -465,7 +465,7 @@ checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 [[package]]
 name = "renderedstep-engine"
 version = "0.1.0"
-source = "git+https://github.com/renderedstep/engine?rev=2aa4892e61b3c08062481c1fd9fa70479abf781d#2aa4892e61b3c08062481c1fd9fa70479abf781d"
+source = "git+https://github.com/renderedstep/engine?rev=98bb0d90de8270f20225e71e7a783f89add12b71#98bb0d90de8270f20225e71e7a783f89add12b71"
 dependencies = [
  "regex",
  "rusqlite",
