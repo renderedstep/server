@@ -210,6 +210,12 @@ module Eval
     db/eval/prompt-look-2026-12-15/receipts.json
     db/eval/prompt-look-2026-12-15/README.md
     test/fixtures/files/prompt_kin_corpus.yml
+    test/lib/eval/prompt/kin_kept_set_test.rb
+    db/eval/prompt-kin-2026-12-18-before/prompt.json
+    db/eval/prompt-kin-2026-12-18-before/receipts.json
+    db/eval/prompt-kin-2026-12-18/prompt.json
+    db/eval/prompt-kin-2026-12-18/receipts.json
+    db/eval/prompt-kin-2026-12-18/README.md
     db/eval/classifier-2026-09-10/classifier.json
     db/eval/classifier-2026-09-10/receipts.json
     db/eval/classifier-2026-09-10/offline.json
@@ -262,6 +268,9 @@ module Eval
     db/eval/dialogue-bystander-2026-10-02/README.md
     db/eval/dialogue-bystander-2026-12-14-fidelity/dialogue.json
     db/eval/dialogue-bystander-2026-12-14-fidelity/README.md
+    test/lib/eval/dialogue/kin_kept_set_test.rb
+    db/eval/dialogue-kin-2026-12-18/dialogue.json
+    db/eval/dialogue-kin-2026-12-18/README.md
     db/eval/dialogue-2026-09-10/dialogue.json
     db/eval/physical-dialogue-20260910/dialogue.json
     db/eval/physical-dialogue-20260910/before-board.json

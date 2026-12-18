@@ -1312,6 +1312,27 @@ bin/rails runner 'Eval::Prompt::Result.load(Eval.root.join("my-set")) \
 
 ### Current kept sets and historical comparisons
 
+**The narrator names a person as the player does** (approved by the owner,
+2026-12-18). When a narrator request names somebody the player calls
+something (`characters.called`), the engine adds two lines right after who is
+here: 'The player calls Annis Marsh "mother": name her "your mother" in the
+telling, "Mother" when the player speaks to her.' and 'Anyone else keeps
+their own name.' The exchange narrator and the arrival writer get the same
+lines. The lines first went after how each person looks, and measured that
+way the owner's own look around the kitchen dropped his mother's looks in 6 of
+6, so they come before. No other corpus calls anybody anything, so only the
+two new kin corpora moved. Both were bought before and after on the same day
+and model:
+
+| Corpus | Before side | Current baseline |
+|---|---|---|
+| prompt kin (new) | `prompt-kin-2026-12-18-before` | `prompt-kin-2026-12-18` |
+| dialogue kin (new) | not kept | `dialogue-kin-2026-12-18` |
+
+Every check reads NOISE. The narrator said "your uncle" and "your mother"
+wherever it was asked to (8 of 8 and 4 of 4), and kept "Rowe" and "Maren"
+where nobody is called anything. The READMEs have the readings.
+
 **A look tells the people here as the world gives them** (approved by the
 owner, 2026-12-15). On a look around the room, or at somebody in it, the
 engine tells the narrator how each person here looks, in the world's words,

@@ -28,6 +28,8 @@ module Eval::Dialogue
   # `dialogue-bystander-2026-10-02` stay as history.
   BASELINE = "dialogue-2026-12-14-fidelity".freeze
   BYSTANDER_BASELINE = "dialogue-bystander-2026-12-14-fidelity".freeze
+  # Bought with the narrator told what the player calls Maren.
+  KIN_BASELINE = "dialogue-kin-2026-12-18".freeze
 
   def self.cases(corpus = "main") = JSON.parse(CORPORA.fetch(corpus).read).fetch("cases")
   def self.model = JSON.parse(STUDY.join("npc-after.json").read).fetch("model")
