@@ -15,7 +15,12 @@ module Eval::Dialogue
   # kept set; a set names the corpus it measured, and one that names none is
   # the first's.
   BYSTANDER_CORPUS = Rails.root.join("test/fixtures/files/dialogue_bystander_corpus.json")
-  CORPORA = { "main" => CORPUS, "bystander" => BYSTANDER_CORPUS }.freeze
+  # SOMEBODY THE PLAYER CALLS SOMETHING, Maren called "mother", beside the same
+  # exchange with nobody the player calls anything: the exchange's narrator is
+  # asked for "your mother" (`characters.called`). A third file, for the same
+  # reason as the second.
+  KIN_CORPUS = Rails.root.join("test/fixtures/files/dialogue_kin_corpus.json")
+  CORPORA = { "main" => CORPUS, "bystander" => BYSTANDER_CORPUS, "kin" => KIN_CORPUS }.freeze
   STUDY = Rails.root.join("db/eval/adversarial-20260909")
   RESULTS = "dialogue.json".freeze
   # Both re-bought with the narrator's fidelity wording on the pinned model
@@ -23,6 +28,8 @@ module Eval::Dialogue
   # `dialogue-bystander-2026-10-02` stay as history.
   BASELINE = "dialogue-2026-12-14-fidelity".freeze
   BYSTANDER_BASELINE = "dialogue-bystander-2026-12-14-fidelity".freeze
+  # Bought with the narrator told what the player calls Maren.
+  KIN_BASELINE = "dialogue-kin-2026-12-18".freeze
 
   def self.cases(corpus = "main") = JSON.parse(CORPORA.fetch(corpus).read).fetch("cases")
   def self.model = JSON.parse(STUDY.join("npc-after.json").read).fetch("model")

@@ -65,8 +65,11 @@ class Eval::Prompt::Corpus
   # half. `written` is this corpus's alone: the description and lore of a stub
   # the position stands in, written before anybody does
   # (`Eval::Classifier::Stage#write_the_room!`).
-  Position = Data.define(:id, :story, :room, :cast, :setup, :written, :why) do
-    def initialize(cast: {}, setup: [], written: nil, why: nil, **rest) = super
+  # `called` is this corpus's too: what the player calls a person, by
+  # fullname, set on the staged person before anybody stands there
+  # (`Eval::Classifier::Stage#name_what_the_player_calls!`).
+  Position = Data.define(:id, :story, :room, :cast, :setup, :written, :called, :why) do
+    def initialize(cast: {}, setup: [], written: nil, called: {}, why: nil, **rest) = super
   end
 
   # THE ONE SHAPE THAT IS ALSO A CLAIM. Every other `shape` is a label the board
@@ -126,7 +129,8 @@ class Eval::Prompt::Corpus
 
     Position.new(id: row["id"], story: row["story"], room: row["room"],
                  cast: (row["cast"] || {}).to_h { |name, room| [ name.to_s, room ] },
-                 setup: Array(row["setup"]), written: row["written"], why: row["why"])
+                 setup: Array(row["setup"]), written: row["written"],
+                 called: (row["called"] || {}).to_h { |name, names| [ name.to_s, Array(names) ] }, why: row["why"])
   end
 
   def self.kase(row, path)

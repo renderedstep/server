@@ -93,9 +93,17 @@ module Eval::Prompt
   # Its baseline, bought with the look's words, and judged against
   # `prompt-look-2026-12-15-before` bought the same day on the engine before.
   LOOK_BASELINE = "prompt-look-2026-12-15".freeze
-  CORPORA = { "main" => CORPUS, "ending" => ENDING_CORPUS, "branches" => BRANCHES_CORPUS,
+  # SOMEBODY THE PLAYER CALLS SOMETHING (`characters.called`), an eighth file:
+  # the engine tells the narrator what the player calls each person it names,
+  # and no other corpus has anybody the player calls anything, so none of them
+  # sends that line.
+  KIN_CORPUS = Rails.root.join("test/fixtures/files/prompt_kin_corpus.yml")
+  # Its baseline, judged against `prompt-kin-2026-12-18-before` bought the
+  # same day on the engine before.
+  KIN_BASELINE = "prompt-kin-2026-12-18".freeze
+  CORPORA ={ "main" => CORPUS, "ending" => ENDING_CORPUS, "branches" => BRANCHES_CORPUS,
               "speech" => SPEECH_CORPUS, "parts" => PARTS_CORPUS, "reaction" => REACTION_CORPUS,
-              "look" => LOOK_CORPUS }.freeze
+              "look" => LOOK_CORPUS, "kin" => KIN_CORPUS }.freeze
 
   # WHERE A STAGED WORLD IS READ FROM, IN ORDER, and the second root is what
   # makes an ending case possible at all.

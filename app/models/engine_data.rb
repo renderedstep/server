@@ -119,7 +119,8 @@ module EngineData
     "scene/ending" => { "instructions" => String },
     "scene/generator" => { "system_prompt" => String, "arrival_returning" => String, "arrival_returning_unrecorded" => String,
                           "arrival_first" => String },
-    "scene/narrator" => { "instructions" => String, "doing" => map(String), "reaction" => String },
+    "scene/narrator" => { "instructions" => String, "doing" => map(String), "reaction" => String,
+                          "called" => { "person" => String, "others" => String } },
     "story/generator" => { "system_prompt" => String },
     "universe/generator" => { "system_prompt" => String, "societal_prompt" => String }
   }.freeze

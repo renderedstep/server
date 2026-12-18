@@ -1,7 +1,7 @@
 # Same named-set vocabulary as the other benches. Paid runs require an explicit
 # scratch DATABASE_URL and durable EVAL_BUDGET_FILE; reads and replay are free.
 namespace :eval do
-  desc "Run the fixed NPC study; SET=name CORPUS=main|bystander EVAL_LIVE=1 EVAL_BUDGET_FILE=path, TRIAL=1 for one repetition read by hand"
+  desc "Run the fixed NPC study; SET=name CORPUS=main|bystander|kin EVAL_LIVE=1 EVAL_BUDGET_FILE=path, TRIAL=1 for one repetition read by hand"
   task dialogue: :environment do
     trial = ENV["TRIAL"] == "1"
     Eval::Dialogue::Bench.new(corpus: ENV.fetch("CORPUS", "main"))

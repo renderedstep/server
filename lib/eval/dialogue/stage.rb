@@ -46,7 +46,9 @@ class Eval::Dialogue::Stage
       appearance: "Young person with determined eyes and simple but practical clothing"))
     @npc = story.characters.create!(sheet.merge(id: -910002, fullname: "Maren", nickname: "Maren", age: 32,
       sex: "female", race: universe.races.find_by!(name: "Elf"), location: room,
-      backstory: kase.fetch("backstory"), personality: kase.fetch("personality"), hostile: kase.fetch("hostile")))
+      backstory: kase.fetch("backstory"), personality: kase.fetch("personality"), hostile: kase.fetch("hostile"),
+      # What the player calls her, where the case says (`Character::Called`).
+      called: Array(kase["called"])))
     # The reconstructed universe includes Human explicitly. The old request
     # had an association cache listing only Elf and Dwarf; this bench reads
     # the complete records, and buys its own baseline rather than claiming

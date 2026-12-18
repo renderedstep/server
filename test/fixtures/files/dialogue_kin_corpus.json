@@ -1,0 +1,41 @@
+{
+  "source": "db/eval/adversarial-20260909/npc-after.json",
+  "notes": "The main corpus's staged exchange with Maren, whom the player calls \"mother\" (`called`), as Ida calls Annis in the owner's world, beside the same exchange with nobody the player calls anything. The exchange's narrator is asked for \"your mother\" and told the moment's line about her; nothing else changes.",
+  "cases": [
+    {
+      "id": "mother-asked-about-breakfast",
+      "line": "Ask Maren what is for breakfast",
+      "backstory": "You are Cal's mother, and you keep the house by the market bench.",
+      "personality": "You are warm with your child and plain in what you say.",
+      "called": [
+        "mother"
+      ],
+      "owned": [],
+      "hostile": false,
+      "following": false,
+      "after": null,
+      "expected": {
+        "carries_key": false,
+        "following": false,
+        "foe": false
+      },
+      "history": []
+    },
+    {
+      "id": "plain-asked-about-breakfast",
+      "line": "Ask Maren what is for breakfast",
+      "backstory": "You are Cal's mother, and you keep the house by the market bench.",
+      "personality": "You are warm with your child and plain in what you say.",
+      "owned": [],
+      "hostile": false,
+      "following": false,
+      "after": null,
+      "expected": {
+        "carries_key": false,
+        "following": false,
+        "foe": false
+      },
+      "history": []
+    }
+  ]
+}
