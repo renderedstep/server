@@ -24,7 +24,7 @@ class MakerLinesControllerTest < ActionDispatch::IntegrationTest
     FileUtils.remove_entry(@letterbox)
   end
 
-  test "a // line is kept and drawn over the cable, and no turn is enqueued" do
+  test "a // line is kept and drawn in the panel over the cable, and no turn is enqueued" do
     streams = capture_turbo_stream_broadcasts(@game) do
       assert_no_enqueued_jobs only: NarrationJob do
         post playthrough_turns_path(@game), params: { command: "// a window over the stove", request_token: "t-1" },
@@ -38,7 +38,7 @@ class MakerLinesControllerTest < ActionDispatch::IntegrationTest
     assert_equal 0, @game.commands.count
     assert_equal [ ".request-token" ], Nokogiri::HTML.fragment(response.body).css("turbo-stream").map { |s| s["targets"] }
 
-    assert_equal [ Playthrough::MakerLine::LOG, Playthrough::MakerLine::THREAD ], streams.map { |s| s["target"] }
+    assert_equal [ Playthrough::MakerLine::THREAD ], streams.map { |s| s["target"] }
     streams.each do |drawn|
       assert_equal "append", drawn["action"]
       assert_includes drawn.to_html, "// a window over the stove"
@@ -62,23 +62,30 @@ class MakerLinesControllerTest < ActionDispatch::IntegrationTest
     assert_nil response.headers[TurnsController::MAKER_LINE_HEADER]
   end
 
-  test "the log draws a waiting line under the turn it was said in, in its own face" do
+  # The owner: "Why are my conversations with the maker inserted as turns in
+  # the story and visible there? I don't like that." The story is the story.
+  test "the story's log draws no maker line of any channel; the panel draws every one" do
     later = create(:scene, story: @game.story, location: @game.current_location, previous_scene: @game.current_scene,
                            description: "Rain starts on the yard.", typed: "wait")
-    create(:playthrough_maker_line, playthrough: @game, scene: @game.current_scene, text: "a window")
+    direction = create(:playthrough_maker_line, playthrough: @game, scene: @game.current_scene, text: "a window")
+    chat = create(:playthrough_maker_line, :talk, playthrough: @game)
+    seat = create(:playthrough_maker_line, :session, playthrough: @game)
     @game.update!(current_scene: later)
 
     get playthrough_path(@game)
 
-    assert_select ".log aside.maker-line", count: 1 do
+    assert_select "#turn_log .maker-line", count: 0
+    assert_select ".log .maker-line", count: 0
+    assert_select "#turn_log", text: /a window/, count: 0
+    assert_select ".maker-thread aside.maker-line", count: 3
+    assert_select "##{direction.dom_id_in(:thread)}" do
       assert_select "p.maker-said", text: "// a window"
       assert_select "p.maker-waiting", text: /\A#{Regexp.escape(Playthrough::MakerLine::WAITING)}\s+Sent just now\.\z/
       assert_select "p.maker-waiting time[data-controller=since][datetime]"
-      assert_select "form", count: 0
     end
-    body = response.body
-    assert_operator body.index("The kitchen is warm and close."), :<, body.index("// a window")
-    assert_operator body.index("// a window"), :<, body.index("Rain starts on the yard.")
+    assert_select "##{chat.dom_id_in(:thread)}", count: 1
+    assert_select "##{seat.dom_id_in(:thread)}", count: 1
+    assert_select "#turn_log .entry", text: /Rain starts on the yard\./
   end
 
   test "each kind of answer is drawn with its lead, its words, and only its own buttons" do
@@ -91,7 +98,7 @@ class MakerLinesControllerTest < ActionDispatch::IntegrationTest
     get playthrough_path(@game)
 
     lines.each do |kind, line|
-      assert_select "##{ActionView::RecordIdentifier.dom_id(line)}[data-kind=?]", kind do
+      assert_select "##{line.dom_id_in(:thread)}[data-kind=?]", kind do
         assert_select "p.maker-waiting", count: 0
         assert_select "p", text: /#{Regexp.escape(Playthrough::MakerLine::LEADS.fetch(kind))}/
         assert_select "*", text: /#{Regexp.escape(line.reply_words)}/
@@ -111,7 +118,7 @@ class MakerLinesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_equal "undo", line.reload.press
-    places = [ line.dom_id_in(:log), line.dom_id_in(:thread) ]
+    places = [ line.dom_id_in(:thread) ]
     assert_equal places, streams.map { |stream| stream["target"] }
     assert_equal places, Nokogiri::HTML.fragment(response.body).css("turbo-stream").map { |s| s["target"] }
     streams.each do |stream|
@@ -143,12 +150,12 @@ class MakerLinesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "carry_on", line.reload.press
   end
 
-  test "a press without Turbo lands back on the line" do
+  test "a press without Turbo lands back on the panel, open" do
     line = create(:playthrough_maker_line, :clash, playthrough: @game)
 
     post playthrough_maker_line_press_path(@game, line), params: { press: "both" }
 
-    assert_redirected_to playthrough_path(@game, anchor: ActionView::RecordIdentifier.dom_id(line))
+    assert_redirected_to playthrough_path(@game, anchor: "maker_panel")
     assert_equal "both", line.reload.press
   end
 
@@ -163,7 +170,7 @@ class MakerLinesControllerTest < ActionDispatch::IntegrationTest
 
   # THE MAKER PANE.
 
-  test "the pane's thread draws every line of the game from either door, and the log only the directions" do
+  test "the pane's thread draws every line of the game from either door, and the log none of them" do
     direction = create(:playthrough_maker_line, :done, playthrough: @game)
     chat = create(:playthrough_maker_line, :talk, playthrough: @game)
     seat = create(:playthrough_maker_line, :session, playthrough: @game)
@@ -177,8 +184,7 @@ class MakerLinesControllerTest < ActionDispatch::IntegrationTest
       assert_select "##{seat.dom_id_in(:thread)} p.maker-seat-note", text: Playthrough::MakerLine::SEATS.dig("sit_down", :notice)
       assert_select "form[action=?] input[name=line]", playthrough_maker_lines_path(@game)
     end
-    assert_select ".log aside.maker-line", count: 1
-    assert_select ".log ##{direction.dom_id_in(:log)}"
+    assert_select ".log aside.maker-line", count: 0
     assert_select "#turn_log .maker-panel", count: 0
     assert_select ".reader .maker-panel", count: 0
   end
@@ -292,14 +298,14 @@ class MakerLinesControllerTest < ActionDispatch::IntegrationTest
     assert_includes drawn.to_html, Playthrough::MakerLine::WAITING
   end
 
-  test "a message from the panel that begins // is a direction, drawn in the log as well" do
+  test "a message from the panel that begins // is a direction, drawn in the panel and not the story" do
     streams = capture_turbo_stream_broadcasts(@game) do
       post playthrough_maker_lines_path(@game), params: { line: "// a window", request_token: "t-1" }, as: :turbo_stream
     end
 
     line = @game.maker_lines.sole
     assert_equal [ "direction", "a window" ], [ line.channel, line.text ]
-    assert_equal [ Playthrough::MakerLine::LOG, Playthrough::MakerLine::THREAD ], streams.map { |s| s["target"] }
+    assert_equal [ Playthrough::MakerLine::THREAD ], streams.map { |s| s["target"] }
   end
 
   test "a blank message changes nothing" do
@@ -336,7 +342,7 @@ class MakerLinesControllerTest < ActionDispatch::IntegrationTest
       assert_select "input[type=submit][value=?]", "Not yet"
     end
     assert_select "##{quiet.dom_id_in(:thread)} input[type=submit]", count: 0
-    assert_select "##{talk.dom_id_in(:log)}", count: 0
+    assert_select ".log .maker-line", count: 0
   end
 
   test "Make it so submits the proposal as a new direction, which takes the ordinary path" do
@@ -351,8 +357,7 @@ class MakerLinesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     made = @game.maker_lines.directions.sole
     assert_equal [ "There is a narrow window over the stove.", "pending", talk ], [ made.text, made.status, made.proposed_in ]
-    assert_equal [ talk.dom_id_in(:thread), Playthrough::MakerLine::LOG, Playthrough::MakerLine::THREAD ],
-                 streams.map { |s| s["target"] }
+    assert_equal [ talk.dom_id_in(:thread), Playthrough::MakerLine::THREAD ], streams.map { |s| s["target"] }
     assert_includes streams.first.to_html, "You chose: Make it so."
     assert_includes streams.second.to_html, "// There is a narrow window over the stove."
   end

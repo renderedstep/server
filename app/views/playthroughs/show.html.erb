@@ -94,6 +94,11 @@
      data-conflict="That line was not taken, and nothing happened. Type it again."
      data-limit="That line was not taken: this game has used its turns for the month."></p>
 
+  <%# A `//` LINE WENT TO THE MAKER, not into the story: the line is drawn in
+      the Maker's panel and nowhere here, so the box says where it went, for a
+      few seconds (`play_controller.js#acknowledgeSubmission`). %>
+  <p class="maker-sent" data-play-target="sent" role="status" hidden>Sent to the Maker.</p>
+
   <p data-play-target="recovery" hidden>
     <%= link_to "Check saved turn", playthrough_path(@playthrough, anchor: "bottom"),
                 data: { action: "play#reloadSavedTurn" } %>

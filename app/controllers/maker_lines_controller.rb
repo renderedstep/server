@@ -4,12 +4,16 @@
 # the row itself, posts it to the letterbox, and draws it.
 #
 # DRAWN BY THE CABLE, AS A `//` LINE TYPED IN PLAY IS (`TurnsController#create`).
-# A new line is appended to the panel's thread -- and, for a direction, to the
-# log -- by its own broadcast, so every page open on the game hears it the same
-# way; the answer to the request itself carries only what the sending page
-# alone needs. That way a reply the Maker writes a minute later, from another
+# A new line is appended to the panel's thread -- never to the story's log --
+# by its own broadcast, so every page open on the game hears it the same way;
+# the answer to the request itself carries only what the sending page alone
+# needs. That way a reply the Maker writes a minute later, from another
 # process, arrives exactly as the line did.
 class MakerLinesController < ApplicationController
+  # Where a press without script lands: the page opens with the pane open on
+  # it (`maker_panel_controller.js`), which is where the line is drawn.
+  PANEL = "maker_panel".freeze
+
   before_action :set_playthrough
 
   # A MESSAGE FROM THE CHAT PANE: a chat line, or a direction when it begins
@@ -89,7 +93,7 @@ class MakerLinesController < ApplicationController
                                                             locals: { maker_line: maker_line, place: place })
         }
       end
-      format.html { redirect_to playthrough_path(@playthrough, anchor: helpers.dom_id(maker_line)), status: :see_other }
+      format.html { redirect_to playthrough_path(@playthrough, anchor: PANEL), status: :see_other }
     end
   rescue Playthrough::MakerLine::Refused
     head :conflict
@@ -104,7 +108,7 @@ class MakerLinesController < ApplicationController
                                                             locals: { maker_line: maker_line, place: place, refusal: e.message })
         }
       end
-      format.html { redirect_to playthrough_path(@playthrough, anchor: helpers.dom_id(maker_line)), status: :see_other }
+      format.html { redirect_to playthrough_path(@playthrough, anchor: PANEL), status: :see_other }
     end
   end
 

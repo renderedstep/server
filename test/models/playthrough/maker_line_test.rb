@@ -212,17 +212,16 @@ class Playthrough::MakerLineTest < ActiveSupport::TestCase
     assert_predicate line.errors[:press], :any?
   end
 
-  test "the page is told by the line's own elements, in the log and the thread, never the whole of either" do
+  test "a direction is told to the page by its own element in the thread, never in the story's log" do
     line = create(:playthrough_maker_line)
 
     drawn = capture_turbo_stream_broadcasts(line.playthrough) { line.broadcast_drawn! }
-    assert_equal [ %w[append log_entries], %w[append maker_thread] ], drawn.map { |s| [ s["action"], s["target"] ] }
-    assert_includes drawn.first.to_html, %(id="#{line.dom_id_in(:log)}")
-    assert_includes drawn.second.to_html, %(id="#{line.dom_id_in(:thread)}")
+    assert_equal [ %w[append maker_thread] ], drawn.map { |s| [ s["action"], s["target"] ] }
+    assert_includes drawn.first.to_html, %(id="#{line.dom_id_in(:thread)}")
 
     line.answer!(kind: "cannot", words: "that is this game's, not the world's.")
     redrawn = capture_turbo_stream_broadcasts(line.playthrough) { line.broadcast_redrawn! }
-    assert_equal [ [ "replace", ActionView::RecordIdentifier.dom_id(line) ], [ "replace", "thread_#{ActionView::RecordIdentifier.dom_id(line)}" ] ],
+    assert_equal [ [ "replace", "thread_#{ActionView::RecordIdentifier.dom_id(line)}" ] ],
                  redrawn.map { |s| [ s["action"], s["target"] ] }
     redrawn.each { |stream| assert_includes stream.to_html, "I cannot do that from here:" }
   end

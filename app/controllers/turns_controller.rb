@@ -55,9 +55,9 @@ class TurnsController < ApplicationController
     end
 
     # A LINE TO THE MAKER IS NOT A TURN (`Playthrough::MakerLine`): nothing is
-    # enqueued, and it is drawn in the log at once over the cable, by its own
-    # element, so a turn narrating at the same moment is left alone. The
-    # header tells `play.js` not to echo it as a turn on its way.
+    # enqueued, and it is drawn in the Maker's panel at once over the cable --
+    # never in the story's log. The header tells `play.js` not to echo it as
+    # a turn, and to say briefly that it went to the Maker instead.
     if submission.is_a?(Playthrough::MakerLine)
       submission.broadcast_drawn! if submission.previously_new_record?
       response.headers[MAKER_LINE_HEADER] = submission.id.to_s

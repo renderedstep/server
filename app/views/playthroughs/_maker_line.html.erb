@@ -1,18 +1,13 @@
-<%# locals: (maker_line:, place: :log, refusal: nil) %>
-<%# ONE LINE TO THE MAKER, IN ITS OWN FACE, in one of the two places it is drawn.
+<%# locals: (maker_line:, place: :thread, refusal: nil) %>
+<%# ONE LINE TO THE MAKER, IN ITS OWN FACE, in the chat panel's thread -- the
+    record of every line of the game from either door
+    (`playthroughs/_maker_panel`). Never in the story's log: a word to the
+    Maker is not a turn. Drawn by its own element
+    (`Playthrough::MakerLine#dom_id_in`), so an answer or a press replaces it
+    where it stands and never the thread around it (`#broadcast_redrawn!`).
 
-    `place` is `:log` -- a direction under the turn it was said in -- or
-    `:thread`, the chat panel's record of every line of the game from either
-    door (`playthroughs/_maker_panel`). The same row, drawn the same way in
-    both, by two elements (`Playthrough::MakerLine#dom_id_in`), so an answer
-    or a press replaces each where it stands and never the log or the thread
-    around it (`#broadcast_redrawn!`).
-
-    Not a turn and not drawn as one: an `<aside>` rather than an `.entry`, so
-    the log's dimming (`.log > .entry:last-of-type`, which counts by tag) never
-    takes it for the newest turn, and in the notice's frame with a rule of its
-    own, because it is the owner talking to the Maker rather than the world
-    talking to the player.
+    In the notice's frame with a rule of its own, because it is the owner
+    talking to the Maker rather than the world talking to the player.
 
     THE GAME BRANCHES ON THE KIND, NEVER ON THE WORDS. The lead, the prompt and
     the buttons are `Playthrough::MakerLine`'s tables keyed on `reply_kind`;

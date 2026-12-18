@@ -11,8 +11,11 @@ import { Controller } from "@hotwired/stimulus"
 // The scope is the wrapper on `playthroughs/show`, NOT `#turn_log` -- see the
 // comment there. Three of the four things below were found in a browser rather
 // than in the suite, and each one is a comment because losing it is silent.
+// How long "Sent to the Maker." stays up after a `//` line is taken.
+const SENT_FOR_MS = 4000
+
 export default class extends Controller {
-  static targets = [ "command", "receipt", "recovery", "rejected" ]
+  static targets = [ "command", "receipt", "recovery", "rejected", "sent" ]
 
   // ARMED FROM BOTH ENDS, and it has to be both -- measured, not assumed:
   //
@@ -97,17 +100,31 @@ export default class extends Controller {
 
     // A LINE TO THE MAKER IS NOT A TURN, and the server says so in a header
     // (`TurnsController::MAKER_LINE_HEADER`) rather than this reading the line:
-    // it is drawn in the log by its own broadcast, so there is no turn to echo
-    // and none to wait for -- no receipt, and no recovery link half a minute on.
+    // it is drawn in the Maker's panel by its own broadcast and never in the
+    // story, so there is no turn to echo and none to wait for -- no receipt,
+    // and no recovery link half a minute on. A notice says where it went, and
+    // goes away on its own.
     const field = form.elements?.command
     if (field && field.type !== "hidden" && field.value === line) field.value = ""
-    if (event.detail.fetchResponse?.header?.("X-Maker-Line")) return
+    if (event.detail.fetchResponse?.header?.("X-Maker-Line")) {
+      this.noteSent()
+      return
+    }
 
     this.scheduleRecovery()
     if (!this.hasReceiptTarget) return
 
     this.receiptTarget.textContent = `> ${line}`
     this.receiptTarget.hidden = false
+  }
+
+  // "SENT TO THE MAKER.", for long enough to read, then gone.
+  noteSent() {
+    if (!this.hasSentTarget) return
+
+    clearTimeout(this.sentTimer)
+    this.sentTarget.hidden = false
+    this.sentTimer = setTimeout(() => { if (this.hasSentTarget) this.sentTarget.hidden = true }, SENT_FOR_MS)
   }
 
   // A REFUSED SUBMISSION SAYS SO. Only the two statuses the turns controller
