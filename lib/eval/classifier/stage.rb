@@ -186,6 +186,7 @@ class Eval::Classifier::Stage
     story = load_world!
     write_the_room!(story)
     place_the_cast!(story)
+    name_what_the_player_calls!(story)
     playthrough = new_playthrough(story)
     mechanics = Playthrough::Mechanics.new(playthrough, model: false)
 
@@ -245,6 +246,21 @@ class Eval::Classifier::Stage
       end
 
       person.move_to!(room)
+    end
+  end
+
+  # WHAT THE PLAYER CALLS A PERSON, when a position needs somebody the player
+  # calls something and the seed file gives nobody such a name, as a world
+  # file's `called:` would (`Character::Called`). A position that names
+  # `called` (the prompt corpus's) sets it on each person it names, by
+  # fullname.
+  def name_what_the_player_calls!(story)
+    called = position.try(:called).presence or return
+    called.each do |fullname, names|
+      person = story.characters.find_by(fullname: fullname)
+      raise Unstageable, "#{position.id}: #{story.title.inspect} has nobody called #{fullname.inspect}" if person.nil?
+
+      person.update!(called: names)
     end
   end
 

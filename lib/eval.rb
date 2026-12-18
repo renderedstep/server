@@ -209,6 +209,7 @@ module Eval
     db/eval/prompt-look-2026-12-15/prompt.json
     db/eval/prompt-look-2026-12-15/receipts.json
     db/eval/prompt-look-2026-12-15/README.md
+    test/fixtures/files/prompt_kin_corpus.yml
     db/eval/classifier-2026-09-10/classifier.json
     db/eval/classifier-2026-09-10/receipts.json
     db/eval/classifier-2026-09-10/offline.json
@@ -250,6 +251,7 @@ module Eval
     lib/tasks/dialogue.rake
     test/fixtures/files/dialogue_corpus.json
     test/fixtures/files/dialogue_bystander_corpus.json
+    test/fixtures/files/dialogue_kin_corpus.json
     lib/eval/held_speech.rb
     db/eval/dialogue-bystander-2026-09-28/dialogue.json
     db/eval/dialogue-bystander-2026-09-28/halted-budget.json

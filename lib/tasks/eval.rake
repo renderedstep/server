@@ -209,7 +209,7 @@ namespace :eval do
     abort error.message
   end
 
-  desc "Feed fixed facts to one turn and score the prose. REPS=4 MODELS=a,b SET=<name> CORPUS=main|ending|branches|speech|parts|reaction|look SAMPLE=12 YES=1"
+  desc "Feed fixed facts to one turn and score the prose. REPS=4 MODELS=a,b SET=<name> CORPUS=main|ending|branches|speech|parts|reaction|look|kin SAMPLE=12 YES=1"
   task prompt: :environment do
     PromptTasks.run!
   end
@@ -274,7 +274,7 @@ namespace :eval do
     abort error.message
   end
 
-  desc "Prompt message and schema request identities -- offline, no model call. CORPUS=main|ending|branches|speech|parts|reaction|look"
+  desc "Prompt message and schema request identities -- offline, no model call. CORPUS=main|ending|branches|speech|parts|reaction|look|kin"
   task prompt_digest: :environment do
     corpus = Eval::Prompt.corpus(PromptTasks.corpus_name)
     puts JSON.pretty_generate(Eval::Prompt::RequestVersion.offline(corpus).merge(corpus_digest: Eval::Prompt.digest(corpus)))

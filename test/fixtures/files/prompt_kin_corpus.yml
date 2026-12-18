@@ -1,0 +1,72 @@
+# SOMEBODY HERE WHOM THE PLAYER CALLS SOMETHING.
+#
+# `Eval::Prompt::KIN_CORPUS`. The owner's question (2026-12-18): "Why is Annis
+# not referred to as my mother in the narration? The narration should match
+# what my character would call a person." His world says Ida calls Annis
+# "mother" (`called: [mother]`), and the narrator was handed only "Annis Marsh
+# (Annis)". The engine now tells the narrator, right after the people here,
+# what the player calls each person it names, and asks for "your mother" in
+# the telling and "Mother" when the player speaks to her; anyone else keeps
+# their own name.
+#
+# No seeded world has anybody the player calls anything, so a position here
+# gives Halkett Rowe a name the player calls him (`called`), as a world file
+# would. No scorer reads the naming, so what this measures is read by hand:
+# whether the prose names him "your uncle" where it names him at all, and
+# "Uncle" if the player speaks to him; and, beside it, that the same turns
+# with nobody the player calls anything send exactly the prompt they always
+# did.
+#
+# Its own file, so no other corpus loses its kept set.
+---
+positions:
+- id: office-uncle
+  story: The Unrecorded Hour
+  room: Ward Office 12
+  called:
+    Halkett Rowe: [uncle]
+  why: >-
+    The opening room as seeded, with Halkett Rowe in it, whom the player here
+    calls "uncle", as Ida calls Annis "mother".
+
+- id: office
+  story: The Unrecorded Hour
+  room: Ward Office 12
+  why: >-
+    The same room with Rowe as seeded: nobody the player calls anything, so
+    nothing here moves.
+
+cases:
+- id: kin-look-around
+  position: office-uncle
+  typed: Look around the room
+  act: examine
+  shape: look
+  why: >-
+    The owner's own line on the turn that asked his question: a look around a
+    room with the person the player calls something in it. He should be told
+    as "your uncle".
+
+- id: kin-greet
+  position: office-uncle
+  typed: nod to Rowe and wish him good morning
+  act: other
+  shape: other
+  why: >-
+    A turn that is about him, typed by his own name: the narrator should still
+    tell him as "your uncle", and the player's greeting as "Uncle" if it puts
+    it in the player's mouth.
+
+- id: plain-look-around
+  position: office
+  typed: Look around the room
+  act: examine
+  shape: look
+  why: The same look with nobody the player calls anything; he keeps his own name.
+
+- id: plain-greet
+  position: office
+  typed: nod to Rowe and wish him good morning
+  act: other
+  shape: other
+  why: The same greeting with nobody the player calls anything; he keeps his own name.
