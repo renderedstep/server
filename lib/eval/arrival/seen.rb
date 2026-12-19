@@ -13,15 +13,18 @@
 # Its own corpus file and its own set, so no other arrival set moves.
 module Eval::Arrival::Seen
   CORPUS = Rails.root.join("test/fixtures/files/arrival_seen_corpus.json")
-  # Bought on the engine whose rule on who is here names the block as its one
-  # exception and whose block asks for each line in the summary too, and
-  # judged against `arrival-seen-after-2026-12-18`, the engine that first
-  # settled the turn (itself judged against `arrival-seen-before-2026-12-18`,
-  # whose arrival had no block). `arrival-seen-told-2026-12-19` is the
-  # exception sentence alone. All were answered by
-  # `Eval::Arrival::Budget::MODEL`; the sets' `model` label is the arrival
-  # study's, as every arrival set's is.
-  BASELINE = Rails.root.join("db/eval/arrival-seen-told-b-2026-12-19")
+  # Bought on the engine that tells somebody who walks in after the party
+  # only under the block (not among the people here, nor as a change since
+  # the last visit), over the corpus with the returns, and judged against
+  # `arrival-seen-walkin-before-2026-12-19`, the same corpus on the engine
+  # before. `arrival-seen-told-b-2026-12-19` is the two-case corpus on that
+  # earlier engine, judged against `arrival-seen-after-2026-12-18`, the
+  # engine that first settled the turn (itself judged against
+  # `arrival-seen-before-2026-12-18`, whose arrival had no block);
+  # `arrival-seen-told-2026-12-19` is the exception sentence alone. All were
+  # answered by `Eval::Arrival::Budget::MODEL`; the sets' `model` label is
+  # the arrival study's, as every arrival set's is.
+  BASELINE = Rails.root.join("db/eval/arrival-seen-walkin-2026-12-19")
 
   def self.cases = JSON.parse(CORPUS.read).fetch("cases")
   def self.model = Eval::Arrival.model

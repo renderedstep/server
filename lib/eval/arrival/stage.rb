@@ -136,10 +136,14 @@ class Eval::Arrival::Stage
   # "changed" also saw an oil lamp and Tobin Dunn, whose rows are gone now,
   # and Maren has picked up the key since: "Maren Vosk has the brass key
   # now.", "The oil lamp is gone.", "Tobin Dunn is no longer here."
+  # "with_tobin" saw what "unchanged" saw and Tobin Reyes beside Maren: the
+  # seen corpus's mover (`Eval::Arrival::Seen::Stage`), who is in the market
+  # now, as a person the player left here and who may follow them back in.
   def leave!
     key = game.items.find_by!(name: "brass key")
     things = [ { "id" => key.id, "name" => key.name, "within" => nil, "how" => nil } ]
     people = [ { "id" => resident.id, "name" => resident.fullname, "dead" => false } ]
+    people << { "id" => 920003, "name" => "Tobin Reyes", "dead" => false } if kase["left"] == "with_tobin"
     if kase["left"] == "changed"
       things << { "id" => -920010, "name" => "oil lamp", "within" => nil, "how" => nil }
       people << { "id" => 920003, "name" => "Tobin Dunn", "dead" => false }

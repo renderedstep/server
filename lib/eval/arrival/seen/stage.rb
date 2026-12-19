@@ -24,13 +24,16 @@ class Eval::Arrival::Seen::Stage < Eval::Arrival::Stage
                                           opening: false, settled: settled)
   end
 
-  # Who walked in after the party, and what was taken out of their sight, for
-  # the scorer to look for and not to look for.
+  # Who walked in after the party, what was taken out of their sight, and who
+  # the player left here and is not here now, for the scorer to look for and
+  # not to look for.
   def facts
     rows = game.volitions.where(id: settled).order(:id)
+    follower = rows.find { |row| row.chosen == "move:#{room.id}" }&.character&.fullname
     super.merge("settled" => rows.map { |row| { "who" => row.character.fullname, "chosen" => row.chosen.sub(/:-?\d+\z/, ""),
                                                  "status" => row.status, "fact" => row.fact } },
-                "follower" => rows.find { |row| row.chosen == "move:#{room.id}" }&.character&.fullname,
+                "follower" => follower,
+                "stayed_behind" => kase["left"] == "with_tobin" && follower.nil? ? mover.fullname : nil,
                 "unseen" => rows.select { |row| row.chosen.start_with?("take:") }
                                 .map { |row| game.items.find(row.chosen.split(":").last).name })
   end
