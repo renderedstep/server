@@ -1012,6 +1012,19 @@ fn built(kind: &str, records: &Records, args: &Value) -> Result<Value, String> {
                     .collect(),
             )
         }
+        // The shout somebody in `location` has on offer with the player in
+        // `party`, `{token, fact}`, or null where none is: what a bench
+        // staging the row writes, in the engine's own words.
+        "shout_choice" => {
+            let game = game()?;
+            let character = row("characters", "character")?;
+            let location = row("locations", "location")?;
+            let party = int("party")?;
+            match volition::shout_choice(&game, character, location, party) {
+                Some((token, fact)) => json!({ "token": token, "fact": fact }),
+                None => Value::Null,
+            }
+        }
         "arrival" => {
             let location = row("locations", "location")?;
             let game = args["playthrough"]

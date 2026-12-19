@@ -1,0 +1,6 @@
+{
+  "cases": [
+    {"id": "heard", "why": "Tobin, left behind in the market next door, shouts after the player to come back as they walk into the counting house; the arrival tells his voice from the market after the arrival, and he is not in the room.", "acts": ["shout"], "facts": []},
+    {"id": "far", "why": "Tobin shouts from the harbour wall, which has no way to the counting house; the player cannot hear it, so the arrival is not told it and names him nowhere.", "acts": ["shout_far"], "facts": []}
+  ]
+}

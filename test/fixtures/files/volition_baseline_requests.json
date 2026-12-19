@@ -131,7 +131,8 @@
           "act_1": "Stay where you are and change nothing.",
           "act_2": "Walk out of Grenn's Boarding House hallway to Grenn's Boarding House, Room 3.",
           "act_3": "Walk out of Grenn's Boarding House hallway to The Bell of Saint Aravel.",
-          "act_4": "Pick up the boarding-house ledger from Grenn's Boarding House hallway."
+          "act_4": "Pick up the boarding-house ledger from Grenn's Boarding House hallway.",
+          "act_5": "Shout to Isbet Marrow in Grenn's Boarding House, Room 3 to come back."
         }
       },
       "person_1:serves": {
@@ -424,7 +425,8 @@
         "instructions": "Choose one option.",
         "criteria": {
           "act_1": "Stay where you are and change nothing.",
-          "act_2": "Walk out of The Tide Post to The Causeway Court."
+          "act_2": "Walk out of The Tide Post to The Causeway Court.",
+          "act_3": "Shout to Coraith Vell in The Causeway Court to come back."
         }
       },
       "person_1:serves": {

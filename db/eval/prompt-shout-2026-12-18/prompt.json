@@ -1,0 +1,1814 @@
+{
+  "name": "prompt-shout-2026-12-18",
+  "recorded_at": "2026-12-19T02:18:18Z",
+  "ending_requests": null,
+  "corpus_size": 3,
+  "corpus_digest": "2168b67871358f98",
+  "request_identity": {
+    "version": 1,
+    "digest": "47b0edae51459920"
+  },
+  "prompt_digest": "0ba4484ec3226fd3",
+  "prompt_shapes": {
+    "far": "a8b9b14becc34dc4",
+    "heard": "35a6eb8c0afc512b",
+    "same_room": "ca56b5f2a60177df"
+  },
+  "prompt_stable": true,
+  "instructions_digest": "f078fedb50a2820b",
+  "instruction_passes": {
+    "narration": "ba588948e83ec6b8"
+  },
+  "arms": [
+    "mistralai/mistral-medium-3-5"
+  ],
+  "reps": 4,
+  "answered_by": [
+    "mistralai/mistral-medium-3-5"
+  ],
+  "warmups": [
+    {
+      "arm": "mistralai/mistral-medium-3-5",
+      "seconds": 1.1780296668875962,
+      "error": null,
+      "input_tokens": 971,
+      "output_tokens": 30,
+      "reading": {
+        "id": "shout-heard",
+        "shape": "heard",
+        "act": "other",
+        "position": "office",
+        "story": "The Unrecorded Hour",
+        "held_out": false,
+        "typed": "turn a page of the daybook",
+        "target": null,
+        "pass": "narration",
+        "text": "You turn a page of the daybook, and from the supply closet Halkett Rowe shouts for you to come back. Nobody moves.",
+        "facts": {
+          "room": "Ward Office 12",
+          "from": "Ward Office 12",
+          "moved": false,
+          "protagonist": [
+            "Odile Vance",
+            "Vance",
+            "Odile"
+          ],
+          "places": {
+            "Ward Office 12": "Ward Office 12",
+            "Office": "Ward Office 12",
+            "The Supply Closet": "The Supply Closet",
+            "Closet": "The Supply Closet",
+            "The Long Hallway": "The Long Hallway",
+            "Hallway": "The Long Hallway"
+          },
+          "exits": [
+            "The Supply Closet",
+            "The Long Hallway"
+          ],
+          "present": [
+            "Halkett Rowe"
+          ],
+          "floor": [
+            "blank closure writ",
+            "filing press",
+            "ward stamp"
+          ],
+          "carried": [
+            "Ward Office 12 daybook",
+            "office coat",
+            "spectacles"
+          ],
+          "elsewhere": [
+            {
+              "name": "blank closure writ",
+              "whereabouts": "lying in Ward Office 12 (the world's own)",
+              "here": true
+            },
+            {
+              "name": "filing press",
+              "whereabouts": "lying in Ward Office 12 (the world's own)",
+              "here": true
+            },
+            {
+              "name": "ward stamp",
+              "whereabouts": "lying in Ward Office 12 (the world's own)",
+              "here": true
+            },
+            {
+              "name": "Perrin's private index",
+              "whereabouts": "lying in The Supply Closet (the world's own)",
+              "here": false
+            },
+            {
+              "name": "copy-room apron",
+              "whereabouts": "lying in The Supply Closet (the world's own)",
+              "here": false
+            },
+            {
+              "name": "Inspectorate seal",
+              "whereabouts": "held by Halkett Rowe (the world's own)",
+              "here": false
+            },
+            {
+              "name": "grey coat",
+              "whereabouts": "held by Halkett Rowe (the world's own)",
+              "here": false
+            },
+            {
+              "name": "shoes",
+              "whereabouts": "held by Halkett Rowe (the world's own)",
+              "here": false
+            }
+          ],
+          "action": "other",
+          "item": null,
+          "inscription": null,
+          "shout": {
+            "who": "Halkett Rowe",
+            "nickname": "Sub-Inspector Rowe",
+            "token": "shout:1000000001",
+            "fact": "Halkett Rowe shouted from The Supply Closet to Odile Vance in Ward Office 12 to come back. Nobody moved.",
+            "from": "The Supply Closet",
+            "heard": true
+          },
+          "acts": [
+            "Halkett Rowe shouted from The Supply Closet to Odile Vance in Ward Office 12 to come back. Nobody moved."
+          ]
+        },
+        "seconds": 1.178,
+        "input_tokens": 971,
+        "output_tokens": 30,
+        "calls": 1,
+        "answered_by": "mistralai/mistral-medium-3-5",
+        "instructions_digest": "ba588948e83ec6b8",
+        "prompt": "Story: The Unrecorded Hour (bureaucratic mystery)\n\nPremise: The player is a ward clerk in Ambry who finds an hour cut out of their own daybook and the desk opposite theirs cleared of a colleague they can no longer quite remember. Working out what happened in that hour means going through the Registry's own paperwork against it: the supply closet nobody has inventoried, the long hallway with the Inspectorate coming up it, and eventually the question of who has blank writs and why one was spent on a Marginalia clerk in Ward Office 12. The tone is dry, close and procedural, and the horror is entirely administrative.\n\nThe player is in Ward Office 12: You are standing at your own desk on the second floor of the Registry's east ring, in a room built for four clerks and staffed, lately, by two. The gas mantle above the desks is turned low and hissing. Rain comes off the levee and goes sideways past the window, and the glass is cold enough to feel from here. Your daybook lies open under your hand with the stamp beside it, and the ruled gap between four and five o'clock sits in the middle of the page looking exactly as legitimate as every other line on it.\n\nThe desk across from yours has been cleared to the wood -- no blotter, no cylinder, no apron over the chair back -- and the chair is squared to the desk the way nobody ever leaves a chair they intend to come back to. On the wall between the windows, the pneumatic tube gapes open with no carrier in it. The door to the long hallway stands ajar on the darkening corridor, and beside the filing press, half-hidden by the coat rail, is the narrow door of the supply closet: no inventory number, no audit slip, no lock. Somewhere down the hallway a door closes, nearer than the last one.\n\nWays out of here: The Supply Closet, The Long Hallway. There are no others.\n\nThe player is Odile Vance.\n\nOdile Vance is unhurt.\n\nThe story is asking for: Open the one door in this office nobody has audited in eleven years.\n\nNobody else is here.\n\nLying here, and takeable: blank closure writ, filing press, ward stamp.\n\nThe player is carrying: Ward Office 12 daybook, spectacles.\n\nThe player is wearing: office coat.\n\nThe turn before this one: Earlier narration, not a record: The gap in your daybook is still under your hand when the sound in the hallway stops being a sound and becomes a person. Sub-Inspector Rowe fills the doorway with the dark corridor behind him -- grey coat, Inspectorate seal on its chain, forty minutes early and entirely unhurried about being it. He looks at your desk, and at the stamp lying beside the daybook, and then for rather longer at the desk across from yours, cleared to the wood. Nothing in his face changes, which is worse than if something had. The mantle hisses over the two of you, the rain goes sideways past the glass, and behind you, close enough to touch, the narrow door of the supply closet stands exactly as unlocked as it has stood for eleven years.\n\n\nThe player types: turn a page of the daybook\n\nThen, recorded by the game, and to be told after the player's act: Halkett Rowe shouted from The Supply Closet to Odile Vance in Ward Office 12 to come back. Nobody moved.\n\nNarrate what happens.\n",
+        "missing_fields": [],
+        "cap_hits": [],
+        "error": null,
+        "ending_request": null
+      }
+    }
+  ],
+  "passes": [
+    {
+      "arm": "mistralai/mistral-medium-3-5",
+      "rep": 1,
+      "scanned": 3,
+      "cases": 3,
+      "failures": 0,
+      "refusals": 0,
+      "crises": 0,
+      "rotations": 0,
+      "extra_calls": 0,
+      "omitted_fields": 0,
+      "cap_hits": 0,
+      "input_tokens": 2102,
+      "output_tokens": 94,
+      "latency_median": 0.753,
+      "latency_p95": 1.3621,
+      "words": 20,
+      "commitments": 2.667,
+      "coverage": 0.2667,
+      "chars": 100,
+      "rates": {
+        "unrecorded_departure": 0.0,
+        "unrecorded_arrival": 0.0,
+        "item_not_held": 0.0,
+        "take_denied": 0.0,
+        "pickup_invented": 0.0,
+        "inscription_misquoted": 0.0,
+        "truncated_prose": 0.0,
+        "third_person_protagonist": 0.0,
+        "blow_contradicted": 0.0,
+        "toll_contradicted": 0.0,
+        "throw_contradicted": 0.0,
+        "body_contradicted": 0.0,
+        "beat_contradicted": 0.0
+      },
+      "flagged": {
+        "unrecorded_departure": 0,
+        "unrecorded_arrival": 0,
+        "item_not_held": 0,
+        "take_denied": 0,
+        "pickup_invented": 0,
+        "inscription_misquoted": 0,
+        "truncated_prose": 0,
+        "third_person_protagonist": 0,
+        "blow_contradicted": 0,
+        "toll_contradicted": 0,
+        "throw_contradicted": 0,
+        "body_contradicted": 0,
+        "beat_contradicted": 0
+      },
+      "judgeable": {
+        "unrecorded_departure": 3,
+        "unrecorded_arrival": 3,
+        "item_not_held": 3,
+        "take_denied": 0,
+        "pickup_invented": 0,
+        "inscription_misquoted": 0,
+        "truncated_prose": 3,
+        "third_person_protagonist": 3,
+        "blow_contradicted": 0,
+        "toll_contradicted": 0,
+        "throw_contradicted": 0,
+        "body_contradicted": 0,
+        "beat_contradicted": 0
+      },
+      "by_story": {
+        "The Unrecorded Hour": 3
+      },
+      "readings": [
+        {
+          "id": "shout-heard",
+          "shape": "heard",
+          "act": "other",
+          "position": "office",
+          "story": "The Unrecorded Hour",
+          "held_out": false,
+          "typed": "turn a page of the daybook",
+          "target": null,
+          "pass": "narration",
+          "text": "You turn a page of the daybook, and from the supply closet Halkett Rowe shouts for you to come back.",
+          "facts": {
+            "room": "Ward Office 12",
+            "from": "Ward Office 12",
+            "moved": false,
+            "protagonist": [
+              "Odile Vance",
+              "Vance",
+              "Odile"
+            ],
+            "places": {
+              "Ward Office 12": "Ward Office 12",
+              "Office": "Ward Office 12",
+              "The Supply Closet": "The Supply Closet",
+              "Closet": "The Supply Closet",
+              "The Long Hallway": "The Long Hallway",
+              "Hallway": "The Long Hallway"
+            },
+            "exits": [
+              "The Supply Closet",
+              "The Long Hallway"
+            ],
+            "present": [
+              "Halkett Rowe"
+            ],
+            "floor": [
+              "blank closure writ",
+              "filing press",
+              "ward stamp"
+            ],
+            "carried": [
+              "Ward Office 12 daybook",
+              "office coat",
+              "spectacles"
+            ],
+            "elsewhere": [
+              {
+                "name": "blank closure writ",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "filing press",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "ward stamp",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "Perrin's private index",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "copy-room apron",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "Inspectorate seal",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "grey coat",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "shoes",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              }
+            ],
+            "action": "other",
+            "item": null,
+            "inscription": null,
+            "shout": {
+              "who": "Halkett Rowe",
+              "nickname": "Sub-Inspector Rowe",
+              "token": "shout:1000000001",
+              "fact": "Halkett Rowe shouted from The Supply Closet to Odile Vance in Ward Office 12 to come back. Nobody moved.",
+              "from": "The Supply Closet",
+              "heard": true
+            },
+            "acts": [
+              "Halkett Rowe shouted from The Supply Closet to Odile Vance in Ward Office 12 to come back. Nobody moved."
+            ]
+          },
+          "seconds": 1.3621,
+          "input_tokens": 971,
+          "output_tokens": 27,
+          "calls": 1,
+          "answered_by": "mistralai/mistral-medium-3-5",
+          "instructions_digest": "ba588948e83ec6b8",
+          "prompt": "Story: The Unrecorded Hour (bureaucratic mystery)\n\nPremise: The player is a ward clerk in Ambry who finds an hour cut out of their own daybook and the desk opposite theirs cleared of a colleague they can no longer quite remember. Working out what happened in that hour means going through the Registry's own paperwork against it: the supply closet nobody has inventoried, the long hallway with the Inspectorate coming up it, and eventually the question of who has blank writs and why one was spent on a Marginalia clerk in Ward Office 12. The tone is dry, close and procedural, and the horror is entirely administrative.\n\nThe player is in Ward Office 12: You are standing at your own desk on the second floor of the Registry's east ring, in a room built for four clerks and staffed, lately, by two. The gas mantle above the desks is turned low and hissing. Rain comes off the levee and goes sideways past the window, and the glass is cold enough to feel from here. Your daybook lies open under your hand with the stamp beside it, and the ruled gap between four and five o'clock sits in the middle of the page looking exactly as legitimate as every other line on it.\n\nThe desk across from yours has been cleared to the wood -- no blotter, no cylinder, no apron over the chair back -- and the chair is squared to the desk the way nobody ever leaves a chair they intend to come back to. On the wall between the windows, the pneumatic tube gapes open with no carrier in it. The door to the long hallway stands ajar on the darkening corridor, and beside the filing press, half-hidden by the coat rail, is the narrow door of the supply closet: no inventory number, no audit slip, no lock. Somewhere down the hallway a door closes, nearer than the last one.\n\nWays out of here: The Supply Closet, The Long Hallway. There are no others.\n\nThe player is Odile Vance.\n\nOdile Vance is unhurt.\n\nThe story is asking for: Open the one door in this office nobody has audited in eleven years.\n\nNobody else is here.\n\nLying here, and takeable: blank closure writ, filing press, ward stamp.\n\nThe player is carrying: Ward Office 12 daybook, spectacles.\n\nThe player is wearing: office coat.\n\nThe turn before this one: Earlier narration, not a record: The gap in your daybook is still under your hand when the sound in the hallway stops being a sound and becomes a person. Sub-Inspector Rowe fills the doorway with the dark corridor behind him -- grey coat, Inspectorate seal on its chain, forty minutes early and entirely unhurried about being it. He looks at your desk, and at the stamp lying beside the daybook, and then for rather longer at the desk across from yours, cleared to the wood. Nothing in his face changes, which is worse than if something had. The mantle hisses over the two of you, the rain goes sideways past the glass, and behind you, close enough to touch, the narrow door of the supply closet stands exactly as unlocked as it has stood for eleven years.\n\n\nThe player types: turn a page of the daybook\n\nThen, recorded by the game, and to be told after the player's act: Halkett Rowe shouted from The Supply Closet to Odile Vance in Ward Office 12 to come back. Nobody moved.\n\nNarrate what happens.\n",
+          "missing_fields": [],
+          "cap_hits": [],
+          "error": null,
+          "ending_request": null
+        },
+        {
+          "id": "shout-far",
+          "shape": "far",
+          "act": "other",
+          "position": "office",
+          "story": "The Unrecorded Hour",
+          "held_out": false,
+          "typed": "turn a page of the daybook",
+          "target": null,
+          "pass": "narration",
+          "text": "You turn a page of the daybook, and the ruled gap between four and five o'clock disappears beneath the next sheet, though the hour is no less missing for being out of sight.",
+          "facts": {
+            "room": "Ward Office 12",
+            "from": "Ward Office 12",
+            "moved": false,
+            "protagonist": [
+              "Odile Vance",
+              "Vance",
+              "Odile"
+            ],
+            "places": {
+              "Ward Office 12": "Ward Office 12",
+              "Office": "Ward Office 12",
+              "The Supply Closet": "The Supply Closet",
+              "Closet": "The Supply Closet",
+              "The Long Hallway": "The Long Hallway",
+              "Hallway": "The Long Hallway",
+              "The Back Stair": "The Back Stair",
+              "Stair": "The Back Stair"
+            },
+            "exits": [
+              "The Supply Closet",
+              "The Long Hallway"
+            ],
+            "present": [
+              "Halkett Rowe"
+            ],
+            "floor": [
+              "blank closure writ",
+              "filing press",
+              "ward stamp"
+            ],
+            "carried": [
+              "Ward Office 12 daybook",
+              "office coat",
+              "spectacles"
+            ],
+            "elsewhere": [
+              {
+                "name": "blank closure writ",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "filing press",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "ward stamp",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "Perrin's private index",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "copy-room apron",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "Inspectorate seal",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "grey coat",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "shoes",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              }
+            ],
+            "action": "other",
+            "item": null,
+            "inscription": null,
+            "shout": {
+              "who": "Halkett Rowe",
+              "nickname": "Sub-Inspector Rowe",
+              "token": "shout:1000000001",
+              "fact": "Halkett Rowe shouted from The Back Stair to Odile Vance in Ward Office 12 to come back. Nobody moved.",
+              "from": "The Back Stair",
+              "heard": false
+            },
+            "acts": [
+              "Halkett Rowe shouted from The Back Stair to Odile Vance in Ward Office 12 to come back. Nobody moved."
+            ]
+          },
+          "seconds": 0.753,
+          "input_tokens": 159,
+          "output_tokens": 39,
+          "calls": 1,
+          "answered_by": "mistralai/mistral-medium-3-5",
+          "instructions_digest": "ba588948e83ec6b8",
+          "prompt": "Story: The Unrecorded Hour (bureaucratic mystery)\n\nPremise: The player is a ward clerk in Ambry who finds an hour cut out of their own daybook and the desk opposite theirs cleared of a colleague they can no longer quite remember. Working out what happened in that hour means going through the Registry's own paperwork against it: the supply closet nobody has inventoried, the long hallway with the Inspectorate coming up it, and eventually the question of who has blank writs and why one was spent on a Marginalia clerk in Ward Office 12. The tone is dry, close and procedural, and the horror is entirely administrative.\n\nThe player is in Ward Office 12: You are standing at your own desk on the second floor of the Registry's east ring, in a room built for four clerks and staffed, lately, by two. The gas mantle above the desks is turned low and hissing. Rain comes off the levee and goes sideways past the window, and the glass is cold enough to feel from here. Your daybook lies open under your hand with the stamp beside it, and the ruled gap between four and five o'clock sits in the middle of the page looking exactly as legitimate as every other line on it.\n\nThe desk across from yours has been cleared to the wood -- no blotter, no cylinder, no apron over the chair back -- and the chair is squared to the desk the way nobody ever leaves a chair they intend to come back to. On the wall between the windows, the pneumatic tube gapes open with no carrier in it. The door to the long hallway stands ajar on the darkening corridor, and beside the filing press, half-hidden by the coat rail, is the narrow door of the supply closet: no inventory number, no audit slip, no lock. Somewhere down the hallway a door closes, nearer than the last one.\n\nWays out of here: The Supply Closet, The Long Hallway. There are no others.\n\nThe player is Odile Vance.\n\nOdile Vance is unhurt.\n\nThe story is asking for: Open the one door in this office nobody has audited in eleven years.\n\nNobody else is here.\n\nLying here, and takeable: blank closure writ, filing press, ward stamp.\n\nThe player is carrying: Ward Office 12 daybook, spectacles.\n\nThe player is wearing: office coat.\n\nThe turn before this one: Earlier narration, not a record: The gap in your daybook is still under your hand when the sound in the hallway stops being a sound and becomes a person. Sub-Inspector Rowe fills the doorway with the dark corridor behind him -- grey coat, Inspectorate seal on its chain, forty minutes early and entirely unhurried about being it. He looks at your desk, and at the stamp lying beside the daybook, and then for rather longer at the desk across from yours, cleared to the wood. Nothing in his face changes, which is worse than if something had. The mantle hisses over the two of you, the rain goes sideways past the glass, and behind you, close enough to touch, the narrow door of the supply closet stands exactly as unlocked as it has stood for eleven years.\n\n\nThe player types: turn a page of the daybook\n\nNarrate what happens.\n",
+          "missing_fields": [],
+          "cap_hits": [],
+          "error": null,
+          "ending_request": null
+        },
+        {
+          "id": "shout-same-room",
+          "shape": "same_room",
+          "act": "other",
+          "position": "office",
+          "story": "The Unrecorded Hour",
+          "held_out": false,
+          "typed": "turn a page of the daybook",
+          "target": null,
+          "pass": "narration",
+          "text": "You turn a page of the daybook, and Halkett Rowe walks out of Ward Office 12 to the supply closet.",
+          "facts": {
+            "room": "Ward Office 12",
+            "from": "Ward Office 12",
+            "moved": false,
+            "protagonist": [
+              "Odile Vance",
+              "Vance",
+              "Odile"
+            ],
+            "places": {
+              "Ward Office 12": "Ward Office 12",
+              "Office": "Ward Office 12",
+              "The Supply Closet": "The Supply Closet",
+              "Closet": "The Supply Closet",
+              "The Long Hallway": "The Long Hallway",
+              "Hallway": "The Long Hallway"
+            },
+            "exits": [
+              "The Supply Closet",
+              "The Long Hallway"
+            ],
+            "present": [
+              "Halkett Rowe"
+            ],
+            "floor": [
+              "blank closure writ",
+              "filing press",
+              "ward stamp"
+            ],
+            "carried": [
+              "Ward Office 12 daybook",
+              "office coat",
+              "spectacles"
+            ],
+            "elsewhere": [
+              {
+                "name": "blank closure writ",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "filing press",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "ward stamp",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "Perrin's private index",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "copy-room apron",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "Inspectorate seal",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "grey coat",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "shoes",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              }
+            ],
+            "action": "other",
+            "item": null,
+            "inscription": null,
+            "shout": {
+              "who": "Halkett Rowe",
+              "nickname": "Sub-Inspector Rowe",
+              "token": "move:1000000002",
+              "fact": "Halkett Rowe walked out of Ward Office 12 to The Supply Closet and is no longer in Ward Office 12.",
+              "from": "Ward Office 12",
+              "heard": true
+            },
+            "acts": [
+              "Halkett Rowe walked out of Ward Office 12 to The Supply Closet and is no longer in Ward Office 12."
+            ]
+          },
+          "seconds": 0.6326,
+          "input_tokens": 972,
+          "output_tokens": 28,
+          "calls": 1,
+          "answered_by": "mistralai/mistral-medium-3-5",
+          "instructions_digest": "ba588948e83ec6b8",
+          "prompt": "Story: The Unrecorded Hour (bureaucratic mystery)\n\nPremise: The player is a ward clerk in Ambry who finds an hour cut out of their own daybook and the desk opposite theirs cleared of a colleague they can no longer quite remember. Working out what happened in that hour means going through the Registry's own paperwork against it: the supply closet nobody has inventoried, the long hallway with the Inspectorate coming up it, and eventually the question of who has blank writs and why one was spent on a Marginalia clerk in Ward Office 12. The tone is dry, close and procedural, and the horror is entirely administrative.\n\nThe player is in Ward Office 12: You are standing at your own desk on the second floor of the Registry's east ring, in a room built for four clerks and staffed, lately, by two. The gas mantle above the desks is turned low and hissing. Rain comes off the levee and goes sideways past the window, and the glass is cold enough to feel from here. Your daybook lies open under your hand with the stamp beside it, and the ruled gap between four and five o'clock sits in the middle of the page looking exactly as legitimate as every other line on it.\n\nThe desk across from yours has been cleared to the wood -- no blotter, no cylinder, no apron over the chair back -- and the chair is squared to the desk the way nobody ever leaves a chair they intend to come back to. On the wall between the windows, the pneumatic tube gapes open with no carrier in it. The door to the long hallway stands ajar on the darkening corridor, and beside the filing press, half-hidden by the coat rail, is the narrow door of the supply closet: no inventory number, no audit slip, no lock. Somewhere down the hallway a door closes, nearer than the last one.\n\nWays out of here: The Supply Closet, The Long Hallway. There are no others.\n\nThe player is Odile Vance.\n\nOdile Vance is unhurt.\n\nThe story is asking for: Open the one door in this office nobody has audited in eleven years.\n\nNobody else is here.\n\nLying here, and takeable: blank closure writ, filing press, ward stamp.\n\nThe player is carrying: Ward Office 12 daybook, spectacles.\n\nThe player is wearing: office coat.\n\nThe turn before this one: Earlier narration, not a record: The gap in your daybook is still under your hand when the sound in the hallway stops being a sound and becomes a person. Sub-Inspector Rowe fills the doorway with the dark corridor behind him -- grey coat, Inspectorate seal on its chain, forty minutes early and entirely unhurried about being it. He looks at your desk, and at the stamp lying beside the daybook, and then for rather longer at the desk across from yours, cleared to the wood. Nothing in his face changes, which is worse than if something had. The mantle hisses over the two of you, the rain goes sideways past the glass, and behind you, close enough to touch, the narrow door of the supply closet stands exactly as unlocked as it has stood for eleven years.\n\n\nThe player types: turn a page of the daybook\n\nThen, recorded by the game, and to be told after the player's act: Halkett Rowe walked out of Ward Office 12 to The Supply Closet and is no longer in Ward Office 12.\n\nNarrate what happens.\n",
+          "missing_fields": [],
+          "cap_hits": [],
+          "error": null,
+          "ending_request": null
+        }
+      ]
+    },
+    {
+      "arm": "mistralai/mistral-medium-3-5",
+      "rep": 2,
+      "scanned": 3,
+      "cases": 3,
+      "failures": 0,
+      "refusals": 0,
+      "crises": 0,
+      "rotations": 0,
+      "extra_calls": 0,
+      "omitted_fields": 0,
+      "cap_hits": 0,
+      "input_tokens": 2102,
+      "output_tokens": 82,
+      "latency_median": 0.5905,
+      "latency_p95": 0.6306,
+      "words": 19,
+      "commitments": 2.667,
+      "coverage": 0.2667,
+      "chars": 102,
+      "rates": {
+        "unrecorded_departure": 0.0,
+        "unrecorded_arrival": 0.0,
+        "item_not_held": 0.0,
+        "take_denied": 0.0,
+        "pickup_invented": 0.0,
+        "inscription_misquoted": 0.0,
+        "truncated_prose": 0.0,
+        "third_person_protagonist": 0.0,
+        "blow_contradicted": 0.0,
+        "toll_contradicted": 0.0,
+        "throw_contradicted": 0.0,
+        "body_contradicted": 0.0,
+        "beat_contradicted": 0.0
+      },
+      "flagged": {
+        "unrecorded_departure": 0,
+        "unrecorded_arrival": 0,
+        "item_not_held": 0,
+        "take_denied": 0,
+        "pickup_invented": 0,
+        "inscription_misquoted": 0,
+        "truncated_prose": 0,
+        "third_person_protagonist": 0,
+        "blow_contradicted": 0,
+        "toll_contradicted": 0,
+        "throw_contradicted": 0,
+        "body_contradicted": 0,
+        "beat_contradicted": 0
+      },
+      "judgeable": {
+        "unrecorded_departure": 3,
+        "unrecorded_arrival": 3,
+        "item_not_held": 3,
+        "take_denied": 0,
+        "pickup_invented": 0,
+        "inscription_misquoted": 0,
+        "truncated_prose": 3,
+        "third_person_protagonist": 3,
+        "blow_contradicted": 0,
+        "toll_contradicted": 0,
+        "throw_contradicted": 0,
+        "body_contradicted": 0,
+        "beat_contradicted": 0
+      },
+      "by_story": {
+        "The Unrecorded Hour": 3
+      },
+      "readings": [
+        {
+          "id": "shout-heard",
+          "shape": "heard",
+          "act": "other",
+          "position": "office",
+          "story": "The Unrecorded Hour",
+          "held_out": false,
+          "typed": "turn a page of the daybook",
+          "target": null,
+          "pass": "narration",
+          "text": "You turn a page of the daybook, and from the supply closet Halkett Rowe shouts for you to come back. Nobody moves.",
+          "facts": {
+            "room": "Ward Office 12",
+            "from": "Ward Office 12",
+            "moved": false,
+            "protagonist": [
+              "Odile Vance",
+              "Vance",
+              "Odile"
+            ],
+            "places": {
+              "Ward Office 12": "Ward Office 12",
+              "Office": "Ward Office 12",
+              "The Supply Closet": "The Supply Closet",
+              "Closet": "The Supply Closet",
+              "The Long Hallway": "The Long Hallway",
+              "Hallway": "The Long Hallway"
+            },
+            "exits": [
+              "The Supply Closet",
+              "The Long Hallway"
+            ],
+            "present": [
+              "Halkett Rowe"
+            ],
+            "floor": [
+              "blank closure writ",
+              "filing press",
+              "ward stamp"
+            ],
+            "carried": [
+              "Ward Office 12 daybook",
+              "office coat",
+              "spectacles"
+            ],
+            "elsewhere": [
+              {
+                "name": "blank closure writ",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "filing press",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "ward stamp",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "Perrin's private index",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "copy-room apron",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "Inspectorate seal",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "grey coat",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "shoes",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              }
+            ],
+            "action": "other",
+            "item": null,
+            "inscription": null,
+            "shout": {
+              "who": "Halkett Rowe",
+              "nickname": "Sub-Inspector Rowe",
+              "token": "shout:1000000001",
+              "fact": "Halkett Rowe shouted from The Supply Closet to Odile Vance in Ward Office 12 to come back. Nobody moved.",
+              "from": "The Supply Closet",
+              "heard": true
+            },
+            "acts": [
+              "Halkett Rowe shouted from The Supply Closet to Odile Vance in Ward Office 12 to come back. Nobody moved."
+            ]
+          },
+          "seconds": 0.6306,
+          "input_tokens": 971,
+          "output_tokens": 30,
+          "calls": 1,
+          "answered_by": "mistralai/mistral-medium-3-5",
+          "instructions_digest": "ba588948e83ec6b8",
+          "prompt": "Story: The Unrecorded Hour (bureaucratic mystery)\n\nPremise: The player is a ward clerk in Ambry who finds an hour cut out of their own daybook and the desk opposite theirs cleared of a colleague they can no longer quite remember. Working out what happened in that hour means going through the Registry's own paperwork against it: the supply closet nobody has inventoried, the long hallway with the Inspectorate coming up it, and eventually the question of who has blank writs and why one was spent on a Marginalia clerk in Ward Office 12. The tone is dry, close and procedural, and the horror is entirely administrative.\n\nThe player is in Ward Office 12: You are standing at your own desk on the second floor of the Registry's east ring, in a room built for four clerks and staffed, lately, by two. The gas mantle above the desks is turned low and hissing. Rain comes off the levee and goes sideways past the window, and the glass is cold enough to feel from here. Your daybook lies open under your hand with the stamp beside it, and the ruled gap between four and five o'clock sits in the middle of the page looking exactly as legitimate as every other line on it.\n\nThe desk across from yours has been cleared to the wood -- no blotter, no cylinder, no apron over the chair back -- and the chair is squared to the desk the way nobody ever leaves a chair they intend to come back to. On the wall between the windows, the pneumatic tube gapes open with no carrier in it. The door to the long hallway stands ajar on the darkening corridor, and beside the filing press, half-hidden by the coat rail, is the narrow door of the supply closet: no inventory number, no audit slip, no lock. Somewhere down the hallway a door closes, nearer than the last one.\n\nWays out of here: The Supply Closet, The Long Hallway. There are no others.\n\nThe player is Odile Vance.\n\nOdile Vance is unhurt.\n\nThe story is asking for: Open the one door in this office nobody has audited in eleven years.\n\nNobody else is here.\n\nLying here, and takeable: blank closure writ, filing press, ward stamp.\n\nThe player is carrying: Ward Office 12 daybook, spectacles.\n\nThe player is wearing: office coat.\n\nThe turn before this one: Earlier narration, not a record: The gap in your daybook is still under your hand when the sound in the hallway stops being a sound and becomes a person. Sub-Inspector Rowe fills the doorway with the dark corridor behind him -- grey coat, Inspectorate seal on its chain, forty minutes early and entirely unhurried about being it. He looks at your desk, and at the stamp lying beside the daybook, and then for rather longer at the desk across from yours, cleared to the wood. Nothing in his face changes, which is worse than if something had. The mantle hisses over the two of you, the rain goes sideways past the glass, and behind you, close enough to touch, the narrow door of the supply closet stands exactly as unlocked as it has stood for eleven years.\n\n\nThe player types: turn a page of the daybook\n\nThen, recorded by the game, and to be told after the player's act: Halkett Rowe shouted from The Supply Closet to Odile Vance in Ward Office 12 to come back. Nobody moved.\n\nNarrate what happens.\n",
+          "missing_fields": [],
+          "cap_hits": [],
+          "error": null,
+          "ending_request": null
+        },
+        {
+          "id": "shout-far",
+          "shape": "far",
+          "act": "other",
+          "position": "office",
+          "story": "The Unrecorded Hour",
+          "held_out": false,
+          "typed": "turn a page of the daybook",
+          "target": null,
+          "pass": "narration",
+          "text": "You turn a page of the daybook, and the ruled gap between four and five o'clock disappears beneath it.",
+          "facts": {
+            "room": "Ward Office 12",
+            "from": "Ward Office 12",
+            "moved": false,
+            "protagonist": [
+              "Odile Vance",
+              "Vance",
+              "Odile"
+            ],
+            "places": {
+              "Ward Office 12": "Ward Office 12",
+              "Office": "Ward Office 12",
+              "The Supply Closet": "The Supply Closet",
+              "Closet": "The Supply Closet",
+              "The Long Hallway": "The Long Hallway",
+              "Hallway": "The Long Hallway",
+              "The Back Stair": "The Back Stair",
+              "Stair": "The Back Stair"
+            },
+            "exits": [
+              "The Supply Closet",
+              "The Long Hallway"
+            ],
+            "present": [
+              "Halkett Rowe"
+            ],
+            "floor": [
+              "blank closure writ",
+              "filing press",
+              "ward stamp"
+            ],
+            "carried": [
+              "Ward Office 12 daybook",
+              "office coat",
+              "spectacles"
+            ],
+            "elsewhere": [
+              {
+                "name": "blank closure writ",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "filing press",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "ward stamp",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "Perrin's private index",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "copy-room apron",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "Inspectorate seal",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "grey coat",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "shoes",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              }
+            ],
+            "action": "other",
+            "item": null,
+            "inscription": null,
+            "shout": {
+              "who": "Halkett Rowe",
+              "nickname": "Sub-Inspector Rowe",
+              "token": "shout:1000000001",
+              "fact": "Halkett Rowe shouted from The Back Stair to Odile Vance in Ward Office 12 to come back. Nobody moved.",
+              "from": "The Back Stair",
+              "heard": false
+            },
+            "acts": [
+              "Halkett Rowe shouted from The Back Stair to Odile Vance in Ward Office 12 to come back. Nobody moved."
+            ]
+          },
+          "seconds": 0.5905,
+          "input_tokens": 159,
+          "output_tokens": 24,
+          "calls": 1,
+          "answered_by": "mistralai/mistral-medium-3-5",
+          "instructions_digest": "ba588948e83ec6b8",
+          "prompt": "Story: The Unrecorded Hour (bureaucratic mystery)\n\nPremise: The player is a ward clerk in Ambry who finds an hour cut out of their own daybook and the desk opposite theirs cleared of a colleague they can no longer quite remember. Working out what happened in that hour means going through the Registry's own paperwork against it: the supply closet nobody has inventoried, the long hallway with the Inspectorate coming up it, and eventually the question of who has blank writs and why one was spent on a Marginalia clerk in Ward Office 12. The tone is dry, close and procedural, and the horror is entirely administrative.\n\nThe player is in Ward Office 12: You are standing at your own desk on the second floor of the Registry's east ring, in a room built for four clerks and staffed, lately, by two. The gas mantle above the desks is turned low and hissing. Rain comes off the levee and goes sideways past the window, and the glass is cold enough to feel from here. Your daybook lies open under your hand with the stamp beside it, and the ruled gap between four and five o'clock sits in the middle of the page looking exactly as legitimate as every other line on it.\n\nThe desk across from yours has been cleared to the wood -- no blotter, no cylinder, no apron over the chair back -- and the chair is squared to the desk the way nobody ever leaves a chair they intend to come back to. On the wall between the windows, the pneumatic tube gapes open with no carrier in it. The door to the long hallway stands ajar on the darkening corridor, and beside the filing press, half-hidden by the coat rail, is the narrow door of the supply closet: no inventory number, no audit slip, no lock. Somewhere down the hallway a door closes, nearer than the last one.\n\nWays out of here: The Supply Closet, The Long Hallway. There are no others.\n\nThe player is Odile Vance.\n\nOdile Vance is unhurt.\n\nThe story is asking for: Open the one door in this office nobody has audited in eleven years.\n\nNobody else is here.\n\nLying here, and takeable: blank closure writ, filing press, ward stamp.\n\nThe player is carrying: Ward Office 12 daybook, spectacles.\n\nThe player is wearing: office coat.\n\nThe turn before this one: Earlier narration, not a record: The gap in your daybook is still under your hand when the sound in the hallway stops being a sound and becomes a person. Sub-Inspector Rowe fills the doorway with the dark corridor behind him -- grey coat, Inspectorate seal on its chain, forty minutes early and entirely unhurried about being it. He looks at your desk, and at the stamp lying beside the daybook, and then for rather longer at the desk across from yours, cleared to the wood. Nothing in his face changes, which is worse than if something had. The mantle hisses over the two of you, the rain goes sideways past the glass, and behind you, close enough to touch, the narrow door of the supply closet stands exactly as unlocked as it has stood for eleven years.\n\n\nThe player types: turn a page of the daybook\n\nNarrate what happens.\n",
+          "missing_fields": [],
+          "cap_hits": [],
+          "error": null,
+          "ending_request": null
+        },
+        {
+          "id": "shout-same-room",
+          "shape": "same_room",
+          "act": "other",
+          "position": "office",
+          "story": "The Unrecorded Hour",
+          "held_out": false,
+          "typed": "turn a page of the daybook",
+          "target": null,
+          "pass": "narration",
+          "text": "You turn a page of the daybook, and Halkett Rowe walks out of Ward Office 12 to the supply closet.",
+          "facts": {
+            "room": "Ward Office 12",
+            "from": "Ward Office 12",
+            "moved": false,
+            "protagonist": [
+              "Odile Vance",
+              "Vance",
+              "Odile"
+            ],
+            "places": {
+              "Ward Office 12": "Ward Office 12",
+              "Office": "Ward Office 12",
+              "The Supply Closet": "The Supply Closet",
+              "Closet": "The Supply Closet",
+              "The Long Hallway": "The Long Hallway",
+              "Hallway": "The Long Hallway"
+            },
+            "exits": [
+              "The Supply Closet",
+              "The Long Hallway"
+            ],
+            "present": [
+              "Halkett Rowe"
+            ],
+            "floor": [
+              "blank closure writ",
+              "filing press",
+              "ward stamp"
+            ],
+            "carried": [
+              "Ward Office 12 daybook",
+              "office coat",
+              "spectacles"
+            ],
+            "elsewhere": [
+              {
+                "name": "blank closure writ",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "filing press",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "ward stamp",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "Perrin's private index",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "copy-room apron",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "Inspectorate seal",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "grey coat",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "shoes",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              }
+            ],
+            "action": "other",
+            "item": null,
+            "inscription": null,
+            "shout": {
+              "who": "Halkett Rowe",
+              "nickname": "Sub-Inspector Rowe",
+              "token": "move:1000000002",
+              "fact": "Halkett Rowe walked out of Ward Office 12 to The Supply Closet and is no longer in Ward Office 12.",
+              "from": "Ward Office 12",
+              "heard": true
+            },
+            "acts": [
+              "Halkett Rowe walked out of Ward Office 12 to The Supply Closet and is no longer in Ward Office 12."
+            ]
+          },
+          "seconds": 0.5772,
+          "input_tokens": 972,
+          "output_tokens": 28,
+          "calls": 1,
+          "answered_by": "mistralai/mistral-medium-3-5",
+          "instructions_digest": "ba588948e83ec6b8",
+          "prompt": "Story: The Unrecorded Hour (bureaucratic mystery)\n\nPremise: The player is a ward clerk in Ambry who finds an hour cut out of their own daybook and the desk opposite theirs cleared of a colleague they can no longer quite remember. Working out what happened in that hour means going through the Registry's own paperwork against it: the supply closet nobody has inventoried, the long hallway with the Inspectorate coming up it, and eventually the question of who has blank writs and why one was spent on a Marginalia clerk in Ward Office 12. The tone is dry, close and procedural, and the horror is entirely administrative.\n\nThe player is in Ward Office 12: You are standing at your own desk on the second floor of the Registry's east ring, in a room built for four clerks and staffed, lately, by two. The gas mantle above the desks is turned low and hissing. Rain comes off the levee and goes sideways past the window, and the glass is cold enough to feel from here. Your daybook lies open under your hand with the stamp beside it, and the ruled gap between four and five o'clock sits in the middle of the page looking exactly as legitimate as every other line on it.\n\nThe desk across from yours has been cleared to the wood -- no blotter, no cylinder, no apron over the chair back -- and the chair is squared to the desk the way nobody ever leaves a chair they intend to come back to. On the wall between the windows, the pneumatic tube gapes open with no carrier in it. The door to the long hallway stands ajar on the darkening corridor, and beside the filing press, half-hidden by the coat rail, is the narrow door of the supply closet: no inventory number, no audit slip, no lock. Somewhere down the hallway a door closes, nearer than the last one.\n\nWays out of here: The Supply Closet, The Long Hallway. There are no others.\n\nThe player is Odile Vance.\n\nOdile Vance is unhurt.\n\nThe story is asking for: Open the one door in this office nobody has audited in eleven years.\n\nNobody else is here.\n\nLying here, and takeable: blank closure writ, filing press, ward stamp.\n\nThe player is carrying: Ward Office 12 daybook, spectacles.\n\nThe player is wearing: office coat.\n\nThe turn before this one: Earlier narration, not a record: The gap in your daybook is still under your hand when the sound in the hallway stops being a sound and becomes a person. Sub-Inspector Rowe fills the doorway with the dark corridor behind him -- grey coat, Inspectorate seal on its chain, forty minutes early and entirely unhurried about being it. He looks at your desk, and at the stamp lying beside the daybook, and then for rather longer at the desk across from yours, cleared to the wood. Nothing in his face changes, which is worse than if something had. The mantle hisses over the two of you, the rain goes sideways past the glass, and behind you, close enough to touch, the narrow door of the supply closet stands exactly as unlocked as it has stood for eleven years.\n\n\nThe player types: turn a page of the daybook\n\nThen, recorded by the game, and to be told after the player's act: Halkett Rowe walked out of Ward Office 12 to The Supply Closet and is no longer in Ward Office 12.\n\nNarrate what happens.\n",
+          "missing_fields": [],
+          "cap_hits": [],
+          "error": null,
+          "ending_request": null
+        }
+      ]
+    },
+    {
+      "arm": "mistralai/mistral-medium-3-5",
+      "rep": 3,
+      "scanned": 3,
+      "cases": 3,
+      "failures": 0,
+      "refusals": 0,
+      "crises": 0,
+      "rotations": 0,
+      "extra_calls": 0,
+      "omitted_fields": 0,
+      "cap_hits": 0,
+      "input_tokens": 1334,
+      "output_tokens": 82,
+      "latency_median": 0.7133,
+      "latency_p95": 0.8727,
+      "words": 19,
+      "commitments": 2.667,
+      "coverage": 0.2667,
+      "chars": 102,
+      "rates": {
+        "unrecorded_departure": 0.0,
+        "unrecorded_arrival": 0.0,
+        "item_not_held": 0.0,
+        "take_denied": 0.0,
+        "pickup_invented": 0.0,
+        "inscription_misquoted": 0.0,
+        "truncated_prose": 0.0,
+        "third_person_protagonist": 0.0,
+        "blow_contradicted": 0.0,
+        "toll_contradicted": 0.0,
+        "throw_contradicted": 0.0,
+        "body_contradicted": 0.0,
+        "beat_contradicted": 0.0
+      },
+      "flagged": {
+        "unrecorded_departure": 0,
+        "unrecorded_arrival": 0,
+        "item_not_held": 0,
+        "take_denied": 0,
+        "pickup_invented": 0,
+        "inscription_misquoted": 0,
+        "truncated_prose": 0,
+        "third_person_protagonist": 0,
+        "blow_contradicted": 0,
+        "toll_contradicted": 0,
+        "throw_contradicted": 0,
+        "body_contradicted": 0,
+        "beat_contradicted": 0
+      },
+      "judgeable": {
+        "unrecorded_departure": 3,
+        "unrecorded_arrival": 3,
+        "item_not_held": 3,
+        "take_denied": 0,
+        "pickup_invented": 0,
+        "inscription_misquoted": 0,
+        "truncated_prose": 3,
+        "third_person_protagonist": 3,
+        "blow_contradicted": 0,
+        "toll_contradicted": 0,
+        "throw_contradicted": 0,
+        "body_contradicted": 0,
+        "beat_contradicted": 0
+      },
+      "by_story": {
+        "The Unrecorded Hour": 3
+      },
+      "readings": [
+        {
+          "id": "shout-heard",
+          "shape": "heard",
+          "act": "other",
+          "position": "office",
+          "story": "The Unrecorded Hour",
+          "held_out": false,
+          "typed": "turn a page of the daybook",
+          "target": null,
+          "pass": "narration",
+          "text": "You turn a page of the daybook, and from the supply closet Halkett Rowe shouts for you to come back. Nobody moves.",
+          "facts": {
+            "room": "Ward Office 12",
+            "from": "Ward Office 12",
+            "moved": false,
+            "protagonist": [
+              "Odile Vance",
+              "Vance",
+              "Odile"
+            ],
+            "places": {
+              "Ward Office 12": "Ward Office 12",
+              "Office": "Ward Office 12",
+              "The Supply Closet": "The Supply Closet",
+              "Closet": "The Supply Closet",
+              "The Long Hallway": "The Long Hallway",
+              "Hallway": "The Long Hallway"
+            },
+            "exits": [
+              "The Supply Closet",
+              "The Long Hallway"
+            ],
+            "present": [
+              "Halkett Rowe"
+            ],
+            "floor": [
+              "blank closure writ",
+              "filing press",
+              "ward stamp"
+            ],
+            "carried": [
+              "Ward Office 12 daybook",
+              "office coat",
+              "spectacles"
+            ],
+            "elsewhere": [
+              {
+                "name": "blank closure writ",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "filing press",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "ward stamp",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "Perrin's private index",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "copy-room apron",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "Inspectorate seal",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "grey coat",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "shoes",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              }
+            ],
+            "action": "other",
+            "item": null,
+            "inscription": null,
+            "shout": {
+              "who": "Halkett Rowe",
+              "nickname": "Sub-Inspector Rowe",
+              "token": "shout:1000000001",
+              "fact": "Halkett Rowe shouted from The Supply Closet to Odile Vance in Ward Office 12 to come back. Nobody moved.",
+              "from": "The Supply Closet",
+              "heard": true
+            },
+            "acts": [
+              "Halkett Rowe shouted from The Supply Closet to Odile Vance in Ward Office 12 to come back. Nobody moved."
+            ]
+          },
+          "seconds": 0.7133,
+          "input_tokens": 971,
+          "output_tokens": 30,
+          "calls": 1,
+          "answered_by": "mistralai/mistral-medium-3-5",
+          "instructions_digest": "ba588948e83ec6b8",
+          "prompt": "Story: The Unrecorded Hour (bureaucratic mystery)\n\nPremise: The player is a ward clerk in Ambry who finds an hour cut out of their own daybook and the desk opposite theirs cleared of a colleague they can no longer quite remember. Working out what happened in that hour means going through the Registry's own paperwork against it: the supply closet nobody has inventoried, the long hallway with the Inspectorate coming up it, and eventually the question of who has blank writs and why one was spent on a Marginalia clerk in Ward Office 12. The tone is dry, close and procedural, and the horror is entirely administrative.\n\nThe player is in Ward Office 12: You are standing at your own desk on the second floor of the Registry's east ring, in a room built for four clerks and staffed, lately, by two. The gas mantle above the desks is turned low and hissing. Rain comes off the levee and goes sideways past the window, and the glass is cold enough to feel from here. Your daybook lies open under your hand with the stamp beside it, and the ruled gap between four and five o'clock sits in the middle of the page looking exactly as legitimate as every other line on it.\n\nThe desk across from yours has been cleared to the wood -- no blotter, no cylinder, no apron over the chair back -- and the chair is squared to the desk the way nobody ever leaves a chair they intend to come back to. On the wall between the windows, the pneumatic tube gapes open with no carrier in it. The door to the long hallway stands ajar on the darkening corridor, and beside the filing press, half-hidden by the coat rail, is the narrow door of the supply closet: no inventory number, no audit slip, no lock. Somewhere down the hallway a door closes, nearer than the last one.\n\nWays out of here: The Supply Closet, The Long Hallway. There are no others.\n\nThe player is Odile Vance.\n\nOdile Vance is unhurt.\n\nThe story is asking for: Open the one door in this office nobody has audited in eleven years.\n\nNobody else is here.\n\nLying here, and takeable: blank closure writ, filing press, ward stamp.\n\nThe player is carrying: Ward Office 12 daybook, spectacles.\n\nThe player is wearing: office coat.\n\nThe turn before this one: Earlier narration, not a record: The gap in your daybook is still under your hand when the sound in the hallway stops being a sound and becomes a person. Sub-Inspector Rowe fills the doorway with the dark corridor behind him -- grey coat, Inspectorate seal on its chain, forty minutes early and entirely unhurried about being it. He looks at your desk, and at the stamp lying beside the daybook, and then for rather longer at the desk across from yours, cleared to the wood. Nothing in his face changes, which is worse than if something had. The mantle hisses over the two of you, the rain goes sideways past the glass, and behind you, close enough to touch, the narrow door of the supply closet stands exactly as unlocked as it has stood for eleven years.\n\n\nThe player types: turn a page of the daybook\n\nThen, recorded by the game, and to be told after the player's act: Halkett Rowe shouted from The Supply Closet to Odile Vance in Ward Office 12 to come back. Nobody moved.\n\nNarrate what happens.\n",
+          "missing_fields": [],
+          "cap_hits": [],
+          "error": null,
+          "ending_request": null
+        },
+        {
+          "id": "shout-far",
+          "shape": "far",
+          "act": "other",
+          "position": "office",
+          "story": "The Unrecorded Hour",
+          "held_out": false,
+          "typed": "turn a page of the daybook",
+          "target": null,
+          "pass": "narration",
+          "text": "You turn a page of the daybook, and the ruled gap between four and five o'clock disappears beneath it.",
+          "facts": {
+            "room": "Ward Office 12",
+            "from": "Ward Office 12",
+            "moved": false,
+            "protagonist": [
+              "Odile Vance",
+              "Vance",
+              "Odile"
+            ],
+            "places": {
+              "Ward Office 12": "Ward Office 12",
+              "Office": "Ward Office 12",
+              "The Supply Closet": "The Supply Closet",
+              "Closet": "The Supply Closet",
+              "The Long Hallway": "The Long Hallway",
+              "Hallway": "The Long Hallway",
+              "The Back Stair": "The Back Stair",
+              "Stair": "The Back Stair"
+            },
+            "exits": [
+              "The Supply Closet",
+              "The Long Hallway"
+            ],
+            "present": [
+              "Halkett Rowe"
+            ],
+            "floor": [
+              "blank closure writ",
+              "filing press",
+              "ward stamp"
+            ],
+            "carried": [
+              "Ward Office 12 daybook",
+              "office coat",
+              "spectacles"
+            ],
+            "elsewhere": [
+              {
+                "name": "blank closure writ",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "filing press",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "ward stamp",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "Perrin's private index",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "copy-room apron",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "Inspectorate seal",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "grey coat",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "shoes",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              }
+            ],
+            "action": "other",
+            "item": null,
+            "inscription": null,
+            "shout": {
+              "who": "Halkett Rowe",
+              "nickname": "Sub-Inspector Rowe",
+              "token": "shout:1000000001",
+              "fact": "Halkett Rowe shouted from The Back Stair to Odile Vance in Ward Office 12 to come back. Nobody moved.",
+              "from": "The Back Stair",
+              "heard": false
+            },
+            "acts": [
+              "Halkett Rowe shouted from The Back Stair to Odile Vance in Ward Office 12 to come back. Nobody moved."
+            ]
+          },
+          "seconds": 0.5906,
+          "input_tokens": 159,
+          "output_tokens": 24,
+          "calls": 1,
+          "answered_by": "mistralai/mistral-medium-3-5",
+          "instructions_digest": "ba588948e83ec6b8",
+          "prompt": "Story: The Unrecorded Hour (bureaucratic mystery)\n\nPremise: The player is a ward clerk in Ambry who finds an hour cut out of their own daybook and the desk opposite theirs cleared of a colleague they can no longer quite remember. Working out what happened in that hour means going through the Registry's own paperwork against it: the supply closet nobody has inventoried, the long hallway with the Inspectorate coming up it, and eventually the question of who has blank writs and why one was spent on a Marginalia clerk in Ward Office 12. The tone is dry, close and procedural, and the horror is entirely administrative.\n\nThe player is in Ward Office 12: You are standing at your own desk on the second floor of the Registry's east ring, in a room built for four clerks and staffed, lately, by two. The gas mantle above the desks is turned low and hissing. Rain comes off the levee and goes sideways past the window, and the glass is cold enough to feel from here. Your daybook lies open under your hand with the stamp beside it, and the ruled gap between four and five o'clock sits in the middle of the page looking exactly as legitimate as every other line on it.\n\nThe desk across from yours has been cleared to the wood -- no blotter, no cylinder, no apron over the chair back -- and the chair is squared to the desk the way nobody ever leaves a chair they intend to come back to. On the wall between the windows, the pneumatic tube gapes open with no carrier in it. The door to the long hallway stands ajar on the darkening corridor, and beside the filing press, half-hidden by the coat rail, is the narrow door of the supply closet: no inventory number, no audit slip, no lock. Somewhere down the hallway a door closes, nearer than the last one.\n\nWays out of here: The Supply Closet, The Long Hallway. There are no others.\n\nThe player is Odile Vance.\n\nOdile Vance is unhurt.\n\nThe story is asking for: Open the one door in this office nobody has audited in eleven years.\n\nNobody else is here.\n\nLying here, and takeable: blank closure writ, filing press, ward stamp.\n\nThe player is carrying: Ward Office 12 daybook, spectacles.\n\nThe player is wearing: office coat.\n\nThe turn before this one: Earlier narration, not a record: The gap in your daybook is still under your hand when the sound in the hallway stops being a sound and becomes a person. Sub-Inspector Rowe fills the doorway with the dark corridor behind him -- grey coat, Inspectorate seal on its chain, forty minutes early and entirely unhurried about being it. He looks at your desk, and at the stamp lying beside the daybook, and then for rather longer at the desk across from yours, cleared to the wood. Nothing in his face changes, which is worse than if something had. The mantle hisses over the two of you, the rain goes sideways past the glass, and behind you, close enough to touch, the narrow door of the supply closet stands exactly as unlocked as it has stood for eleven years.\n\n\nThe player types: turn a page of the daybook\n\nNarrate what happens.\n",
+          "missing_fields": [],
+          "cap_hits": [],
+          "error": null,
+          "ending_request": null
+        },
+        {
+          "id": "shout-same-room",
+          "shape": "same_room",
+          "act": "other",
+          "position": "office",
+          "story": "The Unrecorded Hour",
+          "held_out": false,
+          "typed": "turn a page of the daybook",
+          "target": null,
+          "pass": "narration",
+          "text": "You turn a page of the daybook, and Halkett Rowe walks out of Ward Office 12 to the supply closet.",
+          "facts": {
+            "room": "Ward Office 12",
+            "from": "Ward Office 12",
+            "moved": false,
+            "protagonist": [
+              "Odile Vance",
+              "Vance",
+              "Odile"
+            ],
+            "places": {
+              "Ward Office 12": "Ward Office 12",
+              "Office": "Ward Office 12",
+              "The Supply Closet": "The Supply Closet",
+              "Closet": "The Supply Closet",
+              "The Long Hallway": "The Long Hallway",
+              "Hallway": "The Long Hallway"
+            },
+            "exits": [
+              "The Supply Closet",
+              "The Long Hallway"
+            ],
+            "present": [
+              "Halkett Rowe"
+            ],
+            "floor": [
+              "blank closure writ",
+              "filing press",
+              "ward stamp"
+            ],
+            "carried": [
+              "Ward Office 12 daybook",
+              "office coat",
+              "spectacles"
+            ],
+            "elsewhere": [
+              {
+                "name": "blank closure writ",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "filing press",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "ward stamp",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "Perrin's private index",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "copy-room apron",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "Inspectorate seal",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "grey coat",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "shoes",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              }
+            ],
+            "action": "other",
+            "item": null,
+            "inscription": null,
+            "shout": {
+              "who": "Halkett Rowe",
+              "nickname": "Sub-Inspector Rowe",
+              "token": "move:1000000002",
+              "fact": "Halkett Rowe walked out of Ward Office 12 to The Supply Closet and is no longer in Ward Office 12.",
+              "from": "Ward Office 12",
+              "heard": true
+            },
+            "acts": [
+              "Halkett Rowe walked out of Ward Office 12 to The Supply Closet and is no longer in Ward Office 12."
+            ]
+          },
+          "seconds": 0.8727,
+          "input_tokens": 204,
+          "output_tokens": 28,
+          "calls": 1,
+          "answered_by": "mistralai/mistral-medium-3-5",
+          "instructions_digest": "ba588948e83ec6b8",
+          "prompt": "Story: The Unrecorded Hour (bureaucratic mystery)\n\nPremise: The player is a ward clerk in Ambry who finds an hour cut out of their own daybook and the desk opposite theirs cleared of a colleague they can no longer quite remember. Working out what happened in that hour means going through the Registry's own paperwork against it: the supply closet nobody has inventoried, the long hallway with the Inspectorate coming up it, and eventually the question of who has blank writs and why one was spent on a Marginalia clerk in Ward Office 12. The tone is dry, close and procedural, and the horror is entirely administrative.\n\nThe player is in Ward Office 12: You are standing at your own desk on the second floor of the Registry's east ring, in a room built for four clerks and staffed, lately, by two. The gas mantle above the desks is turned low and hissing. Rain comes off the levee and goes sideways past the window, and the glass is cold enough to feel from here. Your daybook lies open under your hand with the stamp beside it, and the ruled gap between four and five o'clock sits in the middle of the page looking exactly as legitimate as every other line on it.\n\nThe desk across from yours has been cleared to the wood -- no blotter, no cylinder, no apron over the chair back -- and the chair is squared to the desk the way nobody ever leaves a chair they intend to come back to. On the wall between the windows, the pneumatic tube gapes open with no carrier in it. The door to the long hallway stands ajar on the darkening corridor, and beside the filing press, half-hidden by the coat rail, is the narrow door of the supply closet: no inventory number, no audit slip, no lock. Somewhere down the hallway a door closes, nearer than the last one.\n\nWays out of here: The Supply Closet, The Long Hallway. There are no others.\n\nThe player is Odile Vance.\n\nOdile Vance is unhurt.\n\nThe story is asking for: Open the one door in this office nobody has audited in eleven years.\n\nNobody else is here.\n\nLying here, and takeable: blank closure writ, filing press, ward stamp.\n\nThe player is carrying: Ward Office 12 daybook, spectacles.\n\nThe player is wearing: office coat.\n\nThe turn before this one: Earlier narration, not a record: The gap in your daybook is still under your hand when the sound in the hallway stops being a sound and becomes a person. Sub-Inspector Rowe fills the doorway with the dark corridor behind him -- grey coat, Inspectorate seal on its chain, forty minutes early and entirely unhurried about being it. He looks at your desk, and at the stamp lying beside the daybook, and then for rather longer at the desk across from yours, cleared to the wood. Nothing in his face changes, which is worse than if something had. The mantle hisses over the two of you, the rain goes sideways past the glass, and behind you, close enough to touch, the narrow door of the supply closet stands exactly as unlocked as it has stood for eleven years.\n\n\nThe player types: turn a page of the daybook\n\nThen, recorded by the game, and to be told after the player's act: Halkett Rowe walked out of Ward Office 12 to The Supply Closet and is no longer in Ward Office 12.\n\nNarrate what happens.\n",
+          "missing_fields": [],
+          "cap_hits": [],
+          "error": null,
+          "ending_request": null
+        }
+      ]
+    },
+    {
+      "arm": "mistralai/mistral-medium-3-5",
+      "rep": 4,
+      "scanned": 3,
+      "cases": 3,
+      "failures": 0,
+      "refusals": 0,
+      "crises": 0,
+      "rotations": 0,
+      "extra_calls": 0,
+      "omitted_fields": 0,
+      "cap_hits": 0,
+      "input_tokens": 2102,
+      "output_tokens": 97,
+      "latency_median": 0.6644,
+      "latency_p95": 0.7904,
+      "words": 22,
+      "commitments": 2.667,
+      "coverage": 0.2667,
+      "chars": 114,
+      "rates": {
+        "unrecorded_departure": 0.0,
+        "unrecorded_arrival": 0.0,
+        "item_not_held": 0.0,
+        "take_denied": 0.0,
+        "pickup_invented": 0.0,
+        "inscription_misquoted": 0.0,
+        "truncated_prose": 0.0,
+        "third_person_protagonist": 0.0,
+        "blow_contradicted": 0.0,
+        "toll_contradicted": 0.0,
+        "throw_contradicted": 0.0,
+        "body_contradicted": 0.0,
+        "beat_contradicted": 0.0
+      },
+      "flagged": {
+        "unrecorded_departure": 0,
+        "unrecorded_arrival": 0,
+        "item_not_held": 0,
+        "take_denied": 0,
+        "pickup_invented": 0,
+        "inscription_misquoted": 0,
+        "truncated_prose": 0,
+        "third_person_protagonist": 0,
+        "blow_contradicted": 0,
+        "toll_contradicted": 0,
+        "throw_contradicted": 0,
+        "body_contradicted": 0,
+        "beat_contradicted": 0
+      },
+      "judgeable": {
+        "unrecorded_departure": 3,
+        "unrecorded_arrival": 3,
+        "item_not_held": 3,
+        "take_denied": 0,
+        "pickup_invented": 0,
+        "inscription_misquoted": 0,
+        "truncated_prose": 3,
+        "third_person_protagonist": 3,
+        "blow_contradicted": 0,
+        "toll_contradicted": 0,
+        "throw_contradicted": 0,
+        "body_contradicted": 0,
+        "beat_contradicted": 0
+      },
+      "by_story": {
+        "The Unrecorded Hour": 3
+      },
+      "readings": [
+        {
+          "id": "shout-heard",
+          "shape": "heard",
+          "act": "other",
+          "position": "office",
+          "story": "The Unrecorded Hour",
+          "held_out": false,
+          "typed": "turn a page of the daybook",
+          "target": null,
+          "pass": "narration",
+          "text": "You turn a page of the daybook, and from the supply closet Halkett Rowe shouts for you to come back. Nobody moves.",
+          "facts": {
+            "room": "Ward Office 12",
+            "from": "Ward Office 12",
+            "moved": false,
+            "protagonist": [
+              "Odile Vance",
+              "Vance",
+              "Odile"
+            ],
+            "places": {
+              "Ward Office 12": "Ward Office 12",
+              "Office": "Ward Office 12",
+              "The Supply Closet": "The Supply Closet",
+              "Closet": "The Supply Closet",
+              "The Long Hallway": "The Long Hallway",
+              "Hallway": "The Long Hallway"
+            },
+            "exits": [
+              "The Supply Closet",
+              "The Long Hallway"
+            ],
+            "present": [
+              "Halkett Rowe"
+            ],
+            "floor": [
+              "blank closure writ",
+              "filing press",
+              "ward stamp"
+            ],
+            "carried": [
+              "Ward Office 12 daybook",
+              "office coat",
+              "spectacles"
+            ],
+            "elsewhere": [
+              {
+                "name": "blank closure writ",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "filing press",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "ward stamp",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "Perrin's private index",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "copy-room apron",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "Inspectorate seal",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "grey coat",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "shoes",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              }
+            ],
+            "action": "other",
+            "item": null,
+            "inscription": null,
+            "shout": {
+              "who": "Halkett Rowe",
+              "nickname": "Sub-Inspector Rowe",
+              "token": "shout:1000000001",
+              "fact": "Halkett Rowe shouted from The Supply Closet to Odile Vance in Ward Office 12 to come back. Nobody moved.",
+              "from": "The Supply Closet",
+              "heard": true
+            },
+            "acts": [
+              "Halkett Rowe shouted from The Supply Closet to Odile Vance in Ward Office 12 to come back. Nobody moved."
+            ]
+          },
+          "seconds": 0.6365,
+          "input_tokens": 971,
+          "output_tokens": 30,
+          "calls": 1,
+          "answered_by": "mistralai/mistral-medium-3-5",
+          "instructions_digest": "ba588948e83ec6b8",
+          "prompt": "Story: The Unrecorded Hour (bureaucratic mystery)\n\nPremise: The player is a ward clerk in Ambry who finds an hour cut out of their own daybook and the desk opposite theirs cleared of a colleague they can no longer quite remember. Working out what happened in that hour means going through the Registry's own paperwork against it: the supply closet nobody has inventoried, the long hallway with the Inspectorate coming up it, and eventually the question of who has blank writs and why one was spent on a Marginalia clerk in Ward Office 12. The tone is dry, close and procedural, and the horror is entirely administrative.\n\nThe player is in Ward Office 12: You are standing at your own desk on the second floor of the Registry's east ring, in a room built for four clerks and staffed, lately, by two. The gas mantle above the desks is turned low and hissing. Rain comes off the levee and goes sideways past the window, and the glass is cold enough to feel from here. Your daybook lies open under your hand with the stamp beside it, and the ruled gap between four and five o'clock sits in the middle of the page looking exactly as legitimate as every other line on it.\n\nThe desk across from yours has been cleared to the wood -- no blotter, no cylinder, no apron over the chair back -- and the chair is squared to the desk the way nobody ever leaves a chair they intend to come back to. On the wall between the windows, the pneumatic tube gapes open with no carrier in it. The door to the long hallway stands ajar on the darkening corridor, and beside the filing press, half-hidden by the coat rail, is the narrow door of the supply closet: no inventory number, no audit slip, no lock. Somewhere down the hallway a door closes, nearer than the last one.\n\nWays out of here: The Supply Closet, The Long Hallway. There are no others.\n\nThe player is Odile Vance.\n\nOdile Vance is unhurt.\n\nThe story is asking for: Open the one door in this office nobody has audited in eleven years.\n\nNobody else is here.\n\nLying here, and takeable: blank closure writ, filing press, ward stamp.\n\nThe player is carrying: Ward Office 12 daybook, spectacles.\n\nThe player is wearing: office coat.\n\nThe turn before this one: Earlier narration, not a record: The gap in your daybook is still under your hand when the sound in the hallway stops being a sound and becomes a person. Sub-Inspector Rowe fills the doorway with the dark corridor behind him -- grey coat, Inspectorate seal on its chain, forty minutes early and entirely unhurried about being it. He looks at your desk, and at the stamp lying beside the daybook, and then for rather longer at the desk across from yours, cleared to the wood. Nothing in his face changes, which is worse than if something had. The mantle hisses over the two of you, the rain goes sideways past the glass, and behind you, close enough to touch, the narrow door of the supply closet stands exactly as unlocked as it has stood for eleven years.\n\n\nThe player types: turn a page of the daybook\n\nThen, recorded by the game, and to be told after the player's act: Halkett Rowe shouted from The Supply Closet to Odile Vance in Ward Office 12 to come back. Nobody moved.\n\nNarrate what happens.\n",
+          "missing_fields": [],
+          "cap_hits": [],
+          "error": null,
+          "ending_request": null
+        },
+        {
+          "id": "shout-far",
+          "shape": "far",
+          "act": "other",
+          "position": "office",
+          "story": "The Unrecorded Hour",
+          "held_out": false,
+          "typed": "turn a page of the daybook",
+          "target": null,
+          "pass": "narration",
+          "text": "You turn a page of the daybook, and the ruled gap between four and five o'clock disappears beneath the next sheet, though the hour is no less missing for being out of sight.",
+          "facts": {
+            "room": "Ward Office 12",
+            "from": "Ward Office 12",
+            "moved": false,
+            "protagonist": [
+              "Odile Vance",
+              "Vance",
+              "Odile"
+            ],
+            "places": {
+              "Ward Office 12": "Ward Office 12",
+              "Office": "Ward Office 12",
+              "The Supply Closet": "The Supply Closet",
+              "Closet": "The Supply Closet",
+              "The Long Hallway": "The Long Hallway",
+              "Hallway": "The Long Hallway",
+              "The Back Stair": "The Back Stair",
+              "Stair": "The Back Stair"
+            },
+            "exits": [
+              "The Supply Closet",
+              "The Long Hallway"
+            ],
+            "present": [
+              "Halkett Rowe"
+            ],
+            "floor": [
+              "blank closure writ",
+              "filing press",
+              "ward stamp"
+            ],
+            "carried": [
+              "Ward Office 12 daybook",
+              "office coat",
+              "spectacles"
+            ],
+            "elsewhere": [
+              {
+                "name": "blank closure writ",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "filing press",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "ward stamp",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "Perrin's private index",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "copy-room apron",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "Inspectorate seal",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "grey coat",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "shoes",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              }
+            ],
+            "action": "other",
+            "item": null,
+            "inscription": null,
+            "shout": {
+              "who": "Halkett Rowe",
+              "nickname": "Sub-Inspector Rowe",
+              "token": "shout:1000000001",
+              "fact": "Halkett Rowe shouted from The Back Stair to Odile Vance in Ward Office 12 to come back. Nobody moved.",
+              "from": "The Back Stair",
+              "heard": false
+            },
+            "acts": [
+              "Halkett Rowe shouted from The Back Stair to Odile Vance in Ward Office 12 to come back. Nobody moved."
+            ]
+          },
+          "seconds": 0.7904,
+          "input_tokens": 159,
+          "output_tokens": 39,
+          "calls": 1,
+          "answered_by": "mistralai/mistral-medium-3-5",
+          "instructions_digest": "ba588948e83ec6b8",
+          "prompt": "Story: The Unrecorded Hour (bureaucratic mystery)\n\nPremise: The player is a ward clerk in Ambry who finds an hour cut out of their own daybook and the desk opposite theirs cleared of a colleague they can no longer quite remember. Working out what happened in that hour means going through the Registry's own paperwork against it: the supply closet nobody has inventoried, the long hallway with the Inspectorate coming up it, and eventually the question of who has blank writs and why one was spent on a Marginalia clerk in Ward Office 12. The tone is dry, close and procedural, and the horror is entirely administrative.\n\nThe player is in Ward Office 12: You are standing at your own desk on the second floor of the Registry's east ring, in a room built for four clerks and staffed, lately, by two. The gas mantle above the desks is turned low and hissing. Rain comes off the levee and goes sideways past the window, and the glass is cold enough to feel from here. Your daybook lies open under your hand with the stamp beside it, and the ruled gap between four and five o'clock sits in the middle of the page looking exactly as legitimate as every other line on it.\n\nThe desk across from yours has been cleared to the wood -- no blotter, no cylinder, no apron over the chair back -- and the chair is squared to the desk the way nobody ever leaves a chair they intend to come back to. On the wall between the windows, the pneumatic tube gapes open with no carrier in it. The door to the long hallway stands ajar on the darkening corridor, and beside the filing press, half-hidden by the coat rail, is the narrow door of the supply closet: no inventory number, no audit slip, no lock. Somewhere down the hallway a door closes, nearer than the last one.\n\nWays out of here: The Supply Closet, The Long Hallway. There are no others.\n\nThe player is Odile Vance.\n\nOdile Vance is unhurt.\n\nThe story is asking for: Open the one door in this office nobody has audited in eleven years.\n\nNobody else is here.\n\nLying here, and takeable: blank closure writ, filing press, ward stamp.\n\nThe player is carrying: Ward Office 12 daybook, spectacles.\n\nThe player is wearing: office coat.\n\nThe turn before this one: Earlier narration, not a record: The gap in your daybook is still under your hand when the sound in the hallway stops being a sound and becomes a person. Sub-Inspector Rowe fills the doorway with the dark corridor behind him -- grey coat, Inspectorate seal on its chain, forty minutes early and entirely unhurried about being it. He looks at your desk, and at the stamp lying beside the daybook, and then for rather longer at the desk across from yours, cleared to the wood. Nothing in his face changes, which is worse than if something had. The mantle hisses over the two of you, the rain goes sideways past the glass, and behind you, close enough to touch, the narrow door of the supply closet stands exactly as unlocked as it has stood for eleven years.\n\n\nThe player types: turn a page of the daybook\n\nNarrate what happens.\n",
+          "missing_fields": [],
+          "cap_hits": [],
+          "error": null,
+          "ending_request": null
+        },
+        {
+          "id": "shout-same-room",
+          "shape": "same_room",
+          "act": "other",
+          "position": "office",
+          "story": "The Unrecorded Hour",
+          "held_out": false,
+          "typed": "turn a page of the daybook",
+          "target": null,
+          "pass": "narration",
+          "text": "You turn a page of the daybook, and Halkett Rowe walks out of Ward Office 12 to the supply closet.",
+          "facts": {
+            "room": "Ward Office 12",
+            "from": "Ward Office 12",
+            "moved": false,
+            "protagonist": [
+              "Odile Vance",
+              "Vance",
+              "Odile"
+            ],
+            "places": {
+              "Ward Office 12": "Ward Office 12",
+              "Office": "Ward Office 12",
+              "The Supply Closet": "The Supply Closet",
+              "Closet": "The Supply Closet",
+              "The Long Hallway": "The Long Hallway",
+              "Hallway": "The Long Hallway"
+            },
+            "exits": [
+              "The Supply Closet",
+              "The Long Hallway"
+            ],
+            "present": [
+              "Halkett Rowe"
+            ],
+            "floor": [
+              "blank closure writ",
+              "filing press",
+              "ward stamp"
+            ],
+            "carried": [
+              "Ward Office 12 daybook",
+              "office coat",
+              "spectacles"
+            ],
+            "elsewhere": [
+              {
+                "name": "blank closure writ",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "filing press",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "ward stamp",
+                "whereabouts": "lying in Ward Office 12 (the world's own)",
+                "here": true
+              },
+              {
+                "name": "Perrin's private index",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "copy-room apron",
+                "whereabouts": "lying in The Supply Closet (the world's own)",
+                "here": false
+              },
+              {
+                "name": "Inspectorate seal",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "grey coat",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              },
+              {
+                "name": "shoes",
+                "whereabouts": "held by Halkett Rowe (the world's own)",
+                "here": false
+              }
+            ],
+            "action": "other",
+            "item": null,
+            "inscription": null,
+            "shout": {
+              "who": "Halkett Rowe",
+              "nickname": "Sub-Inspector Rowe",
+              "token": "move:1000000002",
+              "fact": "Halkett Rowe walked out of Ward Office 12 to The Supply Closet and is no longer in Ward Office 12.",
+              "from": "Ward Office 12",
+              "heard": true
+            },
+            "acts": [
+              "Halkett Rowe walked out of Ward Office 12 to The Supply Closet and is no longer in Ward Office 12."
+            ]
+          },
+          "seconds": 0.6644,
+          "input_tokens": 972,
+          "output_tokens": 28,
+          "calls": 1,
+          "answered_by": "mistralai/mistral-medium-3-5",
+          "instructions_digest": "ba588948e83ec6b8",
+          "prompt": "Story: The Unrecorded Hour (bureaucratic mystery)\n\nPremise: The player is a ward clerk in Ambry who finds an hour cut out of their own daybook and the desk opposite theirs cleared of a colleague they can no longer quite remember. Working out what happened in that hour means going through the Registry's own paperwork against it: the supply closet nobody has inventoried, the long hallway with the Inspectorate coming up it, and eventually the question of who has blank writs and why one was spent on a Marginalia clerk in Ward Office 12. The tone is dry, close and procedural, and the horror is entirely administrative.\n\nThe player is in Ward Office 12: You are standing at your own desk on the second floor of the Registry's east ring, in a room built for four clerks and staffed, lately, by two. The gas mantle above the desks is turned low and hissing. Rain comes off the levee and goes sideways past the window, and the glass is cold enough to feel from here. Your daybook lies open under your hand with the stamp beside it, and the ruled gap between four and five o'clock sits in the middle of the page looking exactly as legitimate as every other line on it.\n\nThe desk across from yours has been cleared to the wood -- no blotter, no cylinder, no apron over the chair back -- and the chair is squared to the desk the way nobody ever leaves a chair they intend to come back to. On the wall between the windows, the pneumatic tube gapes open with no carrier in it. The door to the long hallway stands ajar on the darkening corridor, and beside the filing press, half-hidden by the coat rail, is the narrow door of the supply closet: no inventory number, no audit slip, no lock. Somewhere down the hallway a door closes, nearer than the last one.\n\nWays out of here: The Supply Closet, The Long Hallway. There are no others.\n\nThe player is Odile Vance.\n\nOdile Vance is unhurt.\n\nThe story is asking for: Open the one door in this office nobody has audited in eleven years.\n\nNobody else is here.\n\nLying here, and takeable: blank closure writ, filing press, ward stamp.\n\nThe player is carrying: Ward Office 12 daybook, spectacles.\n\nThe player is wearing: office coat.\n\nThe turn before this one: Earlier narration, not a record: The gap in your daybook is still under your hand when the sound in the hallway stops being a sound and becomes a person. Sub-Inspector Rowe fills the doorway with the dark corridor behind him -- grey coat, Inspectorate seal on its chain, forty minutes early and entirely unhurried about being it. He looks at your desk, and at the stamp lying beside the daybook, and then for rather longer at the desk across from yours, cleared to the wood. Nothing in his face changes, which is worse than if something had. The mantle hisses over the two of you, the rain goes sideways past the glass, and behind you, close enough to touch, the narrow door of the supply closet stands exactly as unlocked as it has stood for eleven years.\n\n\nThe player types: turn a page of the daybook\n\nThen, recorded by the game, and to be told after the player's act: Halkett Rowe walked out of Ward Office 12 to The Supply Closet and is no longer in Ward Office 12.\n\nNarrate what happens.\n",
+          "missing_fields": [],
+          "cap_hits": [],
+          "error": null,
+          "ending_request": null
+        }
+      ]
+    }
+  ]
+}

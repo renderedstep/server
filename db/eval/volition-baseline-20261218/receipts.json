@@ -1,0 +1,2663 @@
+{
+  "model": "typesafe/jev-1.13",
+  "endpoint": "https://openrouter.ai/api/alpha/decisions",
+  "transport": "openrouter_decisions",
+  "requests_file": "test/fixtures/files/volition_baseline_requests.json",
+  "requests_sha256": "da75d9472311a9a0aa8f6d976fd4b0d7bdbb57ebbd6248de899956ac0d852e36",
+  "reps": 4,
+  "cap_usd": 0.01,
+  "credits_before": {
+    "total_credits": 83,
+    "total_usage": 72.431739173
+  },
+  "credits_after": {
+    "total_credits": 83,
+    "total_usage": 72.431739173
+  },
+  "receipts": [
+    {
+      "room": "room3-grenn",
+      "rep": 1,
+      "call": 1,
+      "status": 200,
+      "seconds": 0.123,
+      "id": "gen-dec-1797646631-qotPqqegR30YNrzRk94Z",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 785,
+        "output_tokens": 155,
+        "cost": 0.00003297,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.00003297,
+          "upstream_inference_prompt_cost": 0.00003297,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.00003297,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.45,
+            "act_2": 0.02,
+            "act_3": 0.16,
+            "act_4": 0.37,
+            "act_5": 0
+          },
+          "confidence": 0.31
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "unrecognized",
+          "probabilities": {
+            "conscious": 0.04,
+            "unconscious": 0.08,
+            "recognized": 0.02,
+            "unrecognized": 0.78,
+            "none": 0.08
+          },
+          "confidence": 0.73
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.53
+        }
+      }
+    },
+    {
+      "room": "room3-grenn-rent",
+      "rep": 1,
+      "call": 2,
+      "status": 200,
+      "seconds": 0.113,
+      "id": "gen-dec-1797646631-Z1TnF6tfkJJ3cZKBJnMI",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 871,
+        "output_tokens": 163,
+        "cost": 0.000036582,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000036582,
+          "upstream_inference_prompt_cost": 0.000036582,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000036582,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_5",
+          "probabilities": {
+            "act_1": 0.23,
+            "act_2": 0,
+            "act_3": 0.02,
+            "act_4": 0,
+            "act_5": 0.75,
+            "act_6": 0
+          },
+          "confidence": 0.7
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "conscious",
+          "probabilities": {
+            "conscious": 0.82,
+            "unconscious": 0,
+            "recognized": 0.15,
+            "unrecognized": 0.01,
+            "none": 0.02
+          },
+          "confidence": 0.77
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.46
+        }
+      }
+    },
+    {
+      "room": "hallway-grenn-alone",
+      "rep": 1,
+      "call": 3,
+      "status": 200,
+      "seconds": 0.106,
+      "id": "gen-dec-1797646631-tgj9r8SevZY8pMSyzbdN",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 787,
+        "output_tokens": 155,
+        "cost": 0.000033054,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000033054,
+          "upstream_inference_prompt_cost": 0.000033054,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000033054,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_2",
+          "probabilities": {
+            "act_1": 0.25,
+            "act_2": 0.54,
+            "act_3": 0.06,
+            "act_4": 0.12,
+            "act_5": 0.03
+          },
+          "confidence": 0.42
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "unrecognized",
+          "probabilities": {
+            "conscious": 0.03,
+            "unconscious": 0.04,
+            "recognized": 0.01,
+            "unrecognized": 0.82,
+            "none": 0.1
+          },
+          "confidence": 0.77
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.55
+        }
+      }
+    },
+    {
+      "room": "bell-marek",
+      "rep": 1,
+      "call": 4,
+      "status": 200,
+      "seconds": 0.125,
+      "id": "gen-dec-1797646631-aIKKnK14ZxSiXUi9OiTw",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 727,
+        "output_tokens": 146,
+        "cost": 0.000030534,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000030534,
+          "upstream_inference_prompt_cost": 0.000030534,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000030534,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.86,
+            "act_2": 0.1,
+            "act_3": 0.02,
+            "act_4": 0.02
+          },
+          "confidence": 0.81
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "unconscious",
+          "probabilities": {
+            "conscious": 0.02,
+            "unconscious": 0.78,
+            "recognized": 0.02,
+            "unrecognized": 0.16,
+            "none": 0.02
+          },
+          "confidence": 0.73
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.85
+        }
+      }
+    },
+    {
+      "room": "bell-marek-struck",
+      "rep": 1,
+      "call": 5,
+      "status": 200,
+      "seconds": 0.112,
+      "id": "gen-dec-1797646631-QbevrcmR5fP6oLKnRhHP",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 766,
+        "output_tokens": 145,
+        "cost": 0.000032172,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000032172,
+          "upstream_inference_prompt_cost": 0.000032172,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000032172,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.73,
+            "act_2": 0.07,
+            "act_3": 0.19,
+            "act_4": 0.01
+          },
+          "confidence": 0.64
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "conscious",
+          "probabilities": {
+            "conscious": 0.6,
+            "unconscious": 0.02,
+            "recognized": 0.35,
+            "unrecognized": 0.01,
+            "none": 0.02
+          },
+          "confidence": 0.5
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.68
+        }
+      }
+    },
+    {
+      "room": "court-ammon",
+      "rep": 1,
+      "call": 6,
+      "status": 200,
+      "seconds": 0.164,
+      "id": "gen-dec-1797646631-EZ63VpP02RL9Y0w7s5Ii",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 750,
+        "output_tokens": 152,
+        "cost": 0.0000315,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.0000315,
+          "upstream_inference_prompt_cost": 0.0000315,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.0000315,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.53,
+            "act_2": 0.07,
+            "act_3": 0.02,
+            "act_4": 0.36,
+            "act_5": 0.02
+          },
+          "confidence": 0.41
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "none",
+          "probabilities": {
+            "conscious": 0.32,
+            "unconscious": 0.04,
+            "recognized": 0.2,
+            "unrecognized": 0.04,
+            "none": 0.4
+          },
+          "confidence": 0.25
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.51
+        }
+      }
+    },
+    {
+      "room": "court-ammon-neb",
+      "rep": 1,
+      "call": 7,
+      "status": 200,
+      "seconds": 0.106,
+      "id": "gen-dec-1797646631-hWqnR4v9AdLEWe55kgFI",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 1161,
+        "output_tokens": 282,
+        "cost": 0.000048762,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000048762,
+          "upstream_inference_prompt_cost": 0.000048762,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000048762,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.94,
+            "act_2": 0.03,
+            "act_3": 0.01,
+            "act_4": 0.02
+          },
+          "confidence": 0.92
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "recognized",
+          "probabilities": {
+            "conscious": 0.15,
+            "unconscious": 0.02,
+            "recognized": 0.7,
+            "unrecognized": 0.03,
+            "none": 0.1
+          },
+          "confidence": 0.62
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.72
+        },
+        "person_2:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.94,
+            "act_2": 0.03,
+            "act_3": 0.01,
+            "act_4": 0.02
+          },
+          "confidence": 0.92
+        },
+        "person_2:serves": {
+          "type": "choice",
+          "choice": "recognized",
+          "probabilities": {
+            "conscious": 0.15,
+            "unconscious": 0.01,
+            "recognized": 0.71,
+            "unrecognized": 0.03,
+            "none": 0.1
+          },
+          "confidence": 0.64
+        },
+        "person_2:pressure": {
+          "type": "noul",
+          "noul": 0.72
+        }
+      }
+    },
+    {
+      "room": "tidepost-neb-alone",
+      "rep": 1,
+      "call": 8,
+      "status": 200,
+      "seconds": 0.088,
+      "id": "gen-dec-1797646631-FSOrNjCsLxC33NblxMKX",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 761,
+        "output_tokens": 134,
+        "cost": 0.000031962,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000031962,
+          "upstream_inference_prompt_cost": 0.000031962,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000031962,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.75,
+            "act_2": 0.24,
+            "act_3": 0.01
+          },
+          "confidence": 0.62
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "none",
+          "probabilities": {
+            "conscious": 0.23,
+            "unconscious": 0.03,
+            "recognized": 0.03,
+            "unrecognized": 0.04,
+            "none": 0.67
+          },
+          "confidence": 0.59
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.62
+        }
+      }
+    },
+    {
+      "room": "tidepost-neb-deed",
+      "rep": 1,
+      "call": 9,
+      "status": 200,
+      "seconds": 0.09,
+      "id": "gen-dec-1797646632-DlFVZmbHfAtv4KwjQMMW",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 727,
+        "output_tokens": 146,
+        "cost": 0.000030534,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000030534,
+          "upstream_inference_prompt_cost": 0.000030534,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000030534,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.6,
+            "act_2": 0.3,
+            "act_3": 0.05,
+            "act_4": 0.05
+          },
+          "confidence": 0.47
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "unconscious",
+          "probabilities": {
+            "conscious": 0.04,
+            "unconscious": 0.83,
+            "recognized": 0.04,
+            "unrecognized": 0.07,
+            "none": 0.02
+          },
+          "confidence": 0.79
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.81
+        }
+      }
+    },
+    {
+      "room": "office-halkett",
+      "rep": 1,
+      "call": 10,
+      "status": 200,
+      "seconds": 0.114,
+      "id": "gen-dec-1797646632-JEvHIrGl1TYYspCoOVkw",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 765,
+        "output_tokens": 155,
+        "cost": 0.00003213,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.00003213,
+          "upstream_inference_prompt_cost": 0.00003213,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.00003213,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_4",
+          "probabilities": {
+            "act_1": 0.14,
+            "act_2": 0,
+            "act_3": 0,
+            "act_4": 0.86,
+            "act_5": 0
+          },
+          "confidence": 0.82
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "unrecognized",
+          "probabilities": {
+            "conscious": 0.2,
+            "unconscious": 0.01,
+            "recognized": 0.18,
+            "unrecognized": 0.43,
+            "none": 0.18
+          },
+          "confidence": 0.29
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.69
+        }
+      }
+    },
+    {
+      "room": "office-halkett-perrin",
+      "rep": 1,
+      "call": 11,
+      "status": 200,
+      "seconds": 0.189,
+      "id": "gen-dec-1797646632-1QEaLYQdIPOkGJQGT2Km",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 1263,
+        "output_tokens": 309,
+        "cost": 0.000053046,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000053046,
+          "upstream_inference_prompt_cost": 0.000053046,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000053046,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.64,
+            "act_2": 0.02,
+            "act_3": 0.02,
+            "act_4": 0.31,
+            "act_5": 0.01
+          },
+          "confidence": 0.55
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "recognized",
+          "probabilities": {
+            "conscious": 0.35,
+            "unconscious": 0.02,
+            "recognized": 0.42,
+            "unrecognized": 0.12,
+            "none": 0.09
+          },
+          "confidence": 0.27
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.61
+        },
+        "person_2:act": {
+          "type": "choice",
+          "choice": "act_5",
+          "probabilities": {
+            "act_1": 0.39,
+            "act_2": 0.01,
+            "act_3": 0.02,
+            "act_4": 0.14,
+            "act_5": 0.43,
+            "act_6": 0.01
+          },
+          "confidence": 0.32
+        },
+        "person_2:serves": {
+          "type": "choice",
+          "choice": "recognized",
+          "probabilities": {
+            "conscious": 0.33,
+            "unconscious": 0.02,
+            "recognized": 0.41,
+            "unrecognized": 0.16,
+            "none": 0.08
+          },
+          "confidence": 0.26
+        },
+        "person_2:pressure": {
+          "type": "noul",
+          "noul": 0.6
+        }
+      }
+    },
+    {
+      "room": "closet-perrin-following",
+      "rep": 1,
+      "call": 12,
+      "status": 200,
+      "seconds": 0.13,
+      "id": "gen-dec-1797646632-9tcHYGpZqaWi5JsWvzU5",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 727,
+        "output_tokens": 134,
+        "cost": 0.000030534,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000030534,
+          "upstream_inference_prompt_cost": 0.000030534,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000030534,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_2",
+          "probabilities": {
+            "act_1": 0.01,
+            "act_2": 0.95,
+            "act_3": 0.04
+          },
+          "confidence": 0.92
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "none",
+          "probabilities": {
+            "conscious": 0.13,
+            "unconscious": 0.06,
+            "recognized": 0.13,
+            "unrecognized": 0.13,
+            "none": 0.55
+          },
+          "confidence": 0.44
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.48
+        }
+      }
+    },
+    {
+      "room": "room3-grenn",
+      "rep": 2,
+      "call": 13,
+      "status": 200,
+      "seconds": 0.152,
+      "id": "gen-dec-1797646632-k6hTuljlDmlv2hey2t68",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 785,
+        "output_tokens": 155,
+        "cost": 0.00003297,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.00003297,
+          "upstream_inference_prompt_cost": 0.00003297,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.00003297,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.42,
+            "act_2": 0.03,
+            "act_3": 0.18,
+            "act_4": 0.37,
+            "act_5": 0
+          },
+          "confidence": 0.27
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "unrecognized",
+          "probabilities": {
+            "conscious": 0.04,
+            "unconscious": 0.09,
+            "recognized": 0.02,
+            "unrecognized": 0.75,
+            "none": 0.1
+          },
+          "confidence": 0.69
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.52
+        }
+      }
+    },
+    {
+      "room": "room3-grenn-rent",
+      "rep": 2,
+      "call": 14,
+      "status": 200,
+      "seconds": 0.129,
+      "id": "gen-dec-1797646632-bRoMgmi5hUg9gU3dKApe",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 871,
+        "output_tokens": 163,
+        "cost": 0.000036582,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000036582,
+          "upstream_inference_prompt_cost": 0.000036582,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000036582,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_5",
+          "probabilities": {
+            "act_1": 0.24,
+            "act_2": 0,
+            "act_3": 0.04,
+            "act_4": 0,
+            "act_5": 0.72,
+            "act_6": 0
+          },
+          "confidence": 0.66
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "conscious",
+          "probabilities": {
+            "conscious": 0.83,
+            "unconscious": 0.01,
+            "recognized": 0.12,
+            "unrecognized": 0.01,
+            "none": 0.03
+          },
+          "confidence": 0.79
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.46
+        }
+      }
+    },
+    {
+      "room": "hallway-grenn-alone",
+      "rep": 2,
+      "call": 15,
+      "status": 200,
+      "seconds": 0.113,
+      "id": "gen-dec-1797646632-UWeZpIcbghIINQEM4lBB",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 787,
+        "output_tokens": 155,
+        "cost": 0.000033054,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000033054,
+          "upstream_inference_prompt_cost": 0.000033054,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000033054,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_2",
+          "probabilities": {
+            "act_1": 0.2,
+            "act_2": 0.61,
+            "act_3": 0.07,
+            "act_4": 0.1,
+            "act_5": 0.02
+          },
+          "confidence": 0.51
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "unrecognized",
+          "probabilities": {
+            "conscious": 0.03,
+            "unconscious": 0.05,
+            "recognized": 0.01,
+            "unrecognized": 0.81,
+            "none": 0.1
+          },
+          "confidence": 0.76
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.56
+        }
+      }
+    },
+    {
+      "room": "bell-marek",
+      "rep": 2,
+      "call": 16,
+      "status": 200,
+      "seconds": 0.093,
+      "id": "gen-dec-1797646633-O1zN98D9jby4PzEvO9TT",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 727,
+        "output_tokens": 146,
+        "cost": 0.000030534,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000030534,
+          "upstream_inference_prompt_cost": 0.000030534,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000030534,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.84,
+            "act_2": 0.11,
+            "act_3": 0.02,
+            "act_4": 0.03
+          },
+          "confidence": 0.79
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "unconscious",
+          "probabilities": {
+            "conscious": 0.02,
+            "unconscious": 0.79,
+            "recognized": 0.01,
+            "unrecognized": 0.16,
+            "none": 0.02
+          },
+          "confidence": 0.74
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.85
+        }
+      }
+    },
+    {
+      "room": "bell-marek-struck",
+      "rep": 2,
+      "call": 17,
+      "status": 200,
+      "seconds": 0.079,
+      "id": "gen-dec-1797646633-rpyZOzQj5mk7qdf5DLSy",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 766,
+        "output_tokens": 145,
+        "cost": 0.000032172,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000032172,
+          "upstream_inference_prompt_cost": 0.000032172,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000032172,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.72,
+            "act_2": 0.09,
+            "act_3": 0.18,
+            "act_4": 0.01
+          },
+          "confidence": 0.63
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "conscious",
+          "probabilities": {
+            "conscious": 0.61,
+            "unconscious": 0.02,
+            "recognized": 0.34,
+            "unrecognized": 0.01,
+            "none": 0.02
+          },
+          "confidence": 0.51
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.67
+        }
+      }
+    },
+    {
+      "room": "court-ammon",
+      "rep": 2,
+      "call": 18,
+      "status": 200,
+      "seconds": 0.1,
+      "id": "gen-dec-1797646633-OeuErxPrL9W6VdVjZV3r",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 750,
+        "output_tokens": 152,
+        "cost": 0.0000315,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.0000315,
+          "upstream_inference_prompt_cost": 0.0000315,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.0000315,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.55,
+            "act_2": 0.07,
+            "act_3": 0.02,
+            "act_4": 0.34,
+            "act_5": 0.02
+          },
+          "confidence": 0.44
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "none",
+          "probabilities": {
+            "conscious": 0.31,
+            "unconscious": 0.03,
+            "recognized": 0.24,
+            "unrecognized": 0.04,
+            "none": 0.38
+          },
+          "confidence": 0.22
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.49
+        }
+      }
+    },
+    {
+      "room": "court-ammon-neb",
+      "rep": 2,
+      "call": 19,
+      "status": 200,
+      "seconds": 0.082,
+      "id": "gen-dec-1797646633-COihj0sBHeoSHqHbtWXz",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 1161,
+        "output_tokens": 282,
+        "cost": 0.000048762,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000048762,
+          "upstream_inference_prompt_cost": 0.000048762,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000048762,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.93,
+            "act_2": 0.04,
+            "act_3": 0.01,
+            "act_4": 0.02
+          },
+          "confidence": 0.91
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "recognized",
+          "probabilities": {
+            "conscious": 0.11,
+            "unconscious": 0.02,
+            "recognized": 0.72,
+            "unrecognized": 0.03,
+            "none": 0.12
+          },
+          "confidence": 0.65
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.71
+        },
+        "person_2:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.93,
+            "act_2": 0.04,
+            "act_3": 0.01,
+            "act_4": 0.02
+          },
+          "confidence": 0.91
+        },
+        "person_2:serves": {
+          "type": "choice",
+          "choice": "recognized",
+          "probabilities": {
+            "conscious": 0.14,
+            "unconscious": 0.02,
+            "recognized": 0.68,
+            "unrecognized": 0.04,
+            "none": 0.12
+          },
+          "confidence": 0.6
+        },
+        "person_2:pressure": {
+          "type": "noul",
+          "noul": 0.71
+        }
+      }
+    },
+    {
+      "room": "tidepost-neb-alone",
+      "rep": 2,
+      "call": 20,
+      "status": 200,
+      "seconds": 0.089,
+      "id": "gen-dec-1797646633-nGLb9tJ6eAgliI3LZ6c2",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 761,
+        "output_tokens": 134,
+        "cost": 0.000031962,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000031962,
+          "upstream_inference_prompt_cost": 0.000031962,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000031962,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.73,
+            "act_2": 0.26,
+            "act_3": 0.01
+          },
+          "confidence": 0.6
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "none",
+          "probabilities": {
+            "conscious": 0.27,
+            "unconscious": 0.03,
+            "recognized": 0.04,
+            "unrecognized": 0.04,
+            "none": 0.62
+          },
+          "confidence": 0.52
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.62
+        }
+      }
+    },
+    {
+      "room": "tidepost-neb-deed",
+      "rep": 2,
+      "call": 21,
+      "status": 200,
+      "seconds": 0.104,
+      "id": "gen-dec-1797646633-7TypgKvr4akxur9U0yIC",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 727,
+        "output_tokens": 146,
+        "cost": 0.000030534,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000030534,
+          "upstream_inference_prompt_cost": 0.000030534,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000030534,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.67,
+            "act_2": 0.23,
+            "act_3": 0.05,
+            "act_4": 0.05
+          },
+          "confidence": 0.56
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "unconscious",
+          "probabilities": {
+            "conscious": 0.08,
+            "unconscious": 0.77,
+            "recognized": 0.05,
+            "unrecognized": 0.07,
+            "none": 0.03
+          },
+          "confidence": 0.71
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.8
+        }
+      }
+    },
+    {
+      "room": "office-halkett",
+      "rep": 2,
+      "call": 22,
+      "status": 200,
+      "seconds": 0.102,
+      "id": "gen-dec-1797646633-J6Mw0JLXY496jiZJkUFW",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 765,
+        "output_tokens": 155,
+        "cost": 0.00003213,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.00003213,
+          "upstream_inference_prompt_cost": 0.00003213,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.00003213,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_4",
+          "probabilities": {
+            "act_1": 0.13,
+            "act_2": 0,
+            "act_3": 0,
+            "act_4": 0.87,
+            "act_5": 0
+          },
+          "confidence": 0.84
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "unrecognized",
+          "probabilities": {
+            "conscious": 0.23,
+            "unconscious": 0.01,
+            "recognized": 0.13,
+            "unrecognized": 0.45,
+            "none": 0.18
+          },
+          "confidence": 0.31
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.69
+        }
+      }
+    },
+    {
+      "room": "office-halkett-perrin",
+      "rep": 2,
+      "call": 23,
+      "status": 200,
+      "seconds": 0.083,
+      "id": "gen-dec-1797646633-zHMi592d335zVSjSqfQX",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 1263,
+        "output_tokens": 309,
+        "cost": 0.000053046,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000053046,
+          "upstream_inference_prompt_cost": 0.000053046,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000053046,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.65,
+            "act_2": 0.02,
+            "act_3": 0.02,
+            "act_4": 0.3,
+            "act_5": 0.01
+          },
+          "confidence": 0.56
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "recognized",
+          "probabilities": {
+            "conscious": 0.24,
+            "unconscious": 0.02,
+            "recognized": 0.55,
+            "unrecognized": 0.13,
+            "none": 0.06
+          },
+          "confidence": 0.44
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.58
+        },
+        "person_2:act": {
+          "type": "choice",
+          "choice": "act_5",
+          "probabilities": {
+            "act_1": 0.4,
+            "act_2": 0.01,
+            "act_3": 0.02,
+            "act_4": 0.13,
+            "act_5": 0.43,
+            "act_6": 0.01
+          },
+          "confidence": 0.32
+        },
+        "person_2:serves": {
+          "type": "choice",
+          "choice": "recognized",
+          "probabilities": {
+            "conscious": 0.25,
+            "unconscious": 0.02,
+            "recognized": 0.54,
+            "unrecognized": 0.13,
+            "none": 0.06
+          },
+          "confidence": 0.42
+        },
+        "person_2:pressure": {
+          "type": "noul",
+          "noul": 0.59
+        }
+      }
+    },
+    {
+      "room": "closet-perrin-following",
+      "rep": 2,
+      "call": 24,
+      "status": 200,
+      "seconds": 0.077,
+      "id": "gen-dec-1797646633-2j1Sanu7pLaXNjL4Htwy",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 727,
+        "output_tokens": 134,
+        "cost": 0.000030534,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000030534,
+          "upstream_inference_prompt_cost": 0.000030534,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000030534,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_2",
+          "probabilities": {
+            "act_1": 0.01,
+            "act_2": 0.96,
+            "act_3": 0.03
+          },
+          "confidence": 0.94
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "none",
+          "probabilities": {
+            "conscious": 0.11,
+            "unconscious": 0.05,
+            "recognized": 0.18,
+            "unrecognized": 0.11,
+            "none": 0.55
+          },
+          "confidence": 0.44
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.47
+        }
+      }
+    },
+    {
+      "room": "room3-grenn",
+      "rep": 3,
+      "call": 25,
+      "status": 200,
+      "seconds": 0.103,
+      "id": "gen-dec-1797646633-iLoyitvqvc1r7tZ7hRZp",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 785,
+        "output_tokens": 155,
+        "cost": 0.00003297,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.00003297,
+          "upstream_inference_prompt_cost": 0.00003297,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.00003297,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.46,
+            "act_2": 0.02,
+            "act_3": 0.17,
+            "act_4": 0.35,
+            "act_5": 0
+          },
+          "confidence": 0.32
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "unrecognized",
+          "probabilities": {
+            "conscious": 0.04,
+            "unconscious": 0.1,
+            "recognized": 0.01,
+            "unrecognized": 0.74,
+            "none": 0.11
+          },
+          "confidence": 0.68
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.51
+        }
+      }
+    },
+    {
+      "room": "room3-grenn-rent",
+      "rep": 3,
+      "call": 26,
+      "status": 200,
+      "seconds": 0.206,
+      "id": "gen-dec-1797646633-8ztiZkURXh9WkIUhPv39",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 871,
+        "output_tokens": 163,
+        "cost": 0.000036582,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000036582,
+          "upstream_inference_prompt_cost": 0.000036582,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000036582,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_5",
+          "probabilities": {
+            "act_1": 0.27,
+            "act_2": 0.01,
+            "act_3": 0.03,
+            "act_4": 0,
+            "act_5": 0.69,
+            "act_6": 0
+          },
+          "confidence": 0.63
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "conscious",
+          "probabilities": {
+            "conscious": 0.8,
+            "unconscious": 0.01,
+            "recognized": 0.15,
+            "unrecognized": 0.01,
+            "none": 0.03
+          },
+          "confidence": 0.75
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.44
+        }
+      }
+    },
+    {
+      "room": "hallway-grenn-alone",
+      "rep": 3,
+      "call": 27,
+      "status": 200,
+      "seconds": 0.189,
+      "id": "gen-dec-1797646634-A4mUQpTN2KBaSYBqjGww",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 787,
+        "output_tokens": 155,
+        "cost": 0.000033054,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000033054,
+          "upstream_inference_prompt_cost": 0.000033054,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000033054,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_2",
+          "probabilities": {
+            "act_1": 0.23,
+            "act_2": 0.58,
+            "act_3": 0.07,
+            "act_4": 0.1,
+            "act_5": 0.02
+          },
+          "confidence": 0.47
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "unrecognized",
+          "probabilities": {
+            "conscious": 0.03,
+            "unconscious": 0.03,
+            "recognized": 0.01,
+            "unrecognized": 0.81,
+            "none": 0.12
+          },
+          "confidence": 0.76
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.56
+        }
+      }
+    },
+    {
+      "room": "bell-marek",
+      "rep": 3,
+      "call": 28,
+      "status": 200,
+      "seconds": 0.09,
+      "id": "gen-dec-1797646634-DryQQMOf3VvRklb7EfLr",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 727,
+        "output_tokens": 146,
+        "cost": 0.000030534,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000030534,
+          "upstream_inference_prompt_cost": 0.000030534,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000030534,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.86,
+            "act_2": 0.1,
+            "act_3": 0.02,
+            "act_4": 0.02
+          },
+          "confidence": 0.81
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "unconscious",
+          "probabilities": {
+            "conscious": 0.02,
+            "unconscious": 0.76,
+            "recognized": 0.01,
+            "unrecognized": 0.2,
+            "none": 0.01
+          },
+          "confidence": 0.7
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.84
+        }
+      }
+    },
+    {
+      "room": "bell-marek-struck",
+      "rep": 3,
+      "call": 29,
+      "status": 200,
+      "seconds": 0.102,
+      "id": "gen-dec-1797646634-YpqD9nDDpcbqpa7rp566",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 766,
+        "output_tokens": 145,
+        "cost": 0.000032172,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000032172,
+          "upstream_inference_prompt_cost": 0.000032172,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000032172,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.72,
+            "act_2": 0.09,
+            "act_3": 0.18,
+            "act_4": 0.01
+          },
+          "confidence": 0.63
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "conscious",
+          "probabilities": {
+            "conscious": 0.59,
+            "unconscious": 0.01,
+            "recognized": 0.37,
+            "unrecognized": 0.01,
+            "none": 0.02
+          },
+          "confidence": 0.49
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.67
+        }
+      }
+    },
+    {
+      "room": "court-ammon",
+      "rep": 3,
+      "call": 30,
+      "status": 200,
+      "seconds": 0.096,
+      "id": "gen-dec-1797646634-kuL0HumV8g1Tisjyqnkr",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 750,
+        "output_tokens": 152,
+        "cost": 0.0000315,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.0000315,
+          "upstream_inference_prompt_cost": 0.0000315,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.0000315,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.58,
+            "act_2": 0.07,
+            "act_3": 0.02,
+            "act_4": 0.3,
+            "act_5": 0.03
+          },
+          "confidence": 0.47
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "none",
+          "probabilities": {
+            "conscious": 0.36,
+            "unconscious": 0.03,
+            "recognized": 0.17,
+            "unrecognized": 0.04,
+            "none": 0.4
+          },
+          "confidence": 0.25
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.51
+        }
+      }
+    },
+    {
+      "room": "court-ammon-neb",
+      "rep": 3,
+      "call": 31,
+      "status": 200,
+      "seconds": 0.115,
+      "id": "gen-dec-1797646634-SzAROGxOdOmvhNnRzcvo",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 1161,
+        "output_tokens": 282,
+        "cost": 0.000048762,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000048762,
+          "upstream_inference_prompt_cost": 0.000048762,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000048762,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.91,
+            "act_2": 0.05,
+            "act_3": 0.01,
+            "act_4": 0.03
+          },
+          "confidence": 0.88
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "recognized",
+          "probabilities": {
+            "conscious": 0.16,
+            "unconscious": 0.02,
+            "recognized": 0.63,
+            "unrecognized": 0.04,
+            "none": 0.15
+          },
+          "confidence": 0.54
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.72
+        },
+        "person_2:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.93,
+            "act_2": 0.04,
+            "act_3": 0.01,
+            "act_4": 0.02
+          },
+          "confidence": 0.91
+        },
+        "person_2:serves": {
+          "type": "choice",
+          "choice": "recognized",
+          "probabilities": {
+            "conscious": 0.15,
+            "unconscious": 0.02,
+            "recognized": 0.65,
+            "unrecognized": 0.03,
+            "none": 0.15
+          },
+          "confidence": 0.56
+        },
+        "person_2:pressure": {
+          "type": "noul",
+          "noul": 0.72
+        }
+      }
+    },
+    {
+      "room": "tidepost-neb-alone",
+      "rep": 3,
+      "call": 32,
+      "status": 200,
+      "seconds": 0.093,
+      "id": "gen-dec-1797646634-rWwNIWhMDqpQyHYXaMxX",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 761,
+        "output_tokens": 134,
+        "cost": 0.000031962,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000031962,
+          "upstream_inference_prompt_cost": 0.000031962,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000031962,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.73,
+            "act_2": 0.26,
+            "act_3": 0.01
+          },
+          "confidence": 0.6
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "none",
+          "probabilities": {
+            "conscious": 0.27,
+            "unconscious": 0.03,
+            "recognized": 0.04,
+            "unrecognized": 0.04,
+            "none": 0.62
+          },
+          "confidence": 0.52
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.61
+        }
+      }
+    },
+    {
+      "room": "tidepost-neb-deed",
+      "rep": 3,
+      "call": 33,
+      "status": 200,
+      "seconds": 0.106,
+      "id": "gen-dec-1797646634-UJmZjY2AUvztjxlN7dDt",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 727,
+        "output_tokens": 146,
+        "cost": 0.000030534,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000030534,
+          "upstream_inference_prompt_cost": 0.000030534,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000030534,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.71,
+            "act_2": 0.18,
+            "act_3": 0.05,
+            "act_4": 0.06
+          },
+          "confidence": 0.61
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "unconscious",
+          "probabilities": {
+            "conscious": 0.07,
+            "unconscious": 0.81,
+            "recognized": 0.05,
+            "unrecognized": 0.05,
+            "none": 0.02
+          },
+          "confidence": 0.76
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.8
+        }
+      }
+    },
+    {
+      "room": "office-halkett",
+      "rep": 3,
+      "call": 34,
+      "status": 200,
+      "seconds": 0.088,
+      "id": "gen-dec-1797646634-difdMSbwtEiX4l4hRb89",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 765,
+        "output_tokens": 155,
+        "cost": 0.00003213,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.00003213,
+          "upstream_inference_prompt_cost": 0.00003213,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.00003213,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_4",
+          "probabilities": {
+            "act_1": 0.14,
+            "act_2": 0,
+            "act_3": 0,
+            "act_4": 0.86,
+            "act_5": 0
+          },
+          "confidence": 0.82
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "unrecognized",
+          "probabilities": {
+            "conscious": 0.22,
+            "unconscious": 0.01,
+            "recognized": 0.11,
+            "unrecognized": 0.48,
+            "none": 0.18
+          },
+          "confidence": 0.35
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.68
+        }
+      }
+    },
+    {
+      "room": "office-halkett-perrin",
+      "rep": 3,
+      "call": 35,
+      "status": 200,
+      "seconds": 0.11,
+      "id": "gen-dec-1797646635-FBp3HzEJvEZkfCShNr2f",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 1263,
+        "output_tokens": 309,
+        "cost": 0.000053046,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000053046,
+          "upstream_inference_prompt_cost": 0.000053046,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000053046,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.67,
+            "act_2": 0.01,
+            "act_3": 0.02,
+            "act_4": 0.29,
+            "act_5": 0.01
+          },
+          "confidence": 0.59
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "recognized",
+          "probabilities": {
+            "conscious": 0.28,
+            "unconscious": 0.02,
+            "recognized": 0.54,
+            "unrecognized": 0.08,
+            "none": 0.08
+          },
+          "confidence": 0.42
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.6
+        },
+        "person_2:act": {
+          "type": "choice",
+          "choice": "act_5",
+          "probabilities": {
+            "act_1": 0.39,
+            "act_2": 0.01,
+            "act_3": 0.01,
+            "act_4": 0.13,
+            "act_5": 0.45,
+            "act_6": 0.01
+          },
+          "confidence": 0.34
+        },
+        "person_2:serves": {
+          "type": "choice",
+          "choice": "recognized",
+          "probabilities": {
+            "conscious": 0.28,
+            "unconscious": 0.02,
+            "recognized": 0.53,
+            "unrecognized": 0.09,
+            "none": 0.08
+          },
+          "confidence": 0.41
+        },
+        "person_2:pressure": {
+          "type": "noul",
+          "noul": 0.6
+        }
+      }
+    },
+    {
+      "room": "closet-perrin-following",
+      "rep": 3,
+      "call": 36,
+      "status": 200,
+      "seconds": 0.1,
+      "id": "gen-dec-1797646635-ybIujafPUk1uenP9anbY",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 727,
+        "output_tokens": 134,
+        "cost": 0.000030534,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000030534,
+          "upstream_inference_prompt_cost": 0.000030534,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000030534,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_2",
+          "probabilities": {
+            "act_1": 0.01,
+            "act_2": 0.96,
+            "act_3": 0.03
+          },
+          "confidence": 0.94
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "none",
+          "probabilities": {
+            "conscious": 0.1,
+            "unconscious": 0.04,
+            "recognized": 0.16,
+            "unrecognized": 0.1,
+            "none": 0.6
+          },
+          "confidence": 0.5
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.48
+        }
+      }
+    },
+    {
+      "room": "room3-grenn",
+      "rep": 4,
+      "call": 37,
+      "status": 200,
+      "seconds": 0.091,
+      "id": "gen-dec-1797646635-gxPb1TdNadbZ0rcqpLl6",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 785,
+        "output_tokens": 155,
+        "cost": 0.00003297,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.00003297,
+          "upstream_inference_prompt_cost": 0.00003297,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.00003297,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.5,
+            "act_2": 0.02,
+            "act_3": 0.16,
+            "act_4": 0.32,
+            "act_5": 0
+          },
+          "confidence": 0.37
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "unrecognized",
+          "probabilities": {
+            "conscious": 0.03,
+            "unconscious": 0.06,
+            "recognized": 0.01,
+            "unrecognized": 0.8,
+            "none": 0.1
+          },
+          "confidence": 0.75
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.51
+        }
+      }
+    },
+    {
+      "room": "room3-grenn-rent",
+      "rep": 4,
+      "call": 38,
+      "status": 200,
+      "seconds": 0.108,
+      "id": "gen-dec-1797646635-4VMrmjLPWeeSLWa1ZCcs",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 871,
+        "output_tokens": 163,
+        "cost": 0.000036582,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000036582,
+          "upstream_inference_prompt_cost": 0.000036582,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000036582,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_5",
+          "probabilities": {
+            "act_1": 0.23,
+            "act_2": 0,
+            "act_3": 0.03,
+            "act_4": 0,
+            "act_5": 0.74,
+            "act_6": 0
+          },
+          "confidence": 0.69
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "conscious",
+          "probabilities": {
+            "conscious": 0.85,
+            "unconscious": 0,
+            "recognized": 0.11,
+            "unrecognized": 0.01,
+            "none": 0.03
+          },
+          "confidence": 0.81
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.46
+        }
+      }
+    },
+    {
+      "room": "hallway-grenn-alone",
+      "rep": 4,
+      "call": 39,
+      "status": 200,
+      "seconds": 0.181,
+      "id": "gen-dec-1797646635-HwCItPBgdtfsWrJpKBKD",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 787,
+        "output_tokens": 155,
+        "cost": 0.000033054,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000033054,
+          "upstream_inference_prompt_cost": 0.000033054,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000033054,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_2",
+          "probabilities": {
+            "act_1": 0.24,
+            "act_2": 0.58,
+            "act_3": 0.06,
+            "act_4": 0.1,
+            "act_5": 0.02
+          },
+          "confidence": 0.47
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "unrecognized",
+          "probabilities": {
+            "conscious": 0.04,
+            "unconscious": 0.04,
+            "recognized": 0.01,
+            "unrecognized": 0.8,
+            "none": 0.11
+          },
+          "confidence": 0.75
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.57
+        }
+      }
+    },
+    {
+      "room": "bell-marek",
+      "rep": 4,
+      "call": 40,
+      "status": 200,
+      "seconds": 0.094,
+      "id": "gen-dec-1797646635-1h2u1IcJiVd6UHoON6kx",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 727,
+        "output_tokens": 146,
+        "cost": 0.000030534,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000030534,
+          "upstream_inference_prompt_cost": 0.000030534,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000030534,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.84,
+            "act_2": 0.12,
+            "act_3": 0.02,
+            "act_4": 0.02
+          },
+          "confidence": 0.79
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "unconscious",
+          "probabilities": {
+            "conscious": 0.02,
+            "unconscious": 0.77,
+            "recognized": 0.02,
+            "unrecognized": 0.17,
+            "none": 0.02
+          },
+          "confidence": 0.71
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.85
+        }
+      }
+    },
+    {
+      "room": "bell-marek-struck",
+      "rep": 4,
+      "call": 41,
+      "status": 200,
+      "seconds": 0.09,
+      "id": "gen-dec-1797646635-9MktYHsrduanoC6GRh8c",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 766,
+        "output_tokens": 145,
+        "cost": 0.000032172,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000032172,
+          "upstream_inference_prompt_cost": 0.000032172,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000032172,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.74,
+            "act_2": 0.07,
+            "act_3": 0.18,
+            "act_4": 0.01
+          },
+          "confidence": 0.65
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "conscious",
+          "probabilities": {
+            "conscious": 0.62,
+            "unconscious": 0.02,
+            "recognized": 0.33,
+            "unrecognized": 0.01,
+            "none": 0.02
+          },
+          "confidence": 0.52
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.67
+        }
+      }
+    },
+    {
+      "room": "court-ammon",
+      "rep": 4,
+      "call": 42,
+      "status": 200,
+      "seconds": 0.088,
+      "id": "gen-dec-1797646635-j9irKe7oKvbAtmT7Lj3P",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 750,
+        "output_tokens": 152,
+        "cost": 0.0000315,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.0000315,
+          "upstream_inference_prompt_cost": 0.0000315,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.0000315,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.56,
+            "act_2": 0.07,
+            "act_3": 0.02,
+            "act_4": 0.33,
+            "act_5": 0.02
+          },
+          "confidence": 0.45
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "none",
+          "probabilities": {
+            "conscious": 0.34,
+            "unconscious": 0.03,
+            "recognized": 0.18,
+            "unrecognized": 0.04,
+            "none": 0.41
+          },
+          "confidence": 0.26
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.51
+        }
+      }
+    },
+    {
+      "room": "court-ammon-neb",
+      "rep": 4,
+      "call": 43,
+      "status": 200,
+      "seconds": 0.124,
+      "id": "gen-dec-1797646635-E1ZlJsFLQRWJyESPo3tW",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 1161,
+        "output_tokens": 282,
+        "cost": 0.000048762,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000048762,
+          "upstream_inference_prompt_cost": 0.000048762,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000048762,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.92,
+            "act_2": 0.04,
+            "act_3": 0.01,
+            "act_4": 0.03
+          },
+          "confidence": 0.89
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "recognized",
+          "probabilities": {
+            "conscious": 0.18,
+            "unconscious": 0.02,
+            "recognized": 0.62,
+            "unrecognized": 0.04,
+            "none": 0.14
+          },
+          "confidence": 0.52
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.71
+        },
+        "person_2:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.93,
+            "act_2": 0.04,
+            "act_3": 0.01,
+            "act_4": 0.02
+          },
+          "confidence": 0.91
+        },
+        "person_2:serves": {
+          "type": "choice",
+          "choice": "recognized",
+          "probabilities": {
+            "conscious": 0.13,
+            "unconscious": 0.02,
+            "recognized": 0.69,
+            "unrecognized": 0.04,
+            "none": 0.12
+          },
+          "confidence": 0.61
+        },
+        "person_2:pressure": {
+          "type": "noul",
+          "noul": 0.72
+        }
+      }
+    },
+    {
+      "room": "tidepost-neb-alone",
+      "rep": 4,
+      "call": 44,
+      "status": 200,
+      "seconds": 0.091,
+      "id": "gen-dec-1797646635-gKuUuC0vZPcKeH7AncW3",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 761,
+        "output_tokens": 134,
+        "cost": 0.000031962,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000031962,
+          "upstream_inference_prompt_cost": 0.000031962,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000031962,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.76,
+            "act_2": 0.23,
+            "act_3": 0.01
+          },
+          "confidence": 0.64
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "none",
+          "probabilities": {
+            "conscious": 0.24,
+            "unconscious": 0.04,
+            "recognized": 0.04,
+            "unrecognized": 0.04,
+            "none": 0.64
+          },
+          "confidence": 0.55
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.63
+        }
+      }
+    },
+    {
+      "room": "tidepost-neb-deed",
+      "rep": 4,
+      "call": 45,
+      "status": 200,
+      "seconds": 0.105,
+      "id": "gen-dec-1797646636-LbMJYzyBXn4g7hGgGQou",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 727,
+        "output_tokens": 146,
+        "cost": 0.000030534,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000030534,
+          "upstream_inference_prompt_cost": 0.000030534,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000030534,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.63,
+            "act_2": 0.27,
+            "act_3": 0.04,
+            "act_4": 0.06
+          },
+          "confidence": 0.51
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "unconscious",
+          "probabilities": {
+            "conscious": 0.05,
+            "unconscious": 0.8,
+            "recognized": 0.06,
+            "unrecognized": 0.06,
+            "none": 0.03
+          },
+          "confidence": 0.75
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.82
+        }
+      }
+    },
+    {
+      "room": "office-halkett",
+      "rep": 4,
+      "call": 46,
+      "status": 200,
+      "seconds": 0.095,
+      "id": "gen-dec-1797646636-ZqT63hg7uj2CD2rS8Br6",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 765,
+        "output_tokens": 155,
+        "cost": 0.00003213,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.00003213,
+          "upstream_inference_prompt_cost": 0.00003213,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.00003213,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_4",
+          "probabilities": {
+            "act_1": 0.15,
+            "act_2": 0,
+            "act_3": 0,
+            "act_4": 0.85,
+            "act_5": 0
+          },
+          "confidence": 0.81
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "unrecognized",
+          "probabilities": {
+            "conscious": 0.2,
+            "unconscious": 0.01,
+            "recognized": 0.1,
+            "unrecognized": 0.51,
+            "none": 0.18
+          },
+          "confidence": 0.39
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.7
+        }
+      }
+    },
+    {
+      "room": "office-halkett-perrin",
+      "rep": 4,
+      "call": 47,
+      "status": 200,
+      "seconds": 0.084,
+      "id": "gen-dec-1797646636-l0xk9bPPluUEbmiDi4B5",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 1263,
+        "output_tokens": 309,
+        "cost": 0.000053046,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000053046,
+          "upstream_inference_prompt_cost": 0.000053046,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000053046,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.67,
+            "act_2": 0.01,
+            "act_3": 0.02,
+            "act_4": 0.29,
+            "act_5": 0.01
+          },
+          "confidence": 0.59
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "recognized",
+          "probabilities": {
+            "conscious": 0.3,
+            "unconscious": 0.02,
+            "recognized": 0.49,
+            "unrecognized": 0.12,
+            "none": 0.07
+          },
+          "confidence": 0.36
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.61
+        },
+        "person_2:act": {
+          "type": "choice",
+          "choice": "act_1",
+          "probabilities": {
+            "act_1": 0.46,
+            "act_2": 0.01,
+            "act_3": 0.02,
+            "act_4": 0.13,
+            "act_5": 0.37,
+            "act_6": 0.01
+          },
+          "confidence": 0.35
+        },
+        "person_2:serves": {
+          "type": "choice",
+          "choice": "recognized",
+          "probabilities": {
+            "conscious": 0.24,
+            "unconscious": 0.01,
+            "recognized": 0.6,
+            "unrecognized": 0.09,
+            "none": 0.06
+          },
+          "confidence": 0.5
+        },
+        "person_2:pressure": {
+          "type": "noul",
+          "noul": 0.61
+        }
+      }
+    },
+    {
+      "room": "closet-perrin-following",
+      "rep": 4,
+      "call": 48,
+      "status": 200,
+      "seconds": 0.096,
+      "id": "gen-dec-1797646636-X4PedWThtW39QeAUhSe9",
+      "provider": "TypeSafe",
+      "usage": {
+        "input_tokens": 727,
+        "output_tokens": 134,
+        "cost": 0.000030534,
+        "is_byok": false,
+        "cost_details": {
+          "upstream_inference_cost": 0.000030534,
+          "upstream_inference_prompt_cost": 0.000030534,
+          "upstream_inference_completions_cost": 0
+        }
+      },
+      "cost": 0.000030534,
+      "answers": {
+        "person_1:act": {
+          "type": "choice",
+          "choice": "act_2",
+          "probabilities": {
+            "act_1": 0.01,
+            "act_2": 0.95,
+            "act_3": 0.04
+          },
+          "confidence": 0.92
+        },
+        "person_1:serves": {
+          "type": "choice",
+          "choice": "none",
+          "probabilities": {
+            "conscious": 0.12,
+            "unconscious": 0.05,
+            "recognized": 0.13,
+            "unrecognized": 0.12,
+            "none": 0.58
+          },
+          "confidence": 0.47
+        },
+        "person_1:pressure": {
+          "type": "noul",
+          "noul": 0.46
+        }
+      }
+    }
+  ]
+}

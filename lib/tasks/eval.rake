@@ -209,7 +209,7 @@ namespace :eval do
     abort error.message
   end
 
-  desc "Feed fixed facts to one turn and score the prose. REPS=4 MODELS=a,b SET=<name> CORPUS=main|ending|branches|speech|parts|reaction|look|kin|seen SAMPLE=12 YES=1"
+  desc "Feed fixed facts to one turn and score the prose. REPS=4 MODELS=a,b SET=<name> CORPUS=main|ending|branches|speech|parts|reaction|look|kin|seen|shout SAMPLE=12 YES=1"
   task prompt: :environment do
     PromptTasks.run!
   end
@@ -274,7 +274,7 @@ namespace :eval do
     abort error.message
   end
 
-  desc "Prompt message and schema request identities -- offline, no model call. CORPUS=main|ending|branches|speech|parts|reaction|look|kin|seen"
+  desc "Prompt message and schema request identities -- offline, no model call. CORPUS=main|ending|branches|speech|parts|reaction|look|kin|seen|shout"
   task prompt_digest: :environment do
     corpus = Eval::Prompt.corpus(PromptTasks.corpus_name)
     puts JSON.pretty_generate(Eval::Prompt::RequestVersion.offline(corpus).merge(corpus_digest: Eval::Prompt.digest(corpus)))
@@ -568,7 +568,8 @@ namespace :eval do
       puts "Playing #{corpus.size} #{corpus_name} cases on #{arms.map(&:id).join(", ")}."
       puts
       bench = { "branches" => Eval::Prompt::Branches::Bench, "speech" => Eval::Prompt::Speech::Bench,
-                "reaction" => Eval::Prompt::Reaction::Bench, "seen" => Eval::Prompt::Seen::Bench }
+                "reaction" => Eval::Prompt::Reaction::Bench, "seen" => Eval::Prompt::Seen::Bench,
+                "shout" => Eval::Prompt::Shout::Bench }
               .fetch(corpus_name, Eval::Prompt::Bench)
       result = bench.new(corpus: corpus, arms: arms, reps: reps).run
 

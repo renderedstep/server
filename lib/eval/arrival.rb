@@ -18,7 +18,7 @@ module Eval::Arrival
 
   def self.cases = JSON.parse(CORPUS.read).fetch("cases")
   # Every corpus an arrival set is bought over, each its own file and digest.
-  def self.suites = [ self, Reactions, Parts, Seen ]
+  def self.suites = [ self, Reactions, Parts, Seen, Shout ]
   def self.stage = Stage
   def self.model = JSON.parse(STUDY.join("arrival-after.json").read).fetch("model")
   def self.digest = Digest::SHA256.hexdigest(CORPUS.read)

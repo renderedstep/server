@@ -39,7 +39,7 @@ module Playthrough::Requests
   # One request, by the engine builder's name for it: `narration`,
   # `framing`, `handled_note`, `reaction`, `own_act_words`, `character`,
   # `interaction_narration`, `classifier`, `cascade`, `volition`,
-  # `speech_choices`, `arrival` or `room`. `rows` is a
+  # `speech_choices`, `shout_choice`, `arrival` or `room`. `rows` is a
   # `.rows` document, for a caller building several from one moment.
   def self.build(kind, rows: self.rows, **arguments)
     answered(extension.request(kind.to_s, rows, JSON.generate(arguments)))
@@ -73,6 +73,13 @@ module Playthrough::Requests
   # offers it: `[{token, fact}]`, the fact the narrator would be told.
   def self.speech_choices(playthrough, character, location:)
     build(:speech_choices, playthrough: playthrough.id, character: character.id, location: location.id)
+  end
+
+  # The shout `character` in `location` has on offer with the player in
+  # `party` (to come back): `{token, fact}`, the fact the narrator would be
+  # told where the player hears it, or nil where no shout is on offer.
+  def self.shout_choice(playthrough, character, location:, party:)
+    build(:shout_choice, playthrough: playthrough.id, character: character.id, location: location.id, party: party.id)
   end
 
   # A line read the way a turn reads it, over the rows the connection sees:
