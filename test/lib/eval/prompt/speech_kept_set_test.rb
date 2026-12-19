@@ -23,7 +23,7 @@ class Eval::Prompt::SpeechKeptSetTest < ActiveSupport::TestCase
       # Less the token's id, which is the row id of the database a set was
       # staged in; the fact it names is compared whole.
       assert_equal held(designated.fetch("facts")), held(row.fetch("facts").slice(*designated.fetch("facts").keys))
-      stated = row.fetch("prompt")[/^Also on this turn, recorded by the game, and to be told: (.*)$/, 1]
+      stated = row.fetch("prompt")[/^Then, recorded by the game, and to be told after the player's act: (.*)$/, 1]
       assert_equal row.dig("facts", "acts").join(" "), stated, row.fetch("id")
       assert_includes stated, row.dig("facts", "speech", "fact")
       assert_equal 1, row.fetch("calls")

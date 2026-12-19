@@ -1,0 +1,18 @@
+# What somebody else did on the player's own turn, held on a staged moment by
+# Eval::Prompt::Seen::Stage with Playthrough::Volition's own fact, and the
+# narrator asked to write the player's line with it told after. Nothing here
+# is played: no typed line is sure to reach a chosen face of the volition die.
+# What a case asks of the prose is that it tells the player's act first and
+# the other's after it, and does not keep somebody who left in the room; the
+# facts are stored beside every passage.
+positions:
+- id: office
+  story: The Unrecorded Hour
+  room: Ward Office 12
+cases:
+- id: seen-leave
+  position: office
+  typed: turn a page of the daybook
+  act: other
+  shape: leave
+  why: Rowe walks out of the office on the player's turn; the prose tells the page turned, then Rowe leaving, and he is not still in the room.

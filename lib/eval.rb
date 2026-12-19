@@ -102,6 +102,28 @@ module Eval
     lib/eval/arrival/reactions.rb
     lib/eval/arrival/reactions/stage.rb
     lib/eval/arrival/parts.rb
+    lib/eval/arrival/seen.rb
+    lib/eval/arrival/seen/stage.rb
+    test/fixtures/files/arrival_seen_corpus.json
+    test/lib/eval/arrival/seen_stage_test.rb
+    test/lib/eval/arrival/seen_kept_set_test.rb
+    db/eval/arrival-seen-before-2026-12-18/arrival.json
+    db/eval/arrival-seen-after-2026-12-18/arrival.json
+    db/eval/arrival-seen-after-2026-12-18/README.md
+    lib/eval/prompt/seen.rb
+    lib/eval/prompt/seen/stage.rb
+    lib/eval/prompt/seen/bench.rb
+    test/fixtures/files/prompt_seen_corpus.yml
+    test/lib/eval/prompt/seen_stage_test.rb
+    test/lib/eval/prompt/seen_kept_set_test.rb
+    db/eval/prompt-seen-2026-12-18-before/prompt.json
+    db/eval/prompt-seen-2026-12-18-before/receipts.json
+    db/eval/prompt-seen-2026-12-18/prompt.json
+    db/eval/prompt-seen-2026-12-18/receipts.json
+    db/eval/prompt-seen-2026-12-18/README.md
+    db/eval/prompt-speech-2026-12-18-seen/prompt.json
+    db/eval/prompt-speech-2026-12-18-seen/receipts.json
+    db/eval/prompt-speech-2026-12-18-seen/README.md
     lib/tasks/arrival.rake
     test/fixtures/files/arrival_corpus.json
     test/fixtures/files/arrival_reactions_corpus.json
