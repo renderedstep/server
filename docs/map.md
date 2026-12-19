@@ -29,8 +29,11 @@ are never filled in to make a picture.
 - The party marker identifies a **room**, not a position within it.
 - Dashed rooms are unwritten stubs. Danger and hazard have both visual marks and
   words in the room key.
-- Full names, dimensions and ways out remain in the key below each plan. A small
-  screen can shrink the drawing without making those facts unreadable.
+- Room names wrap in HTML labels over the exact SVG room bounds. Their fonts
+  stay readable when the drawing shrinks on a phone; cramped rooms may clamp
+  the name, and the smallest omit the label rather than use microscopic text.
+  Full names remain in hover titles and the key below each plan, alongside
+  dimensions and ways out.
 
 The shared `map/_floor_plan` partial also draws stored realization-lab plans;
 there is no separate renderer or geometry for the lab.

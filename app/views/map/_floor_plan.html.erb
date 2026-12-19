@@ -5,8 +5,9 @@
     A place's storeys share a viewport and equal-width panels. SVG scales both
     axes together, keeping room proportions, wall adjacency and floors aligned
     even on a phone. Independent rooms use the same renderer in their own plane.
-    The room key keeps full names and measurements readable when a large plan
-    must shrink; it is not necessary to hover or read tiny text to use the map. %>
+    HTML labels overlay those same bounds so their text does not shrink with
+    the SVG. Names wrap before falling back to clipping in the smallest rooms.
+    The room key keeps full names and measurements readable at every size. %>
 <article class="interior">
   <h3><%= interior.name %> &mdash; <%= interior.own_plane? ? "its own plane" : "the inside" %></h3>
   <p class="note">
@@ -31,6 +32,7 @@
     <% interior.storeys.each do |storey| %>
       <section class="map-storey">
         <h4>storey <%= storey.z %><%= " — ground" if storey.z.zero? %></h4>
+        <div class="map-drawing">
         <svg class="map-plan" viewBox="<%= -Story::Map::MARGIN %> <%= -Story::Map::MARGIN %> <%= interior.svg_width %> <%= interior.svg_height %>"
              width="<%= interior.svg_width %>" height="<%= interior.svg_height %>"
              role="img" aria-label="floor plan of <%= interior.name %>, storey <%= storey.z %>"
@@ -51,14 +53,6 @@
               <circle class="party" cx="<%= room.party_x %>" cy="<%= room.party_y %>" r="3">
                 <title>You are here: <%= room.name %></title>
               </circle>
-            <% end %>
-            <% if room.label_fits? %>
-              <text class="label" x="<%= room.centre_x %>" y="<%= room.centre_y %>" text-anchor="middle">
-                <%= map_room_label(room) %>
-              </text>
-              <text class="measure" x="<%= room.centre_x %>" y="<%= room.centre_y + 13 %>" text-anchor="middle">
-                <%= room.box.width %>&times;<%= room.box.depth %><%= " !" if room.hazardous? %>
-              </text>
             <% end %>
           <% end %>
 
@@ -82,12 +76,21 @@
           <% end %>
 
           <% storey.stairs.each do |stair| %>
-            <text class="stair" x="<%= stair.x %>" y="<%= stair.y - 12 %>" text-anchor="middle">
+            <text class="stair" x="<%= stair.x %>" y="<%= stair.y %>" text-anchor="middle">
               <%= stair.up ? "↑" : "↓" %>&#8801;
               <title><%= stair.reading %></title>
             </text>
           <% end %>
         </svg>
+        <% storey.rooms.select(&:label_fits?).each do |room| %>
+          <div class="map-room-label" style="<%= map_room_label_style(interior, room) %>" title="<%= room.reading %>" aria-hidden="true">
+            <div class="map-label-text">
+              <span class="map-room-name"><%= room.name %></span>
+              <span class="map-room-size"><%= room.box.width %> × <%= room.box.depth %><%= " !" if room.hazardous? %></span>
+            </div>
+          </div>
+        <% end %>
+        </div>
         <ul class="map-room-key" aria-label="Rooms on storey <%= storey.z %>">
           <% storey.rooms.each do |room| %>
             <li>

@@ -356,6 +356,21 @@ class Story::MapTest < ActiveSupport::TestCase
     assert_equal [ 15 * Story::Map::PACE, 0 ], plan.storeys.map { |floor| floor.rooms.sole.x }
   end
 
+  test "HTML label bounds match the room rectangle in a shifted SVG viewport" do
+    story = create(:story)
+    place = create(:location, :with_a_footprint, story: story, width: 12, depth: 8)
+    placed_room(story, place, name: "The West Room", x: -3)
+    plan = Story::Map.new(story).measured_plans.sole
+    room = plan.storeys.sole.rooms.sole
+    bounds = plan.label_bounds(room)
+
+    assert_in_delta Story::Map::MARGIN, bounds[:left] / 100 * plan.svg_width
+    assert_in_delta Story::Map::MARGIN, bounds[:top] / 100 * plan.svg_height
+    assert_in_delta room.width, bounds[:width] / 100 * plan.svg_width
+    assert_in_delta room.height, bounds[:height] / 100 * plan.svg_height
+    assert_operator room.stair_y, :<, room.centre_y
+  end
+
   test "an unreadable parentless box stays visible in the unplaced list" do
     story = create(:story)
     room = create(:location, story: story, x: 3, y: 0, z: 1, width: 6, depth: 5)

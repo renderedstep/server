@@ -1,10 +1,10 @@
 # Labels for the measured plans and graph. Coordinates all come off
 # `Story::Map`; the helper only fits words to the space the drawing gives them.
 module MapHelper
-  # Full names also appear in the room key, so tiny rooms need not force text
-  # across their neighbours' walls. The lab uses this same label policy.
-  def map_room_label(room)
-    truncate(room.name, length: [ (room.width / 7).floor - 2, 4 ].max)
+  # HTML labels sit over the SVG in the same room bounds, but their font size
+  # does not shrink with the drawing. Only numeric percentages reach this style.
+  def map_room_label_style(interior, room)
+    interior.label_bounds(room).map { |edge, percent| "#{edge}: #{percent}%" }.join("; ")
   end
 
   def map_placement_reading(node)

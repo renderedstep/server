@@ -202,13 +202,13 @@ class Story::Map
     def dangerous? = node.dangerous?
     def hazardous? = node.hazardous?
 
-    # THE MIDDLE OF THE RECTANGLE, which is where a label sits and where a stair
-    # is marked. Here rather than in two callers, so a mark and the label under
-    # it cannot land in different places.
+    # Label and marker anchors in the same drawing frame. Stairs sit near the
+    # top of the room, leaving its centre free for wrapping HTML labels.
     def centre_x = x + (width / 2.0)
     def centre_y = y + (height / 2.0)
     def party_x = x + [ width / 2.0, 8 ].min
     def party_y = y + [ height / 2.0, 8 ].min
+    def stair_y = y + [ height / 2.0, 12 ].min
     def label_fits? = width >= 42 && height >= 40
 
     # WHAT A READER GETS ON HOVER, `Edge#reading`'s shape and its reason: SVG
@@ -285,6 +285,16 @@ class Story::Map
     def own_plane? = own_plane
     def svg_width = plan_width * PACE + (2 * MARGIN)
     def svg_height = plan_height * PACE + (2 * MARGIN)
+
+    # The label occupies exactly its room, including the SVG viewport's margin.
+    # Percentages let HTML text wrap at a readable size while the SVG scales;
+    # the room key remains available when the room is too small for any label.
+    def label_bounds(room)
+      { left: (room.x + MARGIN).fdiv(svg_width) * 100,
+        top: (room.y + MARGIN).fdiv(svg_height) * 100,
+        width: room.width.fdiv(svg_width) * 100,
+        height: room.height.fdiv(svg_height) * 100 }
+    end
   end
 
   # `playthrough` is optional: a story has a map whether or not anybody is
@@ -733,7 +743,7 @@ class Story::Map
         next if far.parent_location_id != parent_id
         next if far.box.nil? || far.box.z == room.box.z
 
-        Stair.new(x: room.centre_x, y: room.centre_y,
+        Stair.new(x: room.centre_x, y: room.stair_y,
                   up: far.box.z > room.box.z,
                   reading: "stairs to #{far.name}, storey #{far.box.z}")
       end

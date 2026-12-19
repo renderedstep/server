@@ -45,8 +45,24 @@
   .map-plan .stair { fill: #755297; }
   .map-plan .frontage { stroke: #14756b; stroke-width: 4; }
   .map-plan .frontage-name { fill: #526360; font-size: 10px; }
-  .map-plan .label { fill: #243937; }
-  .map-plan .measure { fill: #526360; font-size: 10px; }
+  /* Text is HTML over the SVG's room bounds: screen-pixel fonts, not scaled
+     SVG units. Ordinary names wrap; only cramped rooms clamp to two lines.
+     No JavaScript is needed, and pointer events still reach the SVG titles. */
+  .map-drawing { position: relative; }
+  .map-room-label { position: absolute; box-sizing: border-box; container-type: size; display: grid; place-items: center; padding: 6px; overflow: hidden; pointer-events: none; }
+  .map-label-text { max-width: 100%; max-height: 100%; overflow: hidden; text-align: center; }
+  .map-room-name { display: block; color: #243937; font: 16px/1.25 system-ui, sans-serif; overflow-wrap: anywhere; text-wrap: balance; }
+  .map-room-size { display: block; margin-top: 3px; color: #526360; font: 14px/1.25 system-ui, sans-serif; white-space: nowrap; }
+  @container (max-width: 8rem) or (max-height: 4rem) {
+    .map-room-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  }
+  @container (max-height: 3rem) {
+    .map-room-name { -webkit-line-clamp: 1; }
+    .map-room-size { display: none; }
+  }
+  @container (max-width: 3rem) or (max-height: 1.5rem) {
+    .map-label-text { display: none; }
+  }
   .map-room-key, .map-way-key { list-style: none; margin: .75rem 0 0; padding: 0; font: .8rem/1.5 system-ui, sans-serif; }
   .map-room-key li { padding: .5rem 0; border-top: 1px solid #cbd5cf; }
   .map-room-key strong, .map-room-key span { display: block; }

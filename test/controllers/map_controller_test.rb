@@ -87,8 +87,8 @@ class MapControllerTest < ActionDispatch::IntegrationTest
 
     # Labels fit the room's own width. Full names and dimensions remain in
     # the readable room key, including when a phone shrinks a large plan.
-    assert_select "svg.map-plan text.label", text: "The Taproom"
-    assert_select "svg.map-plan text.label", text: "The Back Room"
+    assert_select ".map-room-name", text: "The Taproom"
+    assert_select ".map-room-name", text: "The Back Room"
     assert_select ".map-room-key strong", text: "The Back Room"
     assert_select ".map-way-key li", text: /Door:.*The Taproom.*The Back Room/
     assert_select "details.map-secondary:not([open]) svg.map-graph"
@@ -185,10 +185,24 @@ class MapControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".map-room-key strong", text: name
-    assert_select "svg.map-plan text.label", 0
+    assert_select ".map-room-name", 0
     assert_select "svg.map-plan circle.party", 1
     assert_select "script", 0
     assert_select ".map-room-key span", text: "1 × 1 paces"
+  end
+
+  test "six-pace room labels keep the full name for wrapping and retain a full hover title" do
+    story = create(:story)
+    create(:location, story: story, name: "The Marsh Kitchen", x: 0, y: 0, z: 0, width: 6, depth: 5)
+
+    get story_map_path(story)
+
+    assert_response :success
+    assert_select ".map-drawing .map-room-name", text: "The Marsh Kitchen"
+    assert_select ".map-drawing .map-room-size", text: "6 × 5"
+    assert_select ".map-room-label[title=?]", "The Marsh Kitchen: 6x5 paces at 0,0 on storey 0"
+    assert_select "svg.map-plan rect.room title", text: /The Marsh Kitchen/
+    assert_no_match "The Marsh Kit...", response.body
   end
 
   test "climbing between floors is kept as a route, not relabelled as stairs" do
