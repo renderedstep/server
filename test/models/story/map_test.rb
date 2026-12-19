@@ -6,15 +6,16 @@ class Story::MapTest < ActiveSupport::TestCase
   # ask a model anything or move the world's clock.
   test "drawing the map writes nothing" do
     story = walked_story
-    before = table_counts
+    before = table_snapshot
 
     map = Story::Map.new(story)
     map.nodes
     map.edges
-    map.interiors
+    map.measured_plans
+    map.unplaced_nodes
     map.dead_ends
 
-    assert_equal before, table_counts
+    assert_equal before, table_snapshot
   end
 
   # THE COLUMN IS HOPS OUT, which is the one thing to read off the picture
@@ -311,6 +312,69 @@ class Story::MapTest < ActiveSupport::TestCase
     assert_equal 1, interior.storeys.sole.rooms.size
   end
 
+  test "independent rooms have separate measured planes, not invented relative positions" do
+    story = create(:story)
+    first = create(:location, story: story, name: "The Quay", x: 0, y: 0, z: 0, width: 12, depth: 7)
+    second = create(:location, story: story, name: "The Pit", x: 0, y: 0, z: 0, width: 6, depth: 5)
+    connect(first, second, :indoor_connection)
+    game = create(:playthrough, story: story, current_location: second)
+    map = Story::Map.new(story, playthrough: game)
+
+    assert_equal [ first, second ], map.measured_plans.map(&:place)
+    assert map.measured_plans.all?(&:own_plane?)
+    assert_empty map.unplaced_nodes
+    assert_equal 1, map.edges.size, "the route still exists outside the planes"
+    rooms = map.measured_plans.flat_map { |plan| plan.storeys.sole.rooms }
+    assert_equal [ false, true ], rooms.map(&:here?)
+    assert_equal [ [ 0, 0 ], [ 0, 0 ] ], rooms.map { |room| [ room.x, room.y ] }
+    assert_empty map.measured_plans.flat_map { |plan| plan.storeys.sole.stairs }
+    assert_empty map.measured_plans.flat_map { |plan| plan.storeys.sole.doorways }
+  end
+
+  test "unplaced places retain their extents without a fabricated floor plan" do
+    story = create(:story)
+    unknown = create(:location, story: story, name: "The Town")
+    unopened = create(:location, :with_a_footprint, story: story, name: "The Shop")
+    house = create(:location, :with_a_footprint, story: story, name: "The House")
+    room = placed_room(story, house, name: "The Kitchen", x: 0)
+    map = Story::Map.new(story)
+
+    assert_equal [ house ], map.measured_plans.map(&:place)
+    assert_equal [ unknown, unopened, house ], map.unplaced_nodes.map(&:location)
+    assert_equal [ room ], map.measured_plans.sole.storeys.sole.rooms.map { |drawn| drawn.node.location }
+  end
+
+  test "all storeys share bounds including negative coordinates and outlying rooms" do
+    story = create(:story)
+    place = create(:location, :with_a_footprint, story: story, width: 12, depth: 8)
+    placed_room(story, place, name: "The West Room", x: -3, z: 0)
+    placed_room(story, place, name: "The Upper Room", x: 12, z: 1, width: 6)
+    plan = Story::Map.new(story).measured_plans.sole
+
+    assert_equal [ -3, 0, 21, 8 ], [ plan.origin_x, plan.origin_y, plan.plan_width, plan.plan_height ]
+    assert_equal 21 * Story::Map::PACE + 2 * Story::Map::MARGIN, plan.svg_width
+    assert_equal [ 15 * Story::Map::PACE, 0 ], plan.storeys.map { |floor| floor.rooms.sole.x }
+  end
+
+  test "an unreadable parentless box stays visible in the unplaced list" do
+    story = create(:story)
+    room = create(:location, story: story, x: 3, y: 0, z: 1, width: 6, depth: 5)
+    map = Story::Map.new(story)
+
+    assert_empty map.measured_plans
+    assert_equal [ room ], map.unplaced_nodes.map(&:location)
+  end
+
+  test "the party marker stays inside even a tiny room and its label is left to the key" do
+    story = create(:story)
+    room = create(:location, story: story, x: 0, y: 0, z: 0, width: 1, depth: 1)
+    drawn = Story::Map.new(story).measured_plans.sole.storeys.sole.rooms.sole
+
+    assert drawn.party_x.between?(drawn.x + 3, drawn.x + drawn.width - 3)
+    assert drawn.party_y.between?(drawn.y + 3, drawn.y + drawn.height - 3)
+    assert_not drawn.label_fits?
+  end
+
   private
 
   # A world of three places in a line, two of them walked into and the third a
@@ -344,9 +408,9 @@ class Story::MapTest < ActiveSupport::TestCase
     WorldSeed.parse(File.read(Rails.root.join("test/fixtures/files/a-world-with-an-interior.yml")))
   end
 
-  def table_counts
+  def table_snapshot
     ActiveRecord::Base.connection.tables.sort.to_h do |table|
-      [ table, ActiveRecord::Base.connection.select_all("SELECT COUNT(*) AS c FROM #{table}").first["c"] ]
+      [ table, ActiveRecord::Base.connection.select_all("SELECT * FROM #{ActiveRecord::Base.connection.quote_table_name(table)}").to_a ]
     end
   end
 end

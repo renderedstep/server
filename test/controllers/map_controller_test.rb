@@ -46,7 +46,9 @@ class MapControllerTest < ActionDispatch::IntegrationTest
     assert_select "svg.map-graph .nodes .place", 3
     assert_select "svg.map-graph rect.node.here", 0
     assert_match "nobody is playing this one", response.body
-    assert_match "worlds are, and what every", response.body
+    assert_match "No rooms have drawable positions yet", response.body
+    assert_select ".unplaced li", 3
+    assert_select ".routes li", 2
   end
 
   # THE CHECKED-IN INTERIOR, loaded from the one file in the repository that has
@@ -83,13 +85,16 @@ class MapControllerTest < ActionDispatch::IntegrationTest
     assert_match "The Harbour Road", response.body
     assert_match "storey 0", response.body
 
-    # AND EACH ROOM IS LABELLED WITH ITS OWN NAME, which is what a room gets
-    # when somebody writes it (`Location::RoomName`) and what it is called on
-    # the play page too. Truncated at 18 characters in the label and stated in
-    # full in the tooltip -- the same treatment `Location::Interior`'s
-    # placeholder already gets, since both run past it.
+    # Labels fit the room's own width. Full names and dimensions remain in
+    # the readable room key, including when a phone shrinks a large plan.
     assert_select "svg.map-plan text.label", text: "The Taproom"
     assert_select "svg.map-plan text.label", text: "The Back Room"
+    assert_select ".map-room-key strong", text: "The Back Room"
+    assert_select ".map-way-key li", text: /Door:.*The Taproom.*The Back Room/
+    assert_select "details.map-secondary:not([open]) svg.map-graph"
+    assert_operator response.body.index('id="measured"'), :<, response.body.index('id="graph"')
+    assert_select ".measured-plans .interior", 1
+    assert_select ".unplaced strong", text: "The Harbour Road"
   end
 
   # A TOWN'S STREETS ARE DRAWN IN ITS PLANE, and each building fronting one as
@@ -146,6 +151,63 @@ class MapControllerTest < ActionDispatch::IntegrationTest
     assert_select "svg.map-plan text.stair", text: /↓/
     assert_no_match "&amp;uarr;", response.body
     assert_match "storey 1", response.body
+  end
+
+  test "an own-plane room is measured and its unplaced neighbour is only a route" do
+    story = create(:story)
+    room = create(:location, story: story, name: "The Pit-Head", x: 0, y: 0, z: 0, width: 12, depth: 7)
+    far = create(:location, :stub, story: story, name: "The First Floor", width: 6, depth: 6)
+    create(:location_connection, location: room, connected_location: far, travel_method: "taking stairs")
+    game = create(:playthrough, story: story, current_location: room)
+
+    get playthrough_map_path(game)
+
+    assert_response :success
+    assert_select "svg.map-plan", 1
+    assert_select "svg.map-plan rect.room.here", 1
+    assert_select "svg.map-plan circle.party", 1
+    assert_select ".map-room-key .map-here", text: /You are here/
+    assert_select "svg.map-plan .door, svg.map-plan .stair", 0
+    assert_select ".unplaced strong", text: "The First Floor"
+    assert_select ".unplaced p", text: "6 × 6 paces; position not recorded"
+    assert_select ".routes li", 1
+    assert_select ".routes li", text: /taking stairs/
+    assert_match "its own plane", response.body
+  end
+
+  test "tiny rooms have a readable full name outside the SVG and no overflow-prone label" do
+    story = create(:story)
+    name = "A tiny room with an extraordinarily long name <script>alert(1)</script>"
+    room = create(:location, story: story, name: name, x: 0, y: 0, z: 0, width: 1, depth: 1)
+    game = create(:playthrough, story: story, current_location: room)
+
+    get playthrough_map_path(game)
+
+    assert_response :success
+    assert_select ".map-room-key strong", text: name
+    assert_select "svg.map-plan text.label", 0
+    assert_select "svg.map-plan circle.party", 1
+    assert_select "script", 0
+    assert_select ".map-room-key span", text: "1 × 1 paces"
+  end
+
+  test "climbing between floors is kept as a route, not relabelled as stairs" do
+    story = create(:story)
+    place = create(:location, :with_a_footprint, story: story)
+    rooms = [ 0, 1 ].map do |z|
+      create(:location, story: story, name: "Floor #{z}", parent_location: place, x: 0, y: 0, z: z, width: 6, depth: 5)
+    end
+    create(:location_connection, location: rooms.first, connected_location: rooms.last, travel_method: "climbing")
+
+    get story_map_path(story)
+
+    assert_response :success
+    assert_select "svg.map-plan", 2
+    viewports = css_select("svg.map-plan").map { |svg| svg["viewBox"] }
+    assert_equal 1, viewports.uniq.size
+    assert_select "svg.map-plan text.stair", 0
+    assert_select ".routes li", text: /climbing/
+    assert_select "svg.map-plan circle.party", 0
   end
 
   # THE GATE IS ON THE ENDPOINT and not only on the link that reaches it, which

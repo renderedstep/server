@@ -1,112 +1,113 @@
-<%# ONE PLACE'S INSIDE, TO SCALE. `Story::Map::PACE` pixels to the pace, and
-    every rectangle on it came off a `Location::Box` -- no geometry is worked
-    out here.
+<%# ONE FLOOR-PLAN RENDERER, for the map and the realization lab. The contract
+    is Story::Map::Interior, not Location: rooms and their state come through
+    the value objects, so stored lab draws use this exact markup too.
 
-    THE CONTRACT IS `Story::Map::Interior` AND NOTHING NARROWER, which is what
-    makes this the ONE floor-plan renderer in the app. Nothing below reaches
-    through a room to a `Location` row: a room is asked `#stub?`, `#here?`,
-    `#dangerous?` and `#hazardous?` directly, so `Lab::Realization::Plan` can
-    build the same values out of a stored bench row -- a building whose world was
-    rolled back and whose rows are gone -- and get this drawing. A second
-    renderer for the lab is exactly what this repository refuses.
-
-    ONE PLAN PER STOREY, HIGHEST FIRST, which is ruling 3 of 2026-09-06 drawn:
-    each floor is its own plane, so there is nothing vertical to picture and a
-    stair is a mark rather than a shape. Every storey of one place is drawn in
-    the SAME viewport, because floors are kept aligned -- a stairwell at (x, y)
-    on one storey is at (x, y) on the next, and two plans of one building are
-    meant to be read one against the other.
-
-    Y GROWS DOWNWARD on the page, as it does in every SVG. The parent's plane
-    has no compass on it, so this is a choice about drawing and not a claim
-    about the world. %>
-<div class="interior">
-  <h3><%= interior.name %> &mdash; the inside</h3>
+    A place's storeys share a viewport and equal-width panels. SVG scales both
+    axes together, keeping room proportions, wall adjacency and floors aligned
+    even on a phone. Independent rooms use the same renderer in their own plane.
+    The room key keeps full names and measurements readable when a large plan
+    must shrink; it is not necessary to hover or read tiny text to use the map. %>
+<article class="interior">
+  <h3><%= interior.name %> &mdash; <%= interior.own_plane? ? "its own plane" : "the inside" %></h3>
   <p class="note">
-    <% if interior.footprint? %>
-      a footprint of <%= interior.footprint.first %> by <%= interior.footprint.last %> paces,
+    <% if interior.own_plane? %>
+      A separate local plane; its position relative to other places is not recorded.
+    <% elsif interior.footprint? %>
+      A footprint of <%= interior.footprint.first %> by <%= interior.footprint.last %> paces,
       with rooms on <%= pluralize(interior.storeys.size, "storey") %>.
+      All storeys below use the same scale and origin.
     <% else %>
-      <span class="warn">no footprint recorded</span> &mdash; the rooms below have positions
-      with no plane to read them in, which <code>rake game:doctor</code> reports.
+      <span class="warn">No footprint recorded</span> &mdash; these rooms have positions
+      but no parent extent to check them against; <code>rake game:doctor</code> reports this.
     <% end %>
-    One pace is <%= Location::Box::METRES_PER_PACE %> m.
+    One pace is about <%= Location::Box::METRES_PER_PACE %> m.
   </p>
 
   <% if interior.storeys.empty? %>
-    <p class="absent">(nothing has been placed inside it yet)</p>
+    <p class="absent">Nothing has been placed inside it yet.</p>
   <% end %>
 
-  <% interior.storeys.each do |storey| %>
-    <p class="note">storey <%= storey.z %> &mdash; <%= storey.rooms.size %> <%= "room".pluralize(storey.rooms.size) %></p>
-    <div class="scroll">
-      <svg class="map-plan" viewBox="<%= -Story::Map::MARGIN %> <%= -Story::Map::MARGIN %> <%= (interior.plan_width * Story::Map::PACE) + (2 * Story::Map::MARGIN) %> <%= (interior.plan_height * Story::Map::PACE) + (2 * Story::Map::MARGIN) %>"
-           width="<%= (interior.plan_width * Story::Map::PACE) + (2 * Story::Map::MARGIN) %>"
-           height="<%= (interior.plan_height * Story::Map::PACE) + (2 * Story::Map::MARGIN) %>"
-           role="img" aria-label="floor plan of <%= interior.name %>, storey <%= storey.z %>"
-           xmlns="http://www.w3.org/2000/svg">
+  <div class="map-storeys">
+    <% interior.storeys.each do |storey| %>
+      <section class="map-storey">
+        <h4>storey <%= storey.z %><%= " — ground" if storey.z.zero? %></h4>
+        <svg class="map-plan" viewBox="<%= -Story::Map::MARGIN %> <%= -Story::Map::MARGIN %> <%= interior.svg_width %> <%= interior.svg_height %>"
+             width="<%= interior.svg_width %>" height="<%= interior.svg_height %>"
+             role="img" aria-label="floor plan of <%= interior.name %>, storey <%= storey.z %>"
+             xmlns="http://www.w3.org/2000/svg">
+          <% if interior.footprint? %>
+            <rect class="footprint" x="<%= -interior.origin_x * Story::Map::PACE %>" y="<%= -interior.origin_y * Story::Map::PACE %>"
+                  width="<%= interior.footprint.first * Story::Map::PACE %>" height="<%= interior.footprint.last * Story::Map::PACE %>">
+              <title><%= interior.name %>: <%= interior.footprint.first %> by <%= interior.footprint.last %> paces</title>
+            </rect>
+          <% end %>
 
-        <%# THE PLANE THE ROOMS ARE READ IN. Drawn only when the place actually
-            carries a footprint: a dashed rectangle nobody stands in. %>
-        <% if interior.footprint? %>
-          <rect class="footprint" x="<%= -interior.origin_x * Story::Map::PACE %>" y="<%= -interior.origin_y * Story::Map::PACE %>"
-                width="<%= interior.footprint.first * Story::Map::PACE %>" height="<%= interior.footprint.last * Story::Map::PACE %>">
-            <title><%= interior.name %>: <%= interior.footprint.first %> by <%= interior.footprint.last %> paces</title>
-          </rect>
-        <% end %>
+          <% storey.rooms.each do |room| %>
+            <rect class="room<%= " stub" if room.stub? %><%= " here" if room.here? %><%= " dangerous" if room.dangerous? %><%= " hazardous" if room.hazardous? %>"
+                  x="<%= room.x %>" y="<%= room.y %>" width="<%= room.width %>" height="<%= room.height %>">
+              <title><%= room.reading %></title>
+            </rect>
+            <% if room.here? %>
+              <circle class="party" cx="<%= room.party_x %>" cy="<%= room.party_y %>" r="3">
+                <title>You are here: <%= room.name %></title>
+              </circle>
+            <% end %>
+            <% if room.label_fits? %>
+              <text class="label" x="<%= room.centre_x %>" y="<%= room.centre_y %>" text-anchor="middle">
+                <%= map_room_label(room) %>
+              </text>
+              <text class="measure" x="<%= room.centre_x %>" y="<%= room.centre_y + 13 %>" text-anchor="middle">
+                <%= room.box.width %>&times;<%= room.box.depth %><%= " !" if room.hazardous? %>
+              </text>
+            <% end %>
+          <% end %>
 
-        <% storey.rooms.each do |room| %>
-          <%# DANGER AND HAZARD ARE MARKED ON THE ROOM ITSELF. A hazardous
-              room costs hit points to stand in (`Playthrough::Hazards`) and a
-              dangerous one is where the cast turns monstrous -- both are on the
-              row and neither was visible on this drawing, which is the fault
-              this page exists to stop. %>
-          <rect class="room<%= " stub" if room.stub? %><%= " here" if room.here? %><%= " dangerous" if room.dangerous? %><%= " hazardous" if room.hazardous? %>"
-                x="<%= room.x %>" y="<%= room.y %>" width="<%= room.width %>" height="<%= room.height %>">
-            <title><%= room.reading %></title>
-          </rect>
-          <text class="label" x="<%= room.centre_x %>" y="<%= room.centre_y %>" text-anchor="middle">
-            <%= room.here? ? "> " : "" %><%= truncate(room.name, length: 18) %>
-          </text>
-          <text class="measure" x="<%= room.centre_x %>" y="<%= room.centre_y + 13 %>" text-anchor="middle">
-            <%= room.box.width %>&times;<%= room.box.depth %><%= " !" if room.hazardous? %>
-          </text>
-        <% end %>
+          <%# Only a recorded connection across a shared wall earns a door.
+              The gap is a midpoint convention, not a stored portal position. %>
+          <% storey.doorways.each do |door| %>
+            <line class="door-gap" x1="<%= door.x1 %>" y1="<%= door.y1 %>" x2="<%= door.x2 %>" y2="<%= door.y2 %>" />
+            <line class="door" x1="<%= door.x1 %>" y1="<%= door.y1 %>" x2="<%= door.x2 %>" y2="<%= door.y2 %>">
+              <title><%= door.reading %></title>
+            </line>
+          <% end %>
 
-        <%# A DOOR IS DRAWN WHERE TWO CONNECTED ROOMS SHARE A WALL. Two rooms
-            the table connects that do NOT touch get no door here, and the edge
-            on the graph above is where that shows up. %>
-        <% storey.doorways.each do |door| %>
-          <line class="door" x1="<%= door.x1 %>" y1="<%= door.y1 %>" x2="<%= door.x2 %>" y2="<%= door.y2 %>">
-            <title><%= door.reading %></title>
-          </line>
-        <% end %>
+          <% storey.frontages.each do |frontage| %>
+            <line class="frontage" x1="<%= frontage.x1 %>" y1="<%= frontage.y1 %>" x2="<%= frontage.x2 %>" y2="<%= frontage.y2 %>">
+              <title><%= frontage.reading %></title>
+            </line>
+            <text class="frontage-name" x="<%= frontage.label_x %>" y="<%= frontage.label_y %>" text-anchor="<%= frontage.anchor %>">
+              <%= truncate(frontage.name, length: 20) %>
+              <title><%= frontage.reading %></title>
+            </text>
+          <% end %>
 
-        <%# A BUILDING FRONTING A TOWN'S STREET, on the side its street's
-            writer was told: a bar where it stands, and its name inside the
-            street beside it. A town's buildings have no box of their own, so
-            the bar says where, never how big. %>
-        <% storey.frontages.each do |frontage| %>
-          <line class="frontage" x1="<%= frontage.x1 %>" y1="<%= frontage.y1 %>" x2="<%= frontage.x2 %>" y2="<%= frontage.y2 %>">
-            <title><%= frontage.reading %></title>
-          </line>
-          <text class="frontage-name" x="<%= frontage.label_x %>" y="<%= frontage.label_y %>" text-anchor="<%= frontage.anchor %>">
-            <%= truncate(frontage.name, length: 20) %>
-            <title><%= frontage.reading %></title>
-          </text>
+          <% storey.stairs.each do |stair| %>
+            <text class="stair" x="<%= stair.x %>" y="<%= stair.y - 12 %>" text-anchor="middle">
+              <%= stair.up ? "↑" : "↓" %>&#8801;
+              <title><%= stair.reading %></title>
+            </text>
+          <% end %>
+        </svg>
+        <ul class="map-room-key" aria-label="Rooms on storey <%= storey.z %>">
+          <% storey.rooms.each do |room| %>
+            <li>
+              <strong><%= room.name %></strong>
+              <% if room.here? %><span class="map-here">● You are here</span><% end %>
+              <span><%= room.box.width %> × <%= room.box.depth %> paces</span>
+              <% if room.stub? %><span>unwritten room</span><% end %>
+              <% if room.dangerous? %><span class="warn">dangerous</span><% end %>
+              <% if room.hazardous? %><span class="warn">hazardous</span><% end %>
+            </li>
+          <% end %>
+        </ul>
+        <% if storey.doorways.any? || storey.stairs.any? || storey.frontages.any? %>
+          <ul class="map-way-key" aria-label="Ways on storey <%= storey.z %>">
+            <% storey.doorways.each do |door| %><li>Door: <%= door.reading %></li><% end %>
+            <% storey.stairs.each do |stair| %><li><%= stair.reading %></li><% end %>
+            <% storey.frontages.each do |frontage| %><li><%= frontage.reading %></li><% end %>
+          </ul>
         <% end %>
-
-        <% storey.stairs.each do |stair| %>
-          <text class="stair" x="<%= stair.x %>" y="<%= stair.y - 12 %>" text-anchor="middle">
-            <%# The arrow is the CHARACTER and not the entity. It is printed
-                rather than written into the markup, and a printed entity is
-                escaped and drawn as its own source -- which is what this line
-                did until somebody looked at it in a browser. %>
-            <%= stair.up ? "↑" : "↓" %>&#8801;
-            <title><%= stair.reading %></title>
-          </text>
-        <% end %>
-      </svg>
-    </div>
-  <% end %>
-</div>
+      </section>
+    <% end %>
+  </div>
+</article>

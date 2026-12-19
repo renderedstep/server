@@ -1,6 +1,8 @@
-# THE WORLD GRAPH, DRAWN. Every place a story has named, every doorway between
-# two of them, and -- where a place has an inside -- its rooms laid out to scale
-# on the storey they stand on.
+# THE WORLD, MEASURED FIRST. Rooms are drawn at their recorded positions and
+# extents, one local plane at a time. An independent room gets its own plan;
+# a building's storeys share one viewport and scale. Places without a position
+# stay in a list, and connections between planes are routes, never invented
+# geography. The hop graph remains a secondary diagnostic view.
 #
 # WHY IT EXISTS: *"coordinates come before pictures"*. Slice 1 gave a place a
 # footprint and a room a box (`Location::Box`), and the moment there are numbers
@@ -18,7 +20,7 @@
 # playthrough: looking at a world must not move it. `test/models/story/map_test.rb`
 # pins that with a table-wide before/after snapshot.
 #
-# NO LAYOUT IS STORED, AND NO DIE IS THROWN. Where a node lands is a function of
+# NO GRAPH LAYOUT IS STORED, AND NO DIE IS THROWN. Where a node lands is a function of
 # the records alone -- a breadth-first walk out from where the party is standing,
 # in id order at every step -- so the same world draws the same picture in any
 # process, after any restart, for ever, and it needs neither a column to keep it
@@ -27,7 +29,7 @@
 # counts, a stored seed and a tolerance, and would still move a node when a
 # stub was born three rooms away.
 #
-# WHAT THE COLUMNS MEAN, and it is the one thing to read off the picture before
+# WHAT THE GRAPH'S COLUMNS MEAN, and it is the one thing to read off it before
 # anything else: a column is HOPS FROM WHERE YOU ARE STANDING. So the frontier
 # of a world is its right-hand edge, an exit nobody has taken is a dashed line,
 # and a world that has run out of anywhere to go has nothing past the column the
@@ -205,6 +207,9 @@ class Story::Map
     # it cannot land in different places.
     def centre_x = x + (width / 2.0)
     def centre_y = y + (height / 2.0)
+    def party_x = x + [ width / 2.0, 8 ].min
+    def party_y = y + [ height / 2.0, 8 ].min
+    def label_fits? = width >= 42 && height >= 40
 
     # WHAT A READER GETS ON HOVER, `Edge#reading`'s shape and its reason: SVG
     # draws a `<title>` as a tooltip with no JavaScript, so it is the one place
@@ -270,9 +275,16 @@ class Story::Map
   # (`location_with_a_box_and_no_parent` is its neighbour); this page draws it
   # rather than cropping it, because a fault nobody can see is the thing this
   # page exists to stop.
-  Interior = Data.define(:place, :footprint, :origin_x, :origin_y, :plan_width, :plan_height, :storeys) do
+  Interior = Data.define(:place, :footprint, :origin_x, :origin_y, :plan_width, :plan_height, :storeys, :own_plane) do
+    # The lab constructs the same value without a Location; its plans are
+    # interiors, while an independent room explicitly opts into its own plane.
+    def initialize(own_plane: false, **attributes) = super
+
     def name = place.name
     def footprint? = !footprint.nil?
+    def own_plane? = own_plane
+    def svg_width = plan_width * PACE + (2 * MARGIN)
+    def svg_height = plan_height * PACE + (2 * MARGIN)
   end
 
   # `playthrough` is optional: a story has a map whether or not anybody is
@@ -353,6 +365,25 @@ class Story::Map
   end
 
   def interiors? = interiors.any?
+
+  # ONLY PLANES WITH ROOMS. A footprint with no position or children belongs
+  # in the unplaced list, not in a picture that implies somebody laid it out.
+  # Independent rooms use the same value and partial as a building's inside;
+  # their origin is local, never a position relative to another place.
+  def measured_plans
+    @measured_plans ||= (interiors.reject { |plan| plan.storeys.empty? } +
+                        locations.select(&:own_plane?).map { |room| build_own_plane(room) })
+                       .sort_by { |plan| plan.place.id }
+  end
+
+  # A container may have measured rooms yet no position of its own (a house
+  # in a town, for example). Listing it here admits that missing relationship
+  # without throwing away the plan of its inside. Malformed/unreadable boxes
+  # are not silently lost either: only a room actually drawn is excluded.
+  def unplaced_nodes
+    drawn = measured_plans.flat_map { |plan| plan.storeys.flat_map { |storey| storey.rooms.map { |room| room.node.location.id } } }
+    nodes.reject { |node| drawn.include?(node.location.id) }
+  end
 
   private
 
@@ -530,6 +561,12 @@ class Story::Map
 
   # --- the floor plans ------------------------------------------------------
 
+  def build_own_plane(room)
+    Interior.new(place: room, footprint: [ room.width, room.depth ],
+                 origin_x: 0, origin_y: 0, plan_width: room.width, plan_height: room.depth,
+                 storeys: [ build_storey(room.z, [ room ], 0, 0) ], own_plane: true)
+  end
+
   def build_interior(place)
     rooms = children_of(place).select(&:placed?)
     footprint = place.interior? ? [ place.width, place.depth ] : nil
@@ -690,6 +727,7 @@ class Story::Map
   def stairs_from(rooms)
     rooms.flat_map do |room|
       parent_id = room.node.location.parent_location_id
+      next [] if parent_id.nil?
 
       stair_ends_from(room.node.location).filter_map do |far|
         next if far.parent_location_id != parent_id

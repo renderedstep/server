@@ -33,7 +33,7 @@
 # only on the link, because this app has no auth at all and an endpoint standing
 # behind a hidden link is an endpoint anybody with the link can read.
 class MapController < ApplicationController
-  layout "debug"
+  layout "map"
 
   before_action :require_debug_view
   before_action :load_world
