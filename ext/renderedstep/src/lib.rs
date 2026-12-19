@@ -72,6 +72,7 @@ fn init(ruby: &Ruby) -> Result<(), RubyError> {
     module.define_module_function("play", function!(play, 4))?;
     module.define_module_function("glance", function!(glance, 2))?;
     module.define_module_function("scaffold", function!(scaffold, 0))?;
+    module.define_module_function("sqlite_version", function!(sqlite_version, 0))?;
     module.define_module_function("data", function!(data, 0))?;
     module.define_module_function("request", function!(request, 3))?;
     module.define_module_function("read_line", function!(read_line, 5))?;
@@ -632,6 +633,57 @@ fn glance(database: String, playthrough: i64) -> Result<String, RubyError> {
 /// rendered against fixed placeholders, which the prompt version digests.
 fn scaffold() -> String {
     renderedstep_engine::prompt_version::scaffold()
+}
+
+/// THE SQLITE THE ENGINE CALLS IS THE SQLITE3 GEM'S. This library is also a
+/// SQLite loadable extension, and this is its entry point: the name SQLite
+/// derives from the file name `renderedstep_native.so`. `OneSqlite` loads
+/// it into a connection of the gem's (`Database#load_extension`) once the
+/// Ruby extension is required, and SQLite hands over the API table of the
+/// copy that loaded it. Every SQLite call the engine makes goes through that
+/// table (`rusqlite`'s `loadable_extension`), so the process holds one copy
+/// of SQLite and not two. Before the table is handed over the engine can
+/// call no SQLite at all: each call panics, and the panic is an error
+/// document like any other.
+///
+/// TWO COPIES LOSE THE DATABASE'S WRITE-AHEAD LOG. POSIX file locks belong
+/// to the process, so when one copy closed the database the other copy's
+/// locks on it went too; another process then took the log for unused and
+/// deleted it under the app's open connection (lib/one_sqlite.rb).
+///
+/// Registers nothing on the connection that loaded it, and refuses a SQLite
+/// older than the bindings this was built with.
+///
+/// # Safety
+///
+/// Called by SQLite with the connection, the error-message slot and the API
+/// table of the copy loading the extension, all valid for the call.
+#[no_mangle]
+pub unsafe extern "C" fn sqlite3_renderedstepnative_init(
+    db: *mut rusqlite::ffi::sqlite3,
+    error: *mut *mut std::ffi::c_char,
+    api: *mut rusqlite::ffi::sqlite3_api_routines,
+) -> std::ffi::c_int {
+    rusqlite::Connection::extension_init2(db, error, api, |_| Ok(false))
+}
+
+/// THE ENGINE'S `rusqlite` IS THIS CRATE'S, or this does not compile: the
+/// engine takes this crate's `Connection`. So `loadable_extension`, set on
+/// `rusqlite` in Cargo.toml, is set on the engine's, and the engine cannot
+/// move to another `rusqlite` and quietly compile its bundled SQLite back in.
+#[allow(dead_code)]
+fn engine_uses_this_rusqlite(conn: rusqlite::Connection) {
+    let _ = Engine::from_connection(conn);
+}
+
+/// `RenderedStep.sqlite_version`: the version of the SQLite the engine
+/// calls, or nil before one is handed over
+/// (`sqlite3_renderedstepnative_init`). `OneSqlite` compares it with the
+/// gem's.
+fn sqlite_version() -> Option<String> {
+    panic::catch_unwind(rusqlite::version)
+        .ok()
+        .map(str::to_string)
 }
 
 fn submitted(

@@ -19,6 +19,17 @@ serde_json = { version = "1", features = ["preserve_order"] }
 # engine:build` builds against exactly this; moving the pin is a change of
 # its own, with the parity gates run again (README, "The Rust engine").
 renderedstep-engine = { git = "https://github.com/renderedstep/engine", rev = "1766825892022833ecc1ca2a9836d764039cfe9a" }
+# WITHOUT A SQLITE OF ITS OWN. The engine's own `rusqlite`, with every SQLite
+# call made through the API table SQLite hands a loadable extension
+# (`loadable_extension`), which the sqlite3 gem's SQLite hands it
+# (lib/one_sqlite.rb): the Ruby process holds one SQLite and not two, and two
+# lose the database's write-ahead log. With `loadable_extension` the engine's
+# `bundled` compiles no SQLite either; it leaves only the bindings of the
+# version `rusqlite` bundles (`modern_sqlite`, named here too) rather than of
+# its oldest, so `serialize` is there. The gem's SQLite must be at least that
+# version, or the handover refuses it. `bin/rails engine:build` checks that
+# the library it built calls no SQLite until it is handed one.
+rusqlite = { version = "0.40.2", default-features = false, features = ["loadable_extension", "modern_sqlite"] }
 
 [profile.release]
 # A panic must unwind so the engine's own catch_unwind can turn it into an
