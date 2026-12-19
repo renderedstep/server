@@ -18,7 +18,7 @@ serde_json = { version = "1", features = ["preserve_order"] }
 # The engine, pinned to one commit of its public repository. `bin/rails
 # engine:build` builds against exactly this; moving the pin is a change of
 # its own, with the parity gates run again (README, "The Rust engine").
-renderedstep-engine = { git = "https://github.com/renderedstep/engine", rev = "dd78a5e10f3289af834446d160625b20de7aee16" }
+renderedstep-engine = { git = "https://github.com/renderedstep/engine", rev = "1766825892022833ecc1ca2a9836d764039cfe9a" }
 
 [profile.release]
 # A panic must unwind so the engine's own catch_unwind can turn it into an
