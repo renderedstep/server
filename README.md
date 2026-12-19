@@ -673,6 +673,13 @@ library does not name the pinned engine and crate (`Update::EngineStamp`), and
 the Dockerfile builds it in its build stage, so the image itself carries no
 toolchain.
 
+**The extension carries no SQLite of its own.** It calls the sqlite3 gem's,
+which the app hands it as a SQLite loadable extension's API table when it
+loads it, so the process holds one copy. Two copies in one process lost the
+server's write-ahead log to the next process that opened the database, so an
+extension that does not take the gem's SQLite is not loaded, and
+`engine:build` fails on one (`lib/one_sqlite.rb`).
+
 ```bash
 bin/rails engine:build          # cargo build --release --locked, then into ext/renderedstep/build/
 PORT=3142 bin/dev               # play; restart after a rebuild
