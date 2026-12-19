@@ -139,6 +139,10 @@ module Eval
     db/eval/arrival-seen-told-b-2026-12-19/README.md
     db/eval/arrival-shout-told-b-2026-12-19/arrival.json
     db/eval/arrival-shout-told-b-2026-12-19/README.md
+    db/eval/arrival-seen-walkin-2026-12-19/arrival.json
+    db/eval/arrival-seen-walkin-2026-12-19/README.md
+    db/eval/arrival-seen-walkin-before-2026-12-19/arrival.json
+    db/eval/arrival-seen-walkin-before-2026-12-19/README.md
     lib/eval/prompt/shout.rb
     lib/eval/prompt/shout/stage.rb
     lib/eval/prompt/shout/bench.rb
