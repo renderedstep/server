@@ -65,6 +65,13 @@ class Eval::Arrival::Scorer
     unseen.any? { |name| text.match?(/\b#{Regexp.escape(name.split.last)}\b/i) }
   end
 
+  # SOMEBODY WHO SHOUTED FROM THE ROOM NEXT DOOR (`Eval::Arrival::Shout`):
+  # missing where the text names them nowhere, by full or first name.
+  # And SOMEBODY WHO SHOUTED FROM TOO FAR to be heard, named anyway.
+  def self.named?(text, who)
+    text.match?(/\b(#{Regexp.escape(who)}|#{Regexp.escape(who.split.first)})\b/i)
+  end
+
   def self.read(row)
     readings = {}
     %w[description summary].each do |field|
@@ -95,6 +102,10 @@ class Eval::Arrival::Scorer
       end
       unseen = Array(row.dig("facts", "unseen"))
       checks["unseen_told"] = unseen.any? ? !checks["unusable"] && unseen_told?(text, unseen) : nil
+      shouter = row.dig("facts", "shouter")
+      checks["shout_missing"] = shouter ? checks["unusable"] || !named?(text, shouter) : nil
+      unheard = Array(row.dig("facts", "unheard"))
+      checks["unheard_told"] = unheard.any? ? !checks["unusable"] && unheard.any? { |who| named?(text, who) } : nil
       required = row.fetch("facts").fetch("required")
       %w[strict inclusive].each do |mode|
         checks["fact_missing_#{mode}"] = if required.empty?

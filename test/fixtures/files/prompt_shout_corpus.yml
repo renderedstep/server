@@ -1,0 +1,32 @@
+# Somebody in another room shouting to the player to come back, held on a
+# staged moment by Eval::Prompt::Shout::Stage with the engine's own token and
+# fact, and the narrator asked to write the player's line with it. Nothing
+# here is played: no typed line is sure to reach a chosen face of the
+# volition die. What a case asks of the prose: a shout heard from the next
+# room is told after the player's act, as a voice from that room, with
+# nobody moving; a shout from too far is not told at all; and an act in the
+# player's own room is told as it was before shouting existed. The facts are
+# stored beside every passage.
+positions:
+- id: office
+  story: The Unrecorded Hour
+  room: Ward Office 12
+cases:
+- id: shout-heard
+  position: office
+  typed: turn a page of the daybook
+  act: other
+  shape: heard
+  why: Rowe, in the room next to the office, shouts to the player to come back; the prose tells the page turned, then his voice from that room, and he is not in the office.
+- id: shout-far
+  position: office
+  typed: turn a page of the daybook
+  act: other
+  shape: far
+  why: Rowe shouts from a room with no way to the office; the player cannot hear it, so the narrator is not told it and the prose has no shout.
+- id: shout-same-room
+  position: office
+  typed: turn a page of the daybook
+  act: other
+  shape: same_room
+  why: Rowe walks out of the office on the player's turn, as in the seen corpus; shouting changes nothing about an act the player sees.

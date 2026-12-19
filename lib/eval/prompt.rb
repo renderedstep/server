@@ -106,9 +106,15 @@ module Eval::Prompt
   # it after the typed line. Only a pending moment reaches one on a chosen
   # face of the die. See `Eval::Prompt::Seen`.
   SEEN_CORPUS = Rails.root.join("test/fixtures/files/prompt_seen_corpus.yml")
+  # SOMEBODY IN ANOTHER ROOM SHOUTING TO THE PLAYER TO COME BACK, a tenth
+  # file: the engine tells it after the typed line where the player hears it
+  # (the next room, through an open way) and nowhere where they do not. See
+  # `Eval::Prompt::Shout`.
+  SHOUT_CORPUS = Rails.root.join("test/fixtures/files/prompt_shout_corpus.yml")
   CORPORA ={ "main" => CORPUS, "ending" => ENDING_CORPUS, "branches" => BRANCHES_CORPUS,
               "speech" => SPEECH_CORPUS, "parts" => PARTS_CORPUS, "reaction" => REACTION_CORPUS,
-              "look" => LOOK_CORPUS, "kin" => KIN_CORPUS, "seen" => SEEN_CORPUS }.freeze
+              "look" => LOOK_CORPUS, "kin" => KIN_CORPUS, "seen" => SEEN_CORPUS,
+              "shout" => SHOUT_CORPUS }.freeze
 
   # WHERE A STAGED WORLD IS READ FROM, IN ORDER, and the second root is what
   # makes an ending case possible at all.

@@ -124,6 +124,22 @@ module Eval
     db/eval/prompt-speech-2026-12-18-seen/prompt.json
     db/eval/prompt-speech-2026-12-18-seen/receipts.json
     db/eval/prompt-speech-2026-12-18-seen/README.md
+    lib/eval/arrival/shout.rb
+    lib/eval/arrival/shout/stage.rb
+    test/fixtures/files/arrival_shout_corpus.json
+    test/lib/eval/arrival/shout_stage_test.rb
+    test/lib/eval/arrival/shout_kept_set_test.rb
+    db/eval/arrival-shout-after-2026-12-18/arrival.json
+    db/eval/arrival-shout-after-2026-12-18/README.md
+    lib/eval/prompt/shout.rb
+    lib/eval/prompt/shout/stage.rb
+    lib/eval/prompt/shout/bench.rb
+    test/fixtures/files/prompt_shout_corpus.yml
+    test/lib/eval/prompt/shout_stage_test.rb
+    test/lib/eval/prompt/shout_kept_set_test.rb
+    db/eval/prompt-shout-2026-12-18/prompt.json
+    db/eval/prompt-shout-2026-12-18/receipts.json
+    db/eval/prompt-shout-2026-12-18/README.md
     lib/tasks/arrival.rake
     test/fixtures/files/arrival_corpus.json
     test/fixtures/files/arrival_reactions_corpus.json

@@ -18,7 +18,8 @@ module Eval
     module Baseline
       SHAPES = [
         [ /\AStay where you are/, "wait" ], [ /\AStay in .* when the player leaves/, "stop_following" ],
-        [ /\AWalk out of/, "move" ], [ /\APick up/, "take" ], [ /\AGive/, "give" ], [ /\AAccompany/, "follow" ]
+        [ /\AWalk out of/, "move" ], [ /\APick up/, "take" ], [ /\AGive/, "give" ], [ /\AAccompany/, "follow" ],
+        [ /\AShout to/, "shout" ]
       ].freeze
       SPEECH_SHAPES = [
         [ /\ASay nothing\./, "silent" ], [ /\AGreet/, "greet" ], [ /\AWarn/, "warn" ], [ /\AAsk/, "ask" ],
