@@ -1,7 +1,19 @@
-# The two strings the map draws on a node, and nothing else -- the picture's
-# coordinates all come off `Story::Map`, so what is left for a helper is
-# wording.
+# Labels for the measured plans and graph. Coordinates all come off
+# `Story::Map`; the helper only fits words to the space the drawing gives them.
 module MapHelper
+  # HTML labels sit over the SVG in the same room bounds, but their font size
+  # does not shrink with the drawing. Only numeric percentages reach this style.
+  def map_room_label_style(interior, room)
+    interior.label_bounds(room).map { |edge, percent| "#{edge}: #{percent}%" }.join("; ")
+  end
+
+  def map_placement_reading(node)
+    return "Recorded box has no drawable local plane" if node.box
+    return "#{node.location.width} × #{node.location.depth} paces; position not recorded" if node.interior?
+
+    "No complete position or footprint recorded"
+  end
+
   # WHAT A NODE SAYS ABOUT ITSELF UNDER ITS NAME, as marks rather than as
   # sentences, because the line is `Story::Map::NODE_WIDTH` wide. A zero says
   # nothing and is left off -- most rooms in most worlds have nobody in them and

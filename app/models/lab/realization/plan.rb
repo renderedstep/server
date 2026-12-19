@@ -186,7 +186,7 @@ class Lab::Realization::Plan
         other = by_index[far]
         next if other.nil? || other["storey"].to_i == z
 
-        Story::Map::Stair.new(x: room.centre_x, y: room.centre_y,
+        Story::Map::Stair.new(x: room.centre_x, y: room.stair_y,
                               up: other["storey"].to_i > z,
                               reading: "stairs to #{other["name"]}, storey #{other["storey"]}")
       end

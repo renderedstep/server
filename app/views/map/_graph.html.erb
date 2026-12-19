@@ -9,8 +9,8 @@
 
     THE STYLES ARE IN `map/_styles`, RENDERED ONCE BY THE PAGE, because a page
     with several plans on it would otherwise carry the same rules once per
-    drawing. Every colour in them is already in `layouts/debug.html.erb` -- no
-    new colours. %>
+    drawing. The graph retains its diagnostic palette on a dark panel, separate
+    from the measured plans. %>
 <div class="scroll">
   <svg class="map-graph" viewBox="0 0 <%= map.width %> <%= map.height %>"
        width="<%= map.width %>" height="<%= map.height %>"

@@ -5,11 +5,9 @@
     every selector is prefixed with the drawing it belongs to because a
     `<style>` in an HTML document is global however deeply it is nested.
 
-    NO NEW COLOURS. Every value below is already in `layouts/debug.html.erb`,
-    which is the stylesheet this page is rendered inside, and it means there what
-    it means here: teal for something the app has written, amber for the thing
-    to look at, dusty brown for a stub, red for a warning, violet for a fault in
-    the records. %>
+    The measured plans are self-contained light panels, in both the map and
+    the dark lab. The secondary graph keeps its diagnostic palette on a dark
+    panel. Nothing here restyles the surrounding lab or the play page. %>
 <style>
   .map-graph { font: 11px ui-monospace, "DejaVu Sans Mono", monospace; }
   .map-graph .edge { stroke: #33393f; stroke-width: 1; fill: none; }
@@ -26,24 +24,49 @@
   .map-graph .count { fill: #6b737b; }
   .map-graph .warn { fill: #d88f7f; }
 
-  .map-plan { font: 11px ui-monospace, "DejaVu Sans Mono", monospace; }
-  .map-plan .footprint { fill: #08090b; stroke: #33393f; stroke-dasharray: 3 3; }
-  .map-plan .room { fill: #12151a; stroke: #2f5a50; }
-  .map-plan .room.stub { fill: #0d0f12; stroke: #4a3f2e; stroke-dasharray: 4 3; }
-  .map-plan .room.here { stroke: #d8c07f; stroke-width: 2; }
-  /* A ROOM THAT COSTS SOMETHING TO BE IN, and both marks are the layout's own
-     reds: the muted one it gives a `bad` verdict's border for a dangerous room,
-     the bright warn one the graph already gives a hazardous edge for a hazard.
-     Hazard wins where a room is both, which is the right way round -- a hazard
-     is a toll every crossing pays and danger is only an odds. */
-  .map-plan .room.dangerous { stroke: #5c332e; stroke-width: 2; }
-  .map-plan .room.hazardous { stroke: #d88f7f; stroke-width: 2; }
-  .map-plan .door { stroke: #d8c07f; stroke-width: 3; }
-  .map-plan .stair { fill: #b79ad8; }
-  /* A BUILDING ON A TOWN'S STREET: teal, something the app has written, since
-     the engine stood it there. */
-  .map-plan .frontage { stroke: #2f5a50; stroke-width: 5; }
-  .map-plan .frontage-name { fill: #6b737b; font-size: 10px; }
-  .map-plan .label { fill: #cfd3d8; }
-  .map-plan .measure { fill: #6b737b; }
+  .interior { min-width: 0; padding: 1.25rem; border: 1px solid #cbd5cf; background: #fff; color: #243937; overflow-wrap: anywhere; }
+  .interior h3 { color: #243937; font: 600 1.05rem/1.4 system-ui, sans-serif; letter-spacing: normal; text-transform: none; margin: 0 0 .5rem; }
+  .interior .note { color: #526360; font: .85rem/1.5 system-ui, sans-serif; }
+  .interior .warn { color: #9b3e29; }
+  .interior .absent { color: #526360; }
+  .map-storeys { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.25rem; }
+  .map-storey { min-width: 0; }
+  .map-storey h4 { margin: .75rem 0; color: #14756b; font: 600 .75rem/1.5 system-ui, sans-serif; letter-spacing: .08em; }
+  .map-plan { display: block; width: 100%; height: auto; font: 11px system-ui, sans-serif; }
+  .map-plan .footprint { fill: #fff; stroke: #889a92; stroke-dasharray: 3 3; }
+  .map-plan .room { fill: #edf3ee; stroke: #243937; stroke-width: 1.5; }
+  .map-plan .room.stub { fill: #f4f3ed; stroke: #746247; stroke-dasharray: 4 3; }
+  .map-plan .room.here { fill: #d5e8df; }
+  .map-plan .room.dangerous { stroke: #9b3e29; stroke-width: 2; }
+  .map-plan .room.hazardous { stroke: #9b3e29; stroke-width: 3; }
+  .map-plan .party { fill: #14756b; stroke: #fff; stroke-width: 1; }
+  .map-plan .door-gap { stroke: #fff; stroke-width: 5; }
+  .map-plan .door { stroke: #926722; stroke-width: 2; }
+  .map-plan .stair { fill: #755297; }
+  .map-plan .frontage { stroke: #14756b; stroke-width: 4; }
+  .map-plan .frontage-name { fill: #526360; font-size: 10px; }
+  /* Text is HTML over the SVG's room bounds: screen-pixel fonts, not scaled
+     SVG units. Ordinary names wrap; only cramped rooms clamp to two lines.
+     No JavaScript is needed, and pointer events still reach the SVG titles. */
+  .map-drawing { position: relative; }
+  .map-room-label { position: absolute; box-sizing: border-box; container-type: size; display: grid; place-items: center; padding: 6px; overflow: hidden; pointer-events: none; }
+  .map-label-text { max-width: 100%; max-height: 100%; overflow: hidden; text-align: center; }
+  .map-room-name { display: block; color: #243937; font: 16px/1.25 system-ui, sans-serif; overflow-wrap: anywhere; text-wrap: balance; }
+  .map-room-size { display: block; margin-top: 3px; color: #526360; font: 14px/1.25 system-ui, sans-serif; white-space: nowrap; }
+  @container (max-width: 8rem) or (max-height: 4rem) {
+    .map-room-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  }
+  @container (max-height: 3rem) {
+    .map-room-name { -webkit-line-clamp: 1; }
+    .map-room-size { display: none; }
+  }
+  @container (max-width: 3rem) or (max-height: 1.5rem) {
+    .map-label-text { display: none; }
+  }
+  .map-room-key, .map-way-key { list-style: none; margin: .75rem 0 0; padding: 0; font: .8rem/1.5 system-ui, sans-serif; }
+  .map-room-key li { padding: .5rem 0; border-top: 1px solid #cbd5cf; }
+  .map-room-key strong, .map-room-key span { display: block; }
+  .map-room-key span, .map-way-key { color: #526360; }
+  .map-room-key .map-here { color: #14756b; font-weight: 600; }
+  .map-way-key li { margin-top: .3rem; }
 </style>
