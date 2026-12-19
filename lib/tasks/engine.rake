@@ -62,9 +62,10 @@ end
 
 # THE RUST ENGINE, which plays every turn: see `Playthrough::RustEngine` and README.md ("The Rust engine").
 namespace :engine do
-  desc "Build the Rust engine's extension into ext/renderedstep/build/, which every turn is played through (needs a Rust toolchain). ENGINE_SOURCE=<checkout> builds against a local copy of the engine instead of the pinned commit"
+  desc "Build the Rust engine's extension into ext/renderedstep/build/, which every turn is played through (needs a Rust toolchain), and check that it takes the sqlite3 gem's SQLite. ENGINE_SOURCE=<checkout> builds against a local copy of the engine instead of the pinned commit"
   task :build do
-    crate = File.expand_path("../../ext/renderedstep", __dir__)
+    root = File.expand_path("../..", __dir__)
+    crate = File.join(root, "ext/renderedstep")
     arguments = %w[cargo build --release --locked]
     source = nil
     if ENV["ENGINE_SOURCE"].present?
@@ -86,7 +87,13 @@ namespace :engine do
     # the git range (`Update::EngineStamp`).
     require_relative "../update/engine_stamp" unless defined?(Update::EngineStamp)
     Update::EngineStamp.write!(crate, source: source)
-    puts "Built #{built}. Restart the app to play on it."
+    # ONE SQLITE: the app loads the extension only once it has taken the
+    # sqlite3 gem's SQLite (`OneSqlite`, lib/one_sqlite.rb); asked here of a
+    # new process, so a build the app would refuse fails now instead.
+    require_relative "../one_sqlite" unless defined?(OneSqlite)
+    refusal = OneSqlite.refusal_in_new_process(root, built.delete_suffix(File.extname(built)))
+    abort "Built #{built}, but the app would not load it: #{refusal}" if refusal
+    puts "Built #{built}, on the sqlite3 gem's SQLite. Restart the app to play on it."
   end
 
   desc "Run the engine's own golden-vector tests, the kept-set request equality among them, against this checkout's test/engine_vectors/, at the commit the extension is pinned to (or ENGINE_SOURCE=<checkout>). Offline; needs a Rust toolchain"

@@ -99,13 +99,18 @@ module Playthrough::RustEngine
     Thread.current[:turn_engine] = previous
   end
 
-  # The extension's module, or nil when it is not built or does not load --
-  # asked once per process, and the reason kept.
+  # The extension's module, or nil when it is not built, does not load, or
+  # does not take the sqlite3 gem's SQLite -- asked once per process, and the
+  # reason kept. The engine calls only the SQLite it is handed
+  # (`OneSqlite.hand_over!`), because two copies of SQLite in one process lose
+  # the server's write-ahead log to the next process that opens the database
+  # (lib/one_sqlite.rb).
   def self.extension
     return @extension if defined?(@extension)
 
     @extension = begin
       require EXTENSION
+      OneSqlite.hand_over!(::RenderedStep, "#{EXTENSION}.#{RbConfig::CONFIG.fetch("DLEXT")}")
       ::RenderedStep
     rescue LoadError, StandardError => e
       @load_error = "#{e.class}: #{e.message}"
