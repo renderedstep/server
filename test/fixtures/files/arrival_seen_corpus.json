@@ -1,0 +1,6 @@
+{
+  "cases": [
+    {"id": "follow", "why": "Tobin, in the market with the player, walks into the counting house after them on the same turn; the arrival tells him coming in after the player, not already waiting there.", "acts": ["move"], "facts": []},
+    {"id": "unseen", "why": "Tobin, left behind in the market, picks up the tin lantern there as the player walks out; nobody in the counting house saw it, so the arrival does not tell it.", "acts": ["take"], "facts": []}
+  ]
+}

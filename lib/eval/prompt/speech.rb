@@ -2,7 +2,9 @@
 #
 # The engine throws a speech die before the paragraph (its
 # `data/playthrough/volition/speech.yml`), and the paragraph is told the fact
-# through the "Also on this turn" line it already has: greeted, warned,
+# after the player's typed line ("Then, recorded by the game, and to be told
+# after the player's act: ..."; until 2026-12-18 the context line "Also on
+# this turn ..."): greeted, warned,
 # asked for, demanded, told to leave, and "Nothing changed hands." / "Nobody
 # moved." where the act names a thing or a place. No narrator instruction
 # changed for it, so what this measures is whether the prose renders the fact
@@ -15,11 +17,12 @@
 # engine's own fact, and the narrator's request is the engine's, built from
 # the rows. Its own file, so neither `main` nor `branches` loses its kept set.
 module Eval::Prompt::Speech
-  # Bought with the narrator's fidelity wording ("Also on this turn ..."), on
-  # the shipped model, and judged against
-  # `prompt-speech-2026-12-14-fidelity-before` bought the same day;
-  # `prompt-speech-2026-10-29-dressed` stays as history.
-  BASELINE = "prompt-speech-2026-12-14-fidelity".freeze
+  # Bought with the speech told after the player's act ("Then, recorded by the
+  # game ..."), on the shipped model, and judged against
+  # `prompt-speech-2026-12-14-fidelity`, which told it in the context line;
+  # that set, its `-before` and `prompt-speech-2026-10-29-dressed` stay as
+  # history.
+  BASELINE = "prompt-speech-2026-12-18-seen".freeze
 
   def self.capture(corpus = Eval::Prompt.corpus("speech"))
     corpus.cases.sort_by(&:id).group_by(&:shape).transform_values do |cases|

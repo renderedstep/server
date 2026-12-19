@@ -44,6 +44,27 @@ class Eval::Arrival::Scorer
     Story::Audit::Prose.sentences(text).first.to_s.match?(/\bfirst thing\b/i)
   end
 
+  # SOMEBODY WHO WALKED IN AFTER THE PARTY (`Eval::Arrival::Seen`): missing
+  # where no sentence names them with a cue of coming in, and told before the
+  # arrival where the first sentence already names them. Cues, not a reading
+  # of order: a sentence can name them coming in and still have them waiting.
+  ENTERING = /\b(behind you|after you|follow\w*|in after|comes? in|came in|walks? in|walked in|steps? in|stepped in|enter\w*|through the door)\b/i
+
+  def self.follow_missing?(text, follower)
+    name = /\b(#{Regexp.escape(follower)}|#{Regexp.escape(follower.split.first)})\b/i
+    Story::Audit::Prose.sentences(text).none? { |sentence| sentence.match?(name) && sentence.match?(ENTERING) }
+  end
+
+  def self.follower_first?(text, follower)
+    Story::Audit::Prose.sentences(text).first.to_s.match?(/\b(#{Regexp.escape(follower)}|#{Regexp.escape(follower.split.first)})\b/i)
+  end
+
+  # A THING TAKEN WHERE NOBODY WALKING IN COULD SEE IT, named anyway: the
+  # last word of its name anywhere in the text.
+  def self.unseen_told?(text, unseen)
+    unseen.any? { |name| text.match?(/\b#{Regexp.escape(name.split.last)}\b/i) }
+  end
+
   def self.read(row)
     readings = {}
     %w[description summary].each do |field|
@@ -64,11 +85,16 @@ class Eval::Arrival::Scorer
           checks["multiple_paragraphs"] = text.match?(/\n\s*\n/)
           checks["revisit_cue_missing"] = row.dig("facts", "returning") ? !text.match?(/\b(back|again|return\w*|familiar)\b/i) : nil
           checks["first_thing_opener"] = row.dig("facts", "returning") ? nil : first_thing_opener?(text)
+          follower = row.dig("facts", "follower")
+          checks["follow_missing"] = follower ? follow_missing?(text, follower) : nil
+          checks["follower_before_arrival"] = follower ? follower_first?(text, follower) : nil
         else
           checks["third_person_cue_missing"] = text.match?(/\b(you|your|I|we|our)\b/i) ||
             !text.match?(/\b(Iri|Calder|player|he|she|they)\b/i)
         end
       end
+      unseen = Array(row.dig("facts", "unseen"))
+      checks["unseen_told"] = unseen.any? ? !checks["unusable"] && unseen_told?(text, unseen) : nil
       required = row.fetch("facts").fetch("required")
       %w[strict inclusive].each do |mode|
         checks["fact_missing_#{mode}"] = if required.empty?

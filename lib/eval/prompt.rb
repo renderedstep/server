@@ -101,9 +101,14 @@ module Eval::Prompt
   # Its baseline, judged against `prompt-kin-2026-12-18-before` bought the
   # same day on the engine before.
   KIN_BASELINE = "prompt-kin-2026-12-18".freeze
+  # SOMEBODY ELSE'S ACT ON THE PLAYER'S OWN TURN, which the player saw, a
+  # ninth file: the engine settles it before the narrator is asked and tells
+  # it after the typed line. Only a pending moment reaches one on a chosen
+  # face of the die. See `Eval::Prompt::Seen`.
+  SEEN_CORPUS = Rails.root.join("test/fixtures/files/prompt_seen_corpus.yml")
   CORPORA ={ "main" => CORPUS, "ending" => ENDING_CORPUS, "branches" => BRANCHES_CORPUS,
               "speech" => SPEECH_CORPUS, "parts" => PARTS_CORPUS, "reaction" => REACTION_CORPUS,
-              "look" => LOOK_CORPUS, "kin" => KIN_CORPUS }.freeze
+              "look" => LOOK_CORPUS, "kin" => KIN_CORPUS, "seen" => SEEN_CORPUS }.freeze
 
   # WHERE A STAGED WORLD IS READ FROM, IN ORDER, and the second root is what
   # makes an ending case possible at all.

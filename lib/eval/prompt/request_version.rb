@@ -54,6 +54,11 @@ module Eval::Prompt::RequestVersion
       # only a pending moment reaches (`Eval::Prompt::Reaction`).
       Eval::Prompt::Reaction.capture(corpus).transform_keys { |shape| designated.fetch(shape).id }
                             .transform_values { |row| row.fetch("request").symbolize_keys }
+    elsif corpus.path.to_s == Eval::Prompt::SEEN_CORPUS.to_s
+      # And what somebody else did on the player's turn, held the same way
+      # (`Eval::Prompt::Seen`).
+      Eval::Prompt::Seen.capture(corpus).transform_keys { |shape| designated.fetch(shape).id }
+                        .transform_values { |row| row.fetch("request").symbolize_keys }
     else
       bench = Eval::Prompt::Bench.new(corpus: corpus, io: nil)
       cases.to_h { |kase| [ kase.id, capture(bench, corpus, kase) ] }

@@ -2,9 +2,12 @@
 # Paid runs require an explicit scratch database and a persistent budget ledger.
 # CORPUS=reactions buys and digests the room reacting to the arrival
 # (`Eval::Arrival::Reactions`) instead of the arrival corpus, and CORPUS=parts
-# what could be broken off a fixed piece (`Eval::Arrival::Parts`).
+# what could be broken off a fixed piece (`Eval::Arrival::Parts`), and
+# CORPUS=seen what others did on the turn the party walked in
+# (`Eval::Arrival::Seen`).
 module ArrivalTasks
-  SUITES = { "main" => "Eval::Arrival", "reactions" => "Eval::Arrival::Reactions", "parts" => "Eval::Arrival::Parts" }.freeze
+  SUITES = { "main" => "Eval::Arrival", "reactions" => "Eval::Arrival::Reactions", "parts" => "Eval::Arrival::Parts",
+             "seen" => "Eval::Arrival::Seen" }.freeze
 
   def self.suite
     SUITES.fetch(ENV.fetch("CORPUS", "main")) { |name| abort "No arrival corpus #{name.inspect}. There is: #{SUITES.keys.join(", ")}" }
@@ -13,7 +16,7 @@ module ArrivalTasks
 end
 
 namespace :eval do
-  desc "Buy fixed arrival calls: SET=name CORPUS=main|reactions|parts EVAL_LIVE=1 EVAL_BUDGET_FILE=path DATABASE_URL=sqlite3:tmp/..."
+  desc "Buy fixed arrival calls: SET=name CORPUS=main|reactions|parts|seen EVAL_LIVE=1 EVAL_BUDGET_FILE=path DATABASE_URL=sqlite3:tmp/..."
   task arrival: :environment do
     suite = ArrivalTasks.suite
     estimate = suite.estimate(reps: Integer(ENV.fetch("REPS", Eval::Noise::MIN_RUNS)))

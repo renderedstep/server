@@ -1031,6 +1031,13 @@ fn built(kind: &str, records: &Records, args: &Value) -> Result<Value, String> {
                 .as_array()
                 .map(|rows| rows.iter().filter_map(Value::as_i64).collect())
                 .unwrap_or_default();
+            // The rows the others wrote on the same turn, before the arrival
+            // is asked for; it tells whoever of them walked in after the
+            // party, and nothing else: none unless a caller names them.
+            let settled: Vec<i64> = args["settled"]
+                .as_array()
+                .map(|rows| rows.iter().filter_map(Value::as_i64).collect())
+                .unwrap_or_default();
             // What has changed since the game last left the room, as a move
             // into it finds it before anybody there reacts; none where the
             // game kept no record of leaving it.
@@ -1046,7 +1053,7 @@ fn built(kind: &str, records: &Records, args: &Value) -> Result<Value, String> {
                 reactions: &reactions,
                 since: since.as_ref(),
             }
-            .request()
+            .request_after(&settled)
         }
         "room" => room_json(&room_of(records, int("playthrough")?)),
         other => return Err(format!("no request builder called {other}")),
