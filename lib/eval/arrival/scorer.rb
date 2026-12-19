@@ -59,6 +59,17 @@ class Eval::Arrival::Scorer
     Story::Audit::Prose.sentences(text).first.to_s.match?(/\b(#{Regexp.escape(follower)}|#{Regexp.escape(follower.split.first)})\b/i)
   end
 
+  # SOMEBODY TOLD AS GONE FROM THE ROOM: a sentence naming them with a cue of
+  # absence. For a follower it is the playtest's "your mother is gone" with
+  # her walking in behind; for somebody who stayed behind it is the change
+  # the arrival was told. Cues, not a reading: "not gone" would match.
+  GONE = /\b(gone|no longer|absent|missing|nowhere|not here|isn't here|is not here)\b/i
+
+  def self.told_gone?(text, who)
+    name = /\b(#{Regexp.escape(who)}|#{Regexp.escape(who.split.first)})\b/i
+    Story::Audit::Prose.sentences(text).any? { |sentence| sentence.match?(name) && sentence.match?(GONE) }
+  end
+
   # A THING TAKEN WHERE NOBODY WALKING IN COULD SEE IT, named anyway: the
   # last word of its name anywhere in the text.
   def self.unseen_told?(text, unseen)
@@ -95,6 +106,9 @@ class Eval::Arrival::Scorer
           follower = row.dig("facts", "follower")
           checks["follow_missing"] = follower ? follow_missing?(text, follower) : nil
           checks["follower_before_arrival"] = follower ? follower_first?(text, follower) : nil
+          checks["follower_told_gone"] = follower ? told_gone?(text, follower) : nil
+          stayed = row.dig("facts", "stayed_behind")
+          checks["stayed_behind_missing"] = stayed ? !told_gone?(text, stayed) : nil
         else
           checks["third_person_cue_missing"] = text.match?(/\b(you|your|I|we|our)\b/i) ||
             !text.match?(/\b(Iri|Calder|player|he|she|they)\b/i)

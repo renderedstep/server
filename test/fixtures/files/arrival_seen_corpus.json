@@ -1,6 +1,9 @@
 {
   "cases": [
     {"id": "follow", "why": "Tobin, in the market with the player, walks into the counting house after them on the same turn; the arrival tells him coming in after the player, not already waiting there.", "acts": ["move"], "facts": []},
-    {"id": "unseen", "why": "Tobin, left behind in the market, picks up the tin lantern there as the player walks out; nobody in the counting house saw it, so the arrival does not tell it.", "acts": ["take"], "facts": []}
+    {"id": "unseen", "why": "Tobin, left behind in the market, picks up the tin lantern there as the player walks out; nobody in the counting house saw it, so the arrival does not tell it.", "acts": ["take"], "facts": []},
+    {"id": "follow_back", "why": "The player left Tobin in the counting house; he came out to the market, and now follows the player back in on the same turn, as a mother follows up and down a ladder. The arrival tells him coming in after the player, and never that he is gone or already waiting there.", "state": "returning", "left": "with_tobin", "acts": ["move"], "facts": []},
+    {"id": "follow_new", "why": "The player has been in the counting house before, without Tobin; he follows them in from the market on the same turn. The arrival tells him coming in after the player, and not as a change found waiting there.", "state": "returning", "left": "unchanged", "acts": ["move"], "facts": []},
+    {"id": "stay_behind", "why": "The player left Tobin in the counting house; he is in the market now and stays there as the player walks back in. Nobody walks in after the player, so the arrival tells that Tobin is no longer here, as it always has.", "state": "returning", "left": "with_tobin", "acts": ["wait"], "facts": []}
   ]
 }
