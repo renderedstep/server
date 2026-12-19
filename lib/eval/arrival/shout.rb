@@ -14,12 +14,15 @@
 # arrival set moves.
 module Eval::Arrival::Shout
   CORPUS = Rails.root.join("test/fixtures/files/arrival_shout_corpus.json")
-  # Bought on the engine that lets somebody left behind shout. There is no
-  # before side: the engine before had no shout to stage, and the far case's
-  # request is the seen corpus's `unseen` one byte for byte. Answered by
-  # `Eval::Arrival::Budget::MODEL`; the set's `model` label is the arrival
-  # study's, as every arrival set's is.
-  BASELINE = Rails.root.join("db/eval/arrival-shout-after-2026-12-18")
+  # Bought on the engine whose rule on who is here names the block as its one
+  # exception and whose block asks for each line in the summary too, and
+  # judged against `arrival-shout-after-2026-12-18`, the engine that first let
+  # somebody left behind shout (which had no before side: the engine before
+  # it had no shout to stage). `arrival-shout-told-2026-12-19` is the
+  # exception sentence alone. The far case's request is the seen corpus's
+  # `unseen` one byte for byte. Answered by `Eval::Arrival::Budget::MODEL`;
+  # the sets' `model` label is the arrival study's, as every arrival set's is.
+  BASELINE = Rails.root.join("db/eval/arrival-shout-told-b-2026-12-19")
 
   def self.cases = JSON.parse(CORPUS.read).fetch("cases")
   def self.model = Eval::Arrival.model

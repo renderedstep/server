@@ -1,0 +1,1807 @@
+{
+  "model": "mistralai/mistral-medium-3.1",
+  "reps": 4,
+  "corpus_digest": "eb1f33edc9f041670ab48d4bcbcd35f8f3aaf8093b25a7cde5d84ae9eb36bb5b",
+  "recorded_at": "2026-12-19T16:07:06Z",
+  "estimate": {
+    "model": "mistralai/mistral-medium-3.1",
+    "cases": 2,
+    "reps": 4,
+    "calls": 8,
+    "input_per_case": 1112,
+    "output_per_case": 158,
+    "estimated_usd": 0.0060864,
+    "input_per_million": 0.4,
+    "output_per_million": 2.0
+  },
+  "rows": [
+    {
+      "id": "follow",
+      "rep": 1,
+      "facts": {
+        "room": "Counting House",
+        "moved": true,
+        "protagonist": [
+          "Iri Calder",
+          "Iri"
+        ],
+        "places": {
+          "Counting House": "Counting House",
+          "Market": "Market"
+        },
+        "exits": [
+          "Market"
+        ],
+        "present": [
+          "Maren Vosk",
+          "Tobin Reyes"
+        ],
+        "floor": [
+          "brass key"
+        ],
+        "carried": [],
+        "elsewhere": [
+          {
+            "name": "brass key",
+            "whereabouts": "Counting House",
+            "here": true
+          }
+        ],
+        "current": [
+          "You are unhurt.",
+          "Also here: Maren Vosk, Tobin Reyes. Nobody else is alive here.",
+          "Lying here: brass key.",
+          "You are carrying: nothing."
+        ],
+        "required": [],
+        "returning": false,
+        "settled": [
+          {
+            "who": "Tobin Reyes",
+            "chosen": "move",
+            "status": "applied",
+            "fact": "Tobin Reyes walked out of Market to Counting House and is no longer in Market."
+          }
+        ],
+        "follower": "Tobin Reyes",
+        "unseen": []
+      },
+      "requests": [
+        {
+          "system": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n",
+          "user": "## Universe Details\nphysics: Standard physics with magical exceptions allowing for spells and enchantments\ntechnology: Medieval level with magical enhancements\n\n## Story Details\ntitle: The Drowned Ledger\ngenre: mystery\nsummary: You are tracing a missing ship's account through the flooded counting house.\n\n## The Place\nname: Counting House\ndescription: Maren Vosk waits beside a brass key on the desk. Water laps at the lowest stair.\nlore: This counting house kept the harbour's manifests.\nways out: Market\n\n## Who Is Here\nIri Calder (Iri), Human -- the player, the one arriving\nMaren Vosk (Maren), Elf\nTobin Reyes (Tobin), Elf\n\n## Just Before This\nThe player has come from Market. You leave the market for the counting house.\n\n## Instructions\n- The player has never been here. This is the first time they have set\n  foot in it\n- Narrate discovery: what catches them on the way in, before they\n  have made sense of the rest\n- Address the player as \"you\", in the present tense\n- One paragraph. Do not re-describe the place item by item -- the\n  description above is already what is here, and your job is the moment\n  of coming into it\n- Anyone listed above is here; write them as already present, not as\n  arriving. Do not add a person who is not on that list. The one exception\n  is \"After You Come In\" below: tell each line of it as it says\n- Do not name a way out that is not on the list above\n- Respect the stated length of each field\n\n## Current State On Arrival\nThe place description is the world's original account. These current records\ntake precedence over its claims about people, items and wounds. Narrate the\nrecorded crossing result as part of this arrival.\nYou are unhurt.\nAlso here: Maren Vosk, Tobin Reyes. Nobody else is alive here.\nLying here: brass key.\nYou are carrying: nothing.\n\n## After You Come In\nRecorded by the game. Narrate each after your arrival, in the order given, and name each in the summary too: whoever walked in comes in after you.\nTobin Reyes walked out of Market to Counting House and is no longer in Market.\n",
+          "schema": {
+            "name": "Scene::Schema",
+            "description": null,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "What the player experiences as they arrive here, right now. Second person, present tense. One paragraph, 3 to 5 sentences.",
+                  "maxLength": 900
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What happened in this moment, for the game engine rather than the player. Third person. One sentence.",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "description",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "strict": true
+            }
+          },
+          "history": []
+        }
+      ],
+      "request_identity": {
+        "version": 1,
+        "digest": "3bf1438760a253d8"
+      },
+      "description": "The scent of damp parchment and saltwater greets you as you step inside, the air thick with the weight of unpaid debts. Water sloshes against the lowest stair, its surface rippling with the faint glow of enchanted ink. Maren Vosk stands beside a brass key on the desk, her sharp eyes tracking your arrival, while Tobin Reyes slips in behind you, silent as a shadow.",
+      "summary": "Iri Calder enters the Counting House, where Maren Vosk and Tobin Reyes are present, and Tobin Reyes arrives from Market.",
+      "error": null,
+      "calls": [
+        {
+          "purpose": "arrival",
+          "prompt": "## Universe Details\nphysics: Standard physics with magical exceptions allowing for spells and enchantments\ntechnology: Medieval level with magical enhancements\n\n## Story Details\ntitle: The Drowned Ledger\ngenre: mystery\nsummary: You are tracing a missing ship's account through the flooded counting house.\n\n## The Place\nname: Counting House\ndescription: Maren Vosk waits beside a brass key on the desk. Water laps at the lowest stair.\nlore: This counting house kept the harbour's manifests.\nways out: Market\n\n## Who Is Here\nIri Calder (Iri), Human -- the player, the one arriving\nMaren Vosk (Maren), Elf\nTobin Reyes (Tobin), Elf\n\n## Just Before This\nThe player has come from Market. You leave the market for the counting house.\n\n## Instructions\n- The player has never been here. This is the first time they have set\n  foot in it\n- Narrate discovery: what catches them on the way in, before they\n  have made sense of the rest\n- Address the player as \"you\", in the present tense\n- One paragraph. Do not re-describe the place item by item -- the\n  description above is already what is here, and your job is the moment\n  of coming into it\n- Anyone listed above is here; write them as already present, not as\n  arriving. Do not add a person who is not on that list. The one exception\n  is \"After You Come In\" below: tell each line of it as it says\n- Do not name a way out that is not on the list above\n- Respect the stated length of each field\n\n## Current State On Arrival\nThe place description is the world's original account. These current records\ntake precedence over its claims about people, items and wounds. Narrate the\nrecorded crossing result as part of this arrival.\nYou are unhurt.\nAlso here: Maren Vosk, Tobin Reyes. Nobody else is alive here.\nLying here: brass key.\nYou are carrying: nothing.\n\n## After You Come In\nRecorded by the game. Narrate each after your arrival, in the order given, and name each in the summary too: whoever walked in comes in after you.\nTobin Reyes walked out of Market to Counting House and is no longer in Market.\n",
+          "instructions": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n",
+          "schema": {
+            "name": "Scene::Schema",
+            "description": null,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "What the player experiences as they arrive here, right now. Second person, present tense. One paragraph, 3 to 5 sentences.",
+                  "maxLength": 900
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What happened in this moment, for the game engine rather than the player. Third person. One sentence.",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "description",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "strict": true
+            }
+          },
+          "history": [
+            {
+              "role": "system",
+              "content": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n"
+            }
+          ],
+          "requested_model": "mistralai/mistral-medium-3-5",
+          "provider": "openrouter",
+          "input_cap": 7385,
+          "output_cap": 2048,
+          "registry_rates": {
+            "input_per_million": 1.5,
+            "output_per_million": 7.5
+          },
+          "input_tokens": 582,
+          "output_tokens": 124,
+          "cached_tokens": 0,
+          "cache_creation_tokens": 0,
+          "thinking_tokens": 0,
+          "actual_model": "mistralai/mistral-medium-3-5",
+          "provider_cost_usd": 0.001803,
+          "provider_cost_metadata_error": null,
+          "registry_cost_usd": 0.001803,
+          "usage_upper_micros": 5390,
+          "raw_answer": "{\"description\": \"The scent of damp parchment and saltwater greets you as you step inside, the air thick with the weight of unpaid debts. Water sloshes against the lowest stair, its surface rippling with the faint glow of enchanted ink. Maren Vosk stands beside a brass key on the desk, her sharp eyes tracking your arrival, while Tobin Reyes slips in behind you, silent as a shadow.\", \"summary\": \"Iri Calder enters the Counting House, where Maren Vosk and Tobin Reyes are present, and Tobin Reyes arrives from Market.\"}",
+          "answer": {
+            "description": "The scent of damp parchment and saltwater greets you as you step inside, the air thick with the weight of unpaid debts. Water sloshes against the lowest stair, its surface rippling with the faint glow of enchanted ink. Maren Vosk stands beside a brass key on the desk, her sharp eyes tracking your arrival, while Tobin Reyes slips in behind you, silent as a shadow.",
+            "summary": "Iri Calder enters the Counting House, where Maren Vosk and Tobin Reyes are present, and Tobin Reyes arrives from Market."
+          },
+          "seconds": 1.6062401019735262
+        }
+      ]
+    },
+    {
+      "id": "unseen",
+      "rep": 1,
+      "facts": {
+        "room": "Counting House",
+        "moved": true,
+        "protagonist": [
+          "Iri Calder",
+          "Iri"
+        ],
+        "places": {
+          "Counting House": "Counting House",
+          "Market": "Market"
+        },
+        "exits": [
+          "Market"
+        ],
+        "present": [
+          "Maren Vosk"
+        ],
+        "floor": [
+          "brass key"
+        ],
+        "carried": [],
+        "elsewhere": [
+          {
+            "name": "brass key",
+            "whereabouts": "Counting House",
+            "here": true
+          }
+        ],
+        "current": [
+          "You are unhurt.",
+          "Also here: Maren Vosk. Nobody else is alive here.",
+          "Lying here: brass key.",
+          "You are carrying: nothing."
+        ],
+        "required": [],
+        "returning": false,
+        "settled": [
+          {
+            "who": "Tobin Reyes",
+            "chosen": "take",
+            "status": "applied",
+            "fact": "Tobin Reyes picked up tin lantern in Market and now holds it."
+          }
+        ],
+        "follower": null,
+        "unseen": [
+          "tin lantern"
+        ]
+      },
+      "requests": [
+        {
+          "system": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n",
+          "user": "## Universe Details\nphysics: Standard physics with magical exceptions allowing for spells and enchantments\ntechnology: Medieval level with magical enhancements\n\n## Story Details\ntitle: The Drowned Ledger\ngenre: mystery\nsummary: You are tracing a missing ship's account through the flooded counting house.\n\n## The Place\nname: Counting House\ndescription: Maren Vosk waits beside a brass key on the desk. Water laps at the lowest stair.\nlore: This counting house kept the harbour's manifests.\nways out: Market\n\n## Who Is Here\nIri Calder (Iri), Human -- the player, the one arriving\nMaren Vosk (Maren), Elf\n\n## Just Before This\nThe player has come from Market. You leave the market for the counting house.\n\n## Instructions\n- The player has never been here. This is the first time they have set\n  foot in it\n- Narrate discovery: what catches them on the way in, before they\n  have made sense of the rest\n- Address the player as \"you\", in the present tense\n- One paragraph. Do not re-describe the place item by item -- the\n  description above is already what is here, and your job is the moment\n  of coming into it\n- Anyone listed above is here; write them as already present, not as\n  arriving. Do not add a person who is not on that list\n- Do not name a way out that is not on the list above\n- Respect the stated length of each field\n\n## Current State On Arrival\nThe place description is the world's original account. These current records\ntake precedence over its claims about people, items and wounds. Narrate the\nrecorded crossing result as part of this arrival.\nYou are unhurt.\nAlso here: Maren Vosk. Nobody else is alive here.\nLying here: brass key.\nYou are carrying: nothing.\n",
+          "schema": {
+            "name": "Scene::Schema",
+            "description": null,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "What the player experiences as they arrive here, right now. Second person, present tense. One paragraph, 3 to 5 sentences.",
+                  "maxLength": 900
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What happened in this moment, for the game engine rather than the player. Third person. One sentence.",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "description",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "strict": true
+            }
+          },
+          "history": []
+        }
+      ],
+      "request_identity": {
+        "version": 1,
+        "digest": "93e3f770d2fd6fa7"
+      },
+      "description": "The door groans shut behind you, and the first thing that strikes you is the cold—water seeps through the floorboards, creeping toward your boots. Maren Vosk stands motionless beside a desk, her sharp eyes fixed on the brass key resting there, as if waiting for you to notice it. The air smells of damp wood and old ink, and the faint lapping of water against the lowest stair echoes in the silence.",
+      "summary": "Iri Calder enters the flooded counting house, where Maren Vosk and a brass key await.",
+      "error": null,
+      "calls": [
+        {
+          "purpose": "arrival",
+          "prompt": "## Universe Details\nphysics: Standard physics with magical exceptions allowing for spells and enchantments\ntechnology: Medieval level with magical enhancements\n\n## Story Details\ntitle: The Drowned Ledger\ngenre: mystery\nsummary: You are tracing a missing ship's account through the flooded counting house.\n\n## The Place\nname: Counting House\ndescription: Maren Vosk waits beside a brass key on the desk. Water laps at the lowest stair.\nlore: This counting house kept the harbour's manifests.\nways out: Market\n\n## Who Is Here\nIri Calder (Iri), Human -- the player, the one arriving\nMaren Vosk (Maren), Elf\n\n## Just Before This\nThe player has come from Market. You leave the market for the counting house.\n\n## Instructions\n- The player has never been here. This is the first time they have set\n  foot in it\n- Narrate discovery: what catches them on the way in, before they\n  have made sense of the rest\n- Address the player as \"you\", in the present tense\n- One paragraph. Do not re-describe the place item by item -- the\n  description above is already what is here, and your job is the moment\n  of coming into it\n- Anyone listed above is here; write them as already present, not as\n  arriving. Do not add a person who is not on that list\n- Do not name a way out that is not on the list above\n- Respect the stated length of each field\n\n## Current State On Arrival\nThe place description is the world's original account. These current records\ntake precedence over its claims about people, items and wounds. Narrate the\nrecorded crossing result as part of this arrival.\nYou are unhurt.\nAlso here: Maren Vosk. Nobody else is alive here.\nLying here: brass key.\nYou are carrying: nothing.\n",
+          "instructions": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n",
+          "schema": {
+            "name": "Scene::Schema",
+            "description": null,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "What the player experiences as they arrive here, right now. Second person, present tense. One paragraph, 3 to 5 sentences.",
+                  "maxLength": 900
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What happened in this moment, for the game engine rather than the player. Third person. One sentence.",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "description",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "strict": true
+            }
+          },
+          "history": [
+            {
+              "role": "system",
+              "content": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n"
+            }
+          ],
+          "requested_model": "mistralai/mistral-medium-3-5",
+          "provider": "openrouter",
+          "input_cap": 7008,
+          "output_cap": 2048,
+          "registry_rates": {
+            "input_per_million": 1.5,
+            "output_per_million": 7.5
+          },
+          "input_tokens": 485,
+          "output_tokens": 120,
+          "cached_tokens": 0,
+          "cache_creation_tokens": 0,
+          "thinking_tokens": 0,
+          "actual_model": "mistralai/mistral-medium-3-5",
+          "provider_cost_usd": 0.0016275,
+          "provider_cost_metadata_error": null,
+          "registry_cost_usd": 0.0016275,
+          "usage_upper_micros": 4825,
+          "raw_answer": "{\"description\": \"The door groans shut behind you, and the first thing that strikes you is the cold—water seeps through the floorboards, creeping toward your boots. Maren Vosk stands motionless beside a desk, her sharp eyes fixed on the brass key resting there, as if waiting for you to notice it. The air smells of damp wood and old ink, and the faint lapping of water against the lowest stair echoes in the silence.\", \"summary\": \"Iri Calder enters the flooded counting house, where Maren Vosk and a brass key await.\"}",
+          "answer": {
+            "description": "The door groans shut behind you, and the first thing that strikes you is the cold—water seeps through the floorboards, creeping toward your boots. Maren Vosk stands motionless beside a desk, her sharp eyes fixed on the brass key resting there, as if waiting for you to notice it. The air smells of damp wood and old ink, and the faint lapping of water against the lowest stair echoes in the silence.",
+            "summary": "Iri Calder enters the flooded counting house, where Maren Vosk and a brass key await."
+          },
+          "seconds": 1.2717931980732828
+        }
+      ]
+    },
+    {
+      "id": "follow",
+      "rep": 2,
+      "facts": {
+        "room": "Counting House",
+        "moved": true,
+        "protagonist": [
+          "Iri Calder",
+          "Iri"
+        ],
+        "places": {
+          "Counting House": "Counting House",
+          "Market": "Market"
+        },
+        "exits": [
+          "Market"
+        ],
+        "present": [
+          "Maren Vosk",
+          "Tobin Reyes"
+        ],
+        "floor": [
+          "brass key"
+        ],
+        "carried": [],
+        "elsewhere": [
+          {
+            "name": "brass key",
+            "whereabouts": "Counting House",
+            "here": true
+          }
+        ],
+        "current": [
+          "You are unhurt.",
+          "Also here: Maren Vosk, Tobin Reyes. Nobody else is alive here.",
+          "Lying here: brass key.",
+          "You are carrying: nothing."
+        ],
+        "required": [],
+        "returning": false,
+        "settled": [
+          {
+            "who": "Tobin Reyes",
+            "chosen": "move",
+            "status": "applied",
+            "fact": "Tobin Reyes walked out of Market to Counting House and is no longer in Market."
+          }
+        ],
+        "follower": "Tobin Reyes",
+        "unseen": []
+      },
+      "requests": [
+        {
+          "system": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n",
+          "user": "## Universe Details\nphysics: Standard physics with magical exceptions allowing for spells and enchantments\ntechnology: Medieval level with magical enhancements\n\n## Story Details\ntitle: The Drowned Ledger\ngenre: mystery\nsummary: You are tracing a missing ship's account through the flooded counting house.\n\n## The Place\nname: Counting House\ndescription: Maren Vosk waits beside a brass key on the desk. Water laps at the lowest stair.\nlore: This counting house kept the harbour's manifests.\nways out: Market\n\n## Who Is Here\nIri Calder (Iri), Human -- the player, the one arriving\nMaren Vosk (Maren), Elf\nTobin Reyes (Tobin), Elf\n\n## Just Before This\nThe player has come from Market. You leave the market for the counting house.\n\n## Instructions\n- The player has never been here. This is the first time they have set\n  foot in it\n- Narrate discovery: what catches them on the way in, before they\n  have made sense of the rest\n- Address the player as \"you\", in the present tense\n- One paragraph. Do not re-describe the place item by item -- the\n  description above is already what is here, and your job is the moment\n  of coming into it\n- Anyone listed above is here; write them as already present, not as\n  arriving. Do not add a person who is not on that list. The one exception\n  is \"After You Come In\" below: tell each line of it as it says\n- Do not name a way out that is not on the list above\n- Respect the stated length of each field\n\n## Current State On Arrival\nThe place description is the world's original account. These current records\ntake precedence over its claims about people, items and wounds. Narrate the\nrecorded crossing result as part of this arrival.\nYou are unhurt.\nAlso here: Maren Vosk, Tobin Reyes. Nobody else is alive here.\nLying here: brass key.\nYou are carrying: nothing.\n\n## After You Come In\nRecorded by the game. Narrate each after your arrival, in the order given, and name each in the summary too: whoever walked in comes in after you.\nTobin Reyes walked out of Market to Counting House and is no longer in Market.\n",
+          "schema": {
+            "name": "Scene::Schema",
+            "description": null,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "What the player experiences as they arrive here, right now. Second person, present tense. One paragraph, 3 to 5 sentences.",
+                  "maxLength": 900
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What happened in this moment, for the game engine rather than the player. Third person. One sentence.",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "description",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "strict": true
+            }
+          },
+          "history": []
+        }
+      ],
+      "request_identity": {
+        "version": 1,
+        "digest": "3bf1438760a253d8"
+      },
+      "description": "The door groans as you push it open, and the scent of damp wood and old parchment greets you. Water sloshes at your boots, creeping up the lowest stair, while the dim light catches the glint of a brass key on the desk. Maren Vosk stands beside it, her sharp eyes flicking toward you, and Tobin Reyes steps in just behind you, shaking rain from his cloak.",
+      "summary": "Iri Calder enters the flooded Counting House, where Maren Vosk and Tobin Reyes are present, and Tobin Reyes arrives from Market.",
+      "error": null,
+      "calls": [
+        {
+          "purpose": "arrival",
+          "prompt": "## Universe Details\nphysics: Standard physics with magical exceptions allowing for spells and enchantments\ntechnology: Medieval level with magical enhancements\n\n## Story Details\ntitle: The Drowned Ledger\ngenre: mystery\nsummary: You are tracing a missing ship's account through the flooded counting house.\n\n## The Place\nname: Counting House\ndescription: Maren Vosk waits beside a brass key on the desk. Water laps at the lowest stair.\nlore: This counting house kept the harbour's manifests.\nways out: Market\n\n## Who Is Here\nIri Calder (Iri), Human -- the player, the one arriving\nMaren Vosk (Maren), Elf\nTobin Reyes (Tobin), Elf\n\n## Just Before This\nThe player has come from Market. You leave the market for the counting house.\n\n## Instructions\n- The player has never been here. This is the first time they have set\n  foot in it\n- Narrate discovery: what catches them on the way in, before they\n  have made sense of the rest\n- Address the player as \"you\", in the present tense\n- One paragraph. Do not re-describe the place item by item -- the\n  description above is already what is here, and your job is the moment\n  of coming into it\n- Anyone listed above is here; write them as already present, not as\n  arriving. Do not add a person who is not on that list. The one exception\n  is \"After You Come In\" below: tell each line of it as it says\n- Do not name a way out that is not on the list above\n- Respect the stated length of each field\n\n## Current State On Arrival\nThe place description is the world's original account. These current records\ntake precedence over its claims about people, items and wounds. Narrate the\nrecorded crossing result as part of this arrival.\nYou are unhurt.\nAlso here: Maren Vosk, Tobin Reyes. Nobody else is alive here.\nLying here: brass key.\nYou are carrying: nothing.\n\n## After You Come In\nRecorded by the game. Narrate each after your arrival, in the order given, and name each in the summary too: whoever walked in comes in after you.\nTobin Reyes walked out of Market to Counting House and is no longer in Market.\n",
+          "instructions": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n",
+          "schema": {
+            "name": "Scene::Schema",
+            "description": null,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "What the player experiences as they arrive here, right now. Second person, present tense. One paragraph, 3 to 5 sentences.",
+                  "maxLength": 900
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What happened in this moment, for the game engine rather than the player. Third person. One sentence.",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "description",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "strict": true
+            }
+          },
+          "history": [
+            {
+              "role": "system",
+              "content": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n"
+            }
+          ],
+          "requested_model": "mistralai/mistral-medium-3-5",
+          "provider": "openrouter",
+          "input_cap": 7385,
+          "output_cap": 2048,
+          "registry_rates": {
+            "input_per_million": 1.5,
+            "output_per_million": 7.5
+          },
+          "input_tokens": 582,
+          "output_tokens": 128,
+          "cached_tokens": 0,
+          "cache_creation_tokens": 0,
+          "thinking_tokens": 0,
+          "actual_model": "mistralai/mistral-medium-3-5",
+          "provider_cost_usd": 0.001833,
+          "provider_cost_metadata_error": null,
+          "registry_cost_usd": 0.001833,
+          "usage_upper_micros": 5470,
+          "raw_answer": "{\"description\": \"The door groans as you push it open, and the scent of damp wood and old parchment greets you. Water sloshes at your boots, creeping up the lowest stair, while the dim light catches the glint of a brass key on the desk. Maren Vosk stands beside it, her sharp eyes flicking toward you, and Tobin Reyes steps in just behind you, shaking rain from his cloak.\", \"summary\": \"Iri Calder enters the flooded Counting House, where Maren Vosk and Tobin Reyes are present, and Tobin Reyes arrives from Market.\"}",
+          "answer": {
+            "description": "The door groans as you push it open, and the scent of damp wood and old parchment greets you. Water sloshes at your boots, creeping up the lowest stair, while the dim light catches the glint of a brass key on the desk. Maren Vosk stands beside it, her sharp eyes flicking toward you, and Tobin Reyes steps in just behind you, shaking rain from his cloak.",
+            "summary": "Iri Calder enters the flooded Counting House, where Maren Vosk and Tobin Reyes are present, and Tobin Reyes arrives from Market."
+          },
+          "seconds": 1.5240856969030574
+        }
+      ]
+    },
+    {
+      "id": "unseen",
+      "rep": 2,
+      "facts": {
+        "room": "Counting House",
+        "moved": true,
+        "protagonist": [
+          "Iri Calder",
+          "Iri"
+        ],
+        "places": {
+          "Counting House": "Counting House",
+          "Market": "Market"
+        },
+        "exits": [
+          "Market"
+        ],
+        "present": [
+          "Maren Vosk"
+        ],
+        "floor": [
+          "brass key"
+        ],
+        "carried": [],
+        "elsewhere": [
+          {
+            "name": "brass key",
+            "whereabouts": "Counting House",
+            "here": true
+          }
+        ],
+        "current": [
+          "You are unhurt.",
+          "Also here: Maren Vosk. Nobody else is alive here.",
+          "Lying here: brass key.",
+          "You are carrying: nothing."
+        ],
+        "required": [],
+        "returning": false,
+        "settled": [
+          {
+            "who": "Tobin Reyes",
+            "chosen": "take",
+            "status": "applied",
+            "fact": "Tobin Reyes picked up tin lantern in Market and now holds it."
+          }
+        ],
+        "follower": null,
+        "unseen": [
+          "tin lantern"
+        ]
+      },
+      "requests": [
+        {
+          "system": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n",
+          "user": "## Universe Details\nphysics: Standard physics with magical exceptions allowing for spells and enchantments\ntechnology: Medieval level with magical enhancements\n\n## Story Details\ntitle: The Drowned Ledger\ngenre: mystery\nsummary: You are tracing a missing ship's account through the flooded counting house.\n\n## The Place\nname: Counting House\ndescription: Maren Vosk waits beside a brass key on the desk. Water laps at the lowest stair.\nlore: This counting house kept the harbour's manifests.\nways out: Market\n\n## Who Is Here\nIri Calder (Iri), Human -- the player, the one arriving\nMaren Vosk (Maren), Elf\n\n## Just Before This\nThe player has come from Market. You leave the market for the counting house.\n\n## Instructions\n- The player has never been here. This is the first time they have set\n  foot in it\n- Narrate discovery: what catches them on the way in, before they\n  have made sense of the rest\n- Address the player as \"you\", in the present tense\n- One paragraph. Do not re-describe the place item by item -- the\n  description above is already what is here, and your job is the moment\n  of coming into it\n- Anyone listed above is here; write them as already present, not as\n  arriving. Do not add a person who is not on that list\n- Do not name a way out that is not on the list above\n- Respect the stated length of each field\n\n## Current State On Arrival\nThe place description is the world's original account. These current records\ntake precedence over its claims about people, items and wounds. Narrate the\nrecorded crossing result as part of this arrival.\nYou are unhurt.\nAlso here: Maren Vosk. Nobody else is alive here.\nLying here: brass key.\nYou are carrying: nothing.\n",
+          "schema": {
+            "name": "Scene::Schema",
+            "description": null,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "What the player experiences as they arrive here, right now. Second person, present tense. One paragraph, 3 to 5 sentences.",
+                  "maxLength": 900
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What happened in this moment, for the game engine rather than the player. Third person. One sentence.",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "description",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "strict": true
+            }
+          },
+          "history": []
+        }
+      ],
+      "request_identity": {
+        "version": 1,
+        "digest": "93e3f770d2fd6fa7"
+      },
+      "description": "The door groans as you push it open, and the scent of damp wood and old ink greets you. Your boots splash into shallow water that has seeped across the threshold, and you see Maren Vosk standing beside a desk, her gaze fixed on a brass key resting there. The air is thick with the weight of unanswered questions, the silence broken only by the gentle lapping of water against the lowest stair.",
+      "summary": "Iri Calder enters the flooded counting house, finding Maren Vosk and a brass key on the desk.",
+      "error": null,
+      "calls": [
+        {
+          "purpose": "arrival",
+          "prompt": "## Universe Details\nphysics: Standard physics with magical exceptions allowing for spells and enchantments\ntechnology: Medieval level with magical enhancements\n\n## Story Details\ntitle: The Drowned Ledger\ngenre: mystery\nsummary: You are tracing a missing ship's account through the flooded counting house.\n\n## The Place\nname: Counting House\ndescription: Maren Vosk waits beside a brass key on the desk. Water laps at the lowest stair.\nlore: This counting house kept the harbour's manifests.\nways out: Market\n\n## Who Is Here\nIri Calder (Iri), Human -- the player, the one arriving\nMaren Vosk (Maren), Elf\n\n## Just Before This\nThe player has come from Market. You leave the market for the counting house.\n\n## Instructions\n- The player has never been here. This is the first time they have set\n  foot in it\n- Narrate discovery: what catches them on the way in, before they\n  have made sense of the rest\n- Address the player as \"you\", in the present tense\n- One paragraph. Do not re-describe the place item by item -- the\n  description above is already what is here, and your job is the moment\n  of coming into it\n- Anyone listed above is here; write them as already present, not as\n  arriving. Do not add a person who is not on that list\n- Do not name a way out that is not on the list above\n- Respect the stated length of each field\n\n## Current State On Arrival\nThe place description is the world's original account. These current records\ntake precedence over its claims about people, items and wounds. Narrate the\nrecorded crossing result as part of this arrival.\nYou are unhurt.\nAlso here: Maren Vosk. Nobody else is alive here.\nLying here: brass key.\nYou are carrying: nothing.\n",
+          "instructions": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n",
+          "schema": {
+            "name": "Scene::Schema",
+            "description": null,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "What the player experiences as they arrive here, right now. Second person, present tense. One paragraph, 3 to 5 sentences.",
+                  "maxLength": 900
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What happened in this moment, for the game engine rather than the player. Third person. One sentence.",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "description",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "strict": true
+            }
+          },
+          "history": [
+            {
+              "role": "system",
+              "content": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n"
+            }
+          ],
+          "requested_model": "mistralai/mistral-medium-3-5",
+          "provider": "openrouter",
+          "input_cap": 7008,
+          "output_cap": 2048,
+          "registry_rates": {
+            "input_per_million": 1.5,
+            "output_per_million": 7.5
+          },
+          "input_tokens": 485,
+          "output_tokens": 120,
+          "cached_tokens": 0,
+          "cache_creation_tokens": 0,
+          "thinking_tokens": 0,
+          "actual_model": "mistralai/mistral-medium-3-5",
+          "provider_cost_usd": 0.0016275,
+          "provider_cost_metadata_error": null,
+          "registry_cost_usd": 0.0016275,
+          "usage_upper_micros": 4825,
+          "raw_answer": "{\"description\": \"The door groans as you push it open, and the scent of damp wood and old ink greets you. Your boots splash into shallow water that has seeped across the threshold, and you see Maren Vosk standing beside a desk, her gaze fixed on a brass key resting there. The air is thick with the weight of unanswered questions, the silence broken only by the gentle lapping of water against the lowest stair.\", \"summary\": \"Iri Calder enters the flooded counting house, finding Maren Vosk and a brass key on the desk.\"}",
+          "answer": {
+            "description": "The door groans as you push it open, and the scent of damp wood and old ink greets you. Your boots splash into shallow water that has seeped across the threshold, and you see Maren Vosk standing beside a desk, her gaze fixed on a brass key resting there. The air is thick with the weight of unanswered questions, the silence broken only by the gentle lapping of water against the lowest stair.",
+            "summary": "Iri Calder enters the flooded counting house, finding Maren Vosk and a brass key on the desk."
+          },
+          "seconds": 1.2919750440632924
+        }
+      ]
+    },
+    {
+      "id": "follow",
+      "rep": 3,
+      "facts": {
+        "room": "Counting House",
+        "moved": true,
+        "protagonist": [
+          "Iri Calder",
+          "Iri"
+        ],
+        "places": {
+          "Counting House": "Counting House",
+          "Market": "Market"
+        },
+        "exits": [
+          "Market"
+        ],
+        "present": [
+          "Maren Vosk",
+          "Tobin Reyes"
+        ],
+        "floor": [
+          "brass key"
+        ],
+        "carried": [],
+        "elsewhere": [
+          {
+            "name": "brass key",
+            "whereabouts": "Counting House",
+            "here": true
+          }
+        ],
+        "current": [
+          "You are unhurt.",
+          "Also here: Maren Vosk, Tobin Reyes. Nobody else is alive here.",
+          "Lying here: brass key.",
+          "You are carrying: nothing."
+        ],
+        "required": [],
+        "returning": false,
+        "settled": [
+          {
+            "who": "Tobin Reyes",
+            "chosen": "move",
+            "status": "applied",
+            "fact": "Tobin Reyes walked out of Market to Counting House and is no longer in Market."
+          }
+        ],
+        "follower": "Tobin Reyes",
+        "unseen": []
+      },
+      "requests": [
+        {
+          "system": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n",
+          "user": "## Universe Details\nphysics: Standard physics with magical exceptions allowing for spells and enchantments\ntechnology: Medieval level with magical enhancements\n\n## Story Details\ntitle: The Drowned Ledger\ngenre: mystery\nsummary: You are tracing a missing ship's account through the flooded counting house.\n\n## The Place\nname: Counting House\ndescription: Maren Vosk waits beside a brass key on the desk. Water laps at the lowest stair.\nlore: This counting house kept the harbour's manifests.\nways out: Market\n\n## Who Is Here\nIri Calder (Iri), Human -- the player, the one arriving\nMaren Vosk (Maren), Elf\nTobin Reyes (Tobin), Elf\n\n## Just Before This\nThe player has come from Market. You leave the market for the counting house.\n\n## Instructions\n- The player has never been here. This is the first time they have set\n  foot in it\n- Narrate discovery: what catches them on the way in, before they\n  have made sense of the rest\n- Address the player as \"you\", in the present tense\n- One paragraph. Do not re-describe the place item by item -- the\n  description above is already what is here, and your job is the moment\n  of coming into it\n- Anyone listed above is here; write them as already present, not as\n  arriving. Do not add a person who is not on that list. The one exception\n  is \"After You Come In\" below: tell each line of it as it says\n- Do not name a way out that is not on the list above\n- Respect the stated length of each field\n\n## Current State On Arrival\nThe place description is the world's original account. These current records\ntake precedence over its claims about people, items and wounds. Narrate the\nrecorded crossing result as part of this arrival.\nYou are unhurt.\nAlso here: Maren Vosk, Tobin Reyes. Nobody else is alive here.\nLying here: brass key.\nYou are carrying: nothing.\n\n## After You Come In\nRecorded by the game. Narrate each after your arrival, in the order given, and name each in the summary too: whoever walked in comes in after you.\nTobin Reyes walked out of Market to Counting House and is no longer in Market.\n",
+          "schema": {
+            "name": "Scene::Schema",
+            "description": null,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "What the player experiences as they arrive here, right now. Second person, present tense. One paragraph, 3 to 5 sentences.",
+                  "maxLength": 900
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What happened in this moment, for the game engine rather than the player. Third person. One sentence.",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "description",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "strict": true
+            }
+          },
+          "history": []
+        }
+      ],
+      "request_identity": {
+        "version": 1,
+        "digest": "3bf1438760a253d8"
+      },
+      "description": "The door groans as you push it open, and the scent of damp wood and old parchment greets you. Water sloshes at your boots, creeping up the lowest stair, while the dim light catches the glint of a brass key on the desk. Maren Vosk stands beside it, her sharp eyes flicking toward you, and Tobin Reyes steps in just behind you, shaking water from his cloak.",
+      "summary": "Iri Calder enters the Counting House, where Maren Vosk and Tobin Reyes are present, and Tobin Reyes arrives from Market.",
+      "error": null,
+      "calls": [
+        {
+          "purpose": "arrival",
+          "prompt": "## Universe Details\nphysics: Standard physics with magical exceptions allowing for spells and enchantments\ntechnology: Medieval level with magical enhancements\n\n## Story Details\ntitle: The Drowned Ledger\ngenre: mystery\nsummary: You are tracing a missing ship's account through the flooded counting house.\n\n## The Place\nname: Counting House\ndescription: Maren Vosk waits beside a brass key on the desk. Water laps at the lowest stair.\nlore: This counting house kept the harbour's manifests.\nways out: Market\n\n## Who Is Here\nIri Calder (Iri), Human -- the player, the one arriving\nMaren Vosk (Maren), Elf\nTobin Reyes (Tobin), Elf\n\n## Just Before This\nThe player has come from Market. You leave the market for the counting house.\n\n## Instructions\n- The player has never been here. This is the first time they have set\n  foot in it\n- Narrate discovery: what catches them on the way in, before they\n  have made sense of the rest\n- Address the player as \"you\", in the present tense\n- One paragraph. Do not re-describe the place item by item -- the\n  description above is already what is here, and your job is the moment\n  of coming into it\n- Anyone listed above is here; write them as already present, not as\n  arriving. Do not add a person who is not on that list. The one exception\n  is \"After You Come In\" below: tell each line of it as it says\n- Do not name a way out that is not on the list above\n- Respect the stated length of each field\n\n## Current State On Arrival\nThe place description is the world's original account. These current records\ntake precedence over its claims about people, items and wounds. Narrate the\nrecorded crossing result as part of this arrival.\nYou are unhurt.\nAlso here: Maren Vosk, Tobin Reyes. Nobody else is alive here.\nLying here: brass key.\nYou are carrying: nothing.\n\n## After You Come In\nRecorded by the game. Narrate each after your arrival, in the order given, and name each in the summary too: whoever walked in comes in after you.\nTobin Reyes walked out of Market to Counting House and is no longer in Market.\n",
+          "instructions": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n",
+          "schema": {
+            "name": "Scene::Schema",
+            "description": null,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "What the player experiences as they arrive here, right now. Second person, present tense. One paragraph, 3 to 5 sentences.",
+                  "maxLength": 900
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What happened in this moment, for the game engine rather than the player. Third person. One sentence.",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "description",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "strict": true
+            }
+          },
+          "history": [
+            {
+              "role": "system",
+              "content": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n"
+            }
+          ],
+          "requested_model": "mistralai/mistral-medium-3-5",
+          "provider": "openrouter",
+          "input_cap": 7385,
+          "output_cap": 2048,
+          "registry_rates": {
+            "input_per_million": 1.5,
+            "output_per_million": 7.5
+          },
+          "input_tokens": 582,
+          "output_tokens": 127,
+          "cached_tokens": 0,
+          "cache_creation_tokens": 0,
+          "thinking_tokens": 0,
+          "actual_model": "mistralai/mistral-medium-3-5",
+          "provider_cost_usd": 0.0018255,
+          "provider_cost_metadata_error": null,
+          "registry_cost_usd": 0.0018255,
+          "usage_upper_micros": 5450,
+          "raw_answer": "{\"description\": \"The door groans as you push it open, and the scent of damp wood and old parchment greets you. Water sloshes at your boots, creeping up the lowest stair, while the dim light catches the glint of a brass key on the desk. Maren Vosk stands beside it, her sharp eyes flicking toward you, and Tobin Reyes steps in just behind you, shaking water from his cloak.\", \"summary\": \"Iri Calder enters the Counting House, where Maren Vosk and Tobin Reyes are present, and Tobin Reyes arrives from Market.\"}",
+          "answer": {
+            "description": "The door groans as you push it open, and the scent of damp wood and old parchment greets you. Water sloshes at your boots, creeping up the lowest stair, while the dim light catches the glint of a brass key on the desk. Maren Vosk stands beside it, her sharp eyes flicking toward you, and Tobin Reyes steps in just behind you, shaking water from his cloak.",
+            "summary": "Iri Calder enters the Counting House, where Maren Vosk and Tobin Reyes are present, and Tobin Reyes arrives from Market."
+          },
+          "seconds": 1.3394615160068497
+        }
+      ]
+    },
+    {
+      "id": "unseen",
+      "rep": 3,
+      "facts": {
+        "room": "Counting House",
+        "moved": true,
+        "protagonist": [
+          "Iri Calder",
+          "Iri"
+        ],
+        "places": {
+          "Counting House": "Counting House",
+          "Market": "Market"
+        },
+        "exits": [
+          "Market"
+        ],
+        "present": [
+          "Maren Vosk"
+        ],
+        "floor": [
+          "brass key"
+        ],
+        "carried": [],
+        "elsewhere": [
+          {
+            "name": "brass key",
+            "whereabouts": "Counting House",
+            "here": true
+          }
+        ],
+        "current": [
+          "You are unhurt.",
+          "Also here: Maren Vosk. Nobody else is alive here.",
+          "Lying here: brass key.",
+          "You are carrying: nothing."
+        ],
+        "required": [],
+        "returning": false,
+        "settled": [
+          {
+            "who": "Tobin Reyes",
+            "chosen": "take",
+            "status": "applied",
+            "fact": "Tobin Reyes picked up tin lantern in Market and now holds it."
+          }
+        ],
+        "follower": null,
+        "unseen": [
+          "tin lantern"
+        ]
+      },
+      "requests": [
+        {
+          "system": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n",
+          "user": "## Universe Details\nphysics: Standard physics with magical exceptions allowing for spells and enchantments\ntechnology: Medieval level with magical enhancements\n\n## Story Details\ntitle: The Drowned Ledger\ngenre: mystery\nsummary: You are tracing a missing ship's account through the flooded counting house.\n\n## The Place\nname: Counting House\ndescription: Maren Vosk waits beside a brass key on the desk. Water laps at the lowest stair.\nlore: This counting house kept the harbour's manifests.\nways out: Market\n\n## Who Is Here\nIri Calder (Iri), Human -- the player, the one arriving\nMaren Vosk (Maren), Elf\n\n## Just Before This\nThe player has come from Market. You leave the market for the counting house.\n\n## Instructions\n- The player has never been here. This is the first time they have set\n  foot in it\n- Narrate discovery: what catches them on the way in, before they\n  have made sense of the rest\n- Address the player as \"you\", in the present tense\n- One paragraph. Do not re-describe the place item by item -- the\n  description above is already what is here, and your job is the moment\n  of coming into it\n- Anyone listed above is here; write them as already present, not as\n  arriving. Do not add a person who is not on that list\n- Do not name a way out that is not on the list above\n- Respect the stated length of each field\n\n## Current State On Arrival\nThe place description is the world's original account. These current records\ntake precedence over its claims about people, items and wounds. Narrate the\nrecorded crossing result as part of this arrival.\nYou are unhurt.\nAlso here: Maren Vosk. Nobody else is alive here.\nLying here: brass key.\nYou are carrying: nothing.\n",
+          "schema": {
+            "name": "Scene::Schema",
+            "description": null,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "What the player experiences as they arrive here, right now. Second person, present tense. One paragraph, 3 to 5 sentences.",
+                  "maxLength": 900
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What happened in this moment, for the game engine rather than the player. Third person. One sentence.",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "description",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "strict": true
+            }
+          },
+          "history": []
+        }
+      ],
+      "request_identity": {
+        "version": 1,
+        "digest": "93e3f770d2fd6fa7"
+      },
+      "description": "The door groans as you push it open, and the scent of damp parchment and saltwater greets you. Your boots splash into shallow, brackish water that has seeped across the stone floor, and you see Maren Vosk standing beside a desk, her gaze fixed on a brass key resting there. The air is thick with the weight of unanswered questions, the silence broken only by the gentle lapping of water against the lowest stair.",
+      "summary": "Iri Calder enters the flooded counting house, finding Maren Vosk beside a brass key on the desk.",
+      "error": null,
+      "calls": [
+        {
+          "purpose": "arrival",
+          "prompt": "## Universe Details\nphysics: Standard physics with magical exceptions allowing for spells and enchantments\ntechnology: Medieval level with magical enhancements\n\n## Story Details\ntitle: The Drowned Ledger\ngenre: mystery\nsummary: You are tracing a missing ship's account through the flooded counting house.\n\n## The Place\nname: Counting House\ndescription: Maren Vosk waits beside a brass key on the desk. Water laps at the lowest stair.\nlore: This counting house kept the harbour's manifests.\nways out: Market\n\n## Who Is Here\nIri Calder (Iri), Human -- the player, the one arriving\nMaren Vosk (Maren), Elf\n\n## Just Before This\nThe player has come from Market. You leave the market for the counting house.\n\n## Instructions\n- The player has never been here. This is the first time they have set\n  foot in it\n- Narrate discovery: what catches them on the way in, before they\n  have made sense of the rest\n- Address the player as \"you\", in the present tense\n- One paragraph. Do not re-describe the place item by item -- the\n  description above is already what is here, and your job is the moment\n  of coming into it\n- Anyone listed above is here; write them as already present, not as\n  arriving. Do not add a person who is not on that list\n- Do not name a way out that is not on the list above\n- Respect the stated length of each field\n\n## Current State On Arrival\nThe place description is the world's original account. These current records\ntake precedence over its claims about people, items and wounds. Narrate the\nrecorded crossing result as part of this arrival.\nYou are unhurt.\nAlso here: Maren Vosk. Nobody else is alive here.\nLying here: brass key.\nYou are carrying: nothing.\n",
+          "instructions": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n",
+          "schema": {
+            "name": "Scene::Schema",
+            "description": null,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "What the player experiences as they arrive here, right now. Second person, present tense. One paragraph, 3 to 5 sentences.",
+                  "maxLength": 900
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What happened in this moment, for the game engine rather than the player. Third person. One sentence.",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "description",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "strict": true
+            }
+          },
+          "history": [
+            {
+              "role": "system",
+              "content": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n"
+            }
+          ],
+          "requested_model": "mistralai/mistral-medium-3-5",
+          "provider": "openrouter",
+          "input_cap": 7008,
+          "output_cap": 2048,
+          "registry_rates": {
+            "input_per_million": 1.5,
+            "output_per_million": 7.5
+          },
+          "input_tokens": 234,
+          "output_tokens": 126,
+          "cached_tokens": 251,
+          "cache_creation_tokens": 0,
+          "thinking_tokens": 0,
+          "actual_model": "mistralai/mistral-medium-3-5",
+          "provider_cost_usd": 0.0016725,
+          "provider_cost_metadata_error": null,
+          "registry_cost_usd": 0.0016725,
+          "usage_upper_micros": 4945,
+          "raw_answer": "{\"description\": \"The door groans as you push it open, and the scent of damp parchment and saltwater greets you. Your boots splash into shallow, brackish water that has seeped across the stone floor, and you see Maren Vosk standing beside a desk, her gaze fixed on a brass key resting there. The air is thick with the weight of unanswered questions, the silence broken only by the gentle lapping of water against the lowest stair.\", \"summary\": \"Iri Calder enters the flooded counting house, finding Maren Vosk beside a brass key on the desk.\"}",
+          "answer": {
+            "description": "The door groans as you push it open, and the scent of damp parchment and saltwater greets you. Your boots splash into shallow, brackish water that has seeped across the stone floor, and you see Maren Vosk standing beside a desk, her gaze fixed on a brass key resting there. The air is thick with the weight of unanswered questions, the silence broken only by the gentle lapping of water against the lowest stair.",
+            "summary": "Iri Calder enters the flooded counting house, finding Maren Vosk beside a brass key on the desk."
+          },
+          "seconds": 1.349378061015159
+        }
+      ]
+    },
+    {
+      "id": "follow",
+      "rep": 4,
+      "facts": {
+        "room": "Counting House",
+        "moved": true,
+        "protagonist": [
+          "Iri Calder",
+          "Iri"
+        ],
+        "places": {
+          "Counting House": "Counting House",
+          "Market": "Market"
+        },
+        "exits": [
+          "Market"
+        ],
+        "present": [
+          "Maren Vosk",
+          "Tobin Reyes"
+        ],
+        "floor": [
+          "brass key"
+        ],
+        "carried": [],
+        "elsewhere": [
+          {
+            "name": "brass key",
+            "whereabouts": "Counting House",
+            "here": true
+          }
+        ],
+        "current": [
+          "You are unhurt.",
+          "Also here: Maren Vosk, Tobin Reyes. Nobody else is alive here.",
+          "Lying here: brass key.",
+          "You are carrying: nothing."
+        ],
+        "required": [],
+        "returning": false,
+        "settled": [
+          {
+            "who": "Tobin Reyes",
+            "chosen": "move",
+            "status": "applied",
+            "fact": "Tobin Reyes walked out of Market to Counting House and is no longer in Market."
+          }
+        ],
+        "follower": "Tobin Reyes",
+        "unseen": []
+      },
+      "requests": [
+        {
+          "system": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n",
+          "user": "## Universe Details\nphysics: Standard physics with magical exceptions allowing for spells and enchantments\ntechnology: Medieval level with magical enhancements\n\n## Story Details\ntitle: The Drowned Ledger\ngenre: mystery\nsummary: You are tracing a missing ship's account through the flooded counting house.\n\n## The Place\nname: Counting House\ndescription: Maren Vosk waits beside a brass key on the desk. Water laps at the lowest stair.\nlore: This counting house kept the harbour's manifests.\nways out: Market\n\n## Who Is Here\nIri Calder (Iri), Human -- the player, the one arriving\nMaren Vosk (Maren), Elf\nTobin Reyes (Tobin), Elf\n\n## Just Before This\nThe player has come from Market. You leave the market for the counting house.\n\n## Instructions\n- The player has never been here. This is the first time they have set\n  foot in it\n- Narrate discovery: what catches them on the way in, before they\n  have made sense of the rest\n- Address the player as \"you\", in the present tense\n- One paragraph. Do not re-describe the place item by item -- the\n  description above is already what is here, and your job is the moment\n  of coming into it\n- Anyone listed above is here; write them as already present, not as\n  arriving. Do not add a person who is not on that list. The one exception\n  is \"After You Come In\" below: tell each line of it as it says\n- Do not name a way out that is not on the list above\n- Respect the stated length of each field\n\n## Current State On Arrival\nThe place description is the world's original account. These current records\ntake precedence over its claims about people, items and wounds. Narrate the\nrecorded crossing result as part of this arrival.\nYou are unhurt.\nAlso here: Maren Vosk, Tobin Reyes. Nobody else is alive here.\nLying here: brass key.\nYou are carrying: nothing.\n\n## After You Come In\nRecorded by the game. Narrate each after your arrival, in the order given, and name each in the summary too: whoever walked in comes in after you.\nTobin Reyes walked out of Market to Counting House and is no longer in Market.\n",
+          "schema": {
+            "name": "Scene::Schema",
+            "description": null,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "What the player experiences as they arrive here, right now. Second person, present tense. One paragraph, 3 to 5 sentences.",
+                  "maxLength": 900
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What happened in this moment, for the game engine rather than the player. Third person. One sentence.",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "description",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "strict": true
+            }
+          },
+          "history": []
+        }
+      ],
+      "request_identity": {
+        "version": 1,
+        "digest": "3bf1438760a253d8"
+      },
+      "description": "The door groans as you push it open, and the scent of damp wood and old parchment greets you. Water sloshes at your boots on the lowest step, and you see Maren Vosk standing beside a brass key on the desk, her gaze steady. Tobin Reyes steps in behind you, silent but present, as the counting house’s flooded floor reflects the dim light filtering through the grimy windows.",
+      "summary": "Iri Calder enters the Counting House, where Maren Vosk and Tobin Reyes are present, and Tobin Reyes follows in from the Market.",
+      "error": null,
+      "calls": [
+        {
+          "purpose": "arrival",
+          "prompt": "## Universe Details\nphysics: Standard physics with magical exceptions allowing for spells and enchantments\ntechnology: Medieval level with magical enhancements\n\n## Story Details\ntitle: The Drowned Ledger\ngenre: mystery\nsummary: You are tracing a missing ship's account through the flooded counting house.\n\n## The Place\nname: Counting House\ndescription: Maren Vosk waits beside a brass key on the desk. Water laps at the lowest stair.\nlore: This counting house kept the harbour's manifests.\nways out: Market\n\n## Who Is Here\nIri Calder (Iri), Human -- the player, the one arriving\nMaren Vosk (Maren), Elf\nTobin Reyes (Tobin), Elf\n\n## Just Before This\nThe player has come from Market. You leave the market for the counting house.\n\n## Instructions\n- The player has never been here. This is the first time they have set\n  foot in it\n- Narrate discovery: what catches them on the way in, before they\n  have made sense of the rest\n- Address the player as \"you\", in the present tense\n- One paragraph. Do not re-describe the place item by item -- the\n  description above is already what is here, and your job is the moment\n  of coming into it\n- Anyone listed above is here; write them as already present, not as\n  arriving. Do not add a person who is not on that list. The one exception\n  is \"After You Come In\" below: tell each line of it as it says\n- Do not name a way out that is not on the list above\n- Respect the stated length of each field\n\n## Current State On Arrival\nThe place description is the world's original account. These current records\ntake precedence over its claims about people, items and wounds. Narrate the\nrecorded crossing result as part of this arrival.\nYou are unhurt.\nAlso here: Maren Vosk, Tobin Reyes. Nobody else is alive here.\nLying here: brass key.\nYou are carrying: nothing.\n\n## After You Come In\nRecorded by the game. Narrate each after your arrival, in the order given, and name each in the summary too: whoever walked in comes in after you.\nTobin Reyes walked out of Market to Counting House and is no longer in Market.\n",
+          "instructions": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n",
+          "schema": {
+            "name": "Scene::Schema",
+            "description": null,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "What the player experiences as they arrive here, right now. Second person, present tense. One paragraph, 3 to 5 sentences.",
+                  "maxLength": 900
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What happened in this moment, for the game engine rather than the player. Third person. One sentence.",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "description",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "strict": true
+            }
+          },
+          "history": [
+            {
+              "role": "system",
+              "content": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n"
+            }
+          ],
+          "requested_model": "mistralai/mistral-medium-3-5",
+          "provider": "openrouter",
+          "input_cap": 7385,
+          "output_cap": 2048,
+          "registry_rates": {
+            "input_per_million": 1.5,
+            "output_per_million": 7.5
+          },
+          "input_tokens": 203,
+          "output_tokens": 128,
+          "cached_tokens": 379,
+          "cache_creation_tokens": 0,
+          "thinking_tokens": 0,
+          "actual_model": "mistralai/mistral-medium-3-5",
+          "provider_cost_usd": 0.001833,
+          "provider_cost_metadata_error": null,
+          "registry_cost_usd": 0.001833,
+          "usage_upper_micros": 5470,
+          "raw_answer": "{\"description\": \"The door groans as you push it open, and the scent of damp wood and old parchment greets you. Water sloshes at your boots on the lowest step, and you see Maren Vosk standing beside a brass key on the desk, her gaze steady. Tobin Reyes steps in behind you, silent but present, as the counting house’s flooded floor reflects the dim light filtering through the grimy windows.\", \"summary\": \"Iri Calder enters the Counting House, where Maren Vosk and Tobin Reyes are present, and Tobin Reyes follows in from the Market.\"}",
+          "answer": {
+            "description": "The door groans as you push it open, and the scent of damp wood and old parchment greets you. Water sloshes at your boots on the lowest step, and you see Maren Vosk standing beside a brass key on the desk, her gaze steady. Tobin Reyes steps in behind you, silent but present, as the counting house’s flooded floor reflects the dim light filtering through the grimy windows.",
+            "summary": "Iri Calder enters the Counting House, where Maren Vosk and Tobin Reyes are present, and Tobin Reyes follows in from the Market."
+          },
+          "seconds": 1.2983136579860002
+        }
+      ]
+    },
+    {
+      "id": "unseen",
+      "rep": 4,
+      "facts": {
+        "room": "Counting House",
+        "moved": true,
+        "protagonist": [
+          "Iri Calder",
+          "Iri"
+        ],
+        "places": {
+          "Counting House": "Counting House",
+          "Market": "Market"
+        },
+        "exits": [
+          "Market"
+        ],
+        "present": [
+          "Maren Vosk"
+        ],
+        "floor": [
+          "brass key"
+        ],
+        "carried": [],
+        "elsewhere": [
+          {
+            "name": "brass key",
+            "whereabouts": "Counting House",
+            "here": true
+          }
+        ],
+        "current": [
+          "You are unhurt.",
+          "Also here: Maren Vosk. Nobody else is alive here.",
+          "Lying here: brass key.",
+          "You are carrying: nothing."
+        ],
+        "required": [],
+        "returning": false,
+        "settled": [
+          {
+            "who": "Tobin Reyes",
+            "chosen": "take",
+            "status": "applied",
+            "fact": "Tobin Reyes picked up tin lantern in Market and now holds it."
+          }
+        ],
+        "follower": null,
+        "unseen": [
+          "tin lantern"
+        ]
+      },
+      "requests": [
+        {
+          "system": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n",
+          "user": "## Universe Details\nphysics: Standard physics with magical exceptions allowing for spells and enchantments\ntechnology: Medieval level with magical enhancements\n\n## Story Details\ntitle: The Drowned Ledger\ngenre: mystery\nsummary: You are tracing a missing ship's account through the flooded counting house.\n\n## The Place\nname: Counting House\ndescription: Maren Vosk waits beside a brass key on the desk. Water laps at the lowest stair.\nlore: This counting house kept the harbour's manifests.\nways out: Market\n\n## Who Is Here\nIri Calder (Iri), Human -- the player, the one arriving\nMaren Vosk (Maren), Elf\n\n## Just Before This\nThe player has come from Market. You leave the market for the counting house.\n\n## Instructions\n- The player has never been here. This is the first time they have set\n  foot in it\n- Narrate discovery: what catches them on the way in, before they\n  have made sense of the rest\n- Address the player as \"you\", in the present tense\n- One paragraph. Do not re-describe the place item by item -- the\n  description above is already what is here, and your job is the moment\n  of coming into it\n- Anyone listed above is here; write them as already present, not as\n  arriving. Do not add a person who is not on that list\n- Do not name a way out that is not on the list above\n- Respect the stated length of each field\n\n## Current State On Arrival\nThe place description is the world's original account. These current records\ntake precedence over its claims about people, items and wounds. Narrate the\nrecorded crossing result as part of this arrival.\nYou are unhurt.\nAlso here: Maren Vosk. Nobody else is alive here.\nLying here: brass key.\nYou are carrying: nothing.\n",
+          "schema": {
+            "name": "Scene::Schema",
+            "description": null,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "What the player experiences as they arrive here, right now. Second person, present tense. One paragraph, 3 to 5 sentences.",
+                  "maxLength": 900
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What happened in this moment, for the game engine rather than the player. Third person. One sentence.",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "description",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "strict": true
+            }
+          },
+          "history": []
+        }
+      ],
+      "request_identity": {
+        "version": 1,
+        "digest": "93e3f770d2fd6fa7"
+      },
+      "description": "The door groans shut behind you, and the scent of damp parchment and saltwater fills your lungs. Your boots splash into shallow, brackish water that seeps across the stone floor, creeping toward the desk where Maren Vosk stands, silent and watchful. A single brass key glints on the surface beside her, catching the dim light filtering through the grimy windows.",
+      "summary": "Iri Calder enters the flooded counting house, finding Maren Vosk beside a brass key on the desk.",
+      "error": null,
+      "calls": [
+        {
+          "purpose": "arrival",
+          "prompt": "## Universe Details\nphysics: Standard physics with magical exceptions allowing for spells and enchantments\ntechnology: Medieval level with magical enhancements\n\n## Story Details\ntitle: The Drowned Ledger\ngenre: mystery\nsummary: You are tracing a missing ship's account through the flooded counting house.\n\n## The Place\nname: Counting House\ndescription: Maren Vosk waits beside a brass key on the desk. Water laps at the lowest stair.\nlore: This counting house kept the harbour's manifests.\nways out: Market\n\n## Who Is Here\nIri Calder (Iri), Human -- the player, the one arriving\nMaren Vosk (Maren), Elf\n\n## Just Before This\nThe player has come from Market. You leave the market for the counting house.\n\n## Instructions\n- The player has never been here. This is the first time they have set\n  foot in it\n- Narrate discovery: what catches them on the way in, before they\n  have made sense of the rest\n- Address the player as \"you\", in the present tense\n- One paragraph. Do not re-describe the place item by item -- the\n  description above is already what is here, and your job is the moment\n  of coming into it\n- Anyone listed above is here; write them as already present, not as\n  arriving. Do not add a person who is not on that list\n- Do not name a way out that is not on the list above\n- Respect the stated length of each field\n\n## Current State On Arrival\nThe place description is the world's original account. These current records\ntake precedence over its claims about people, items and wounds. Narrate the\nrecorded crossing result as part of this arrival.\nYou are unhurt.\nAlso here: Maren Vosk. Nobody else is alive here.\nLying here: brass key.\nYou are carrying: nothing.\n",
+          "instructions": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n",
+          "schema": {
+            "name": "Scene::Schema",
+            "description": null,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "What the player experiences as they arrive here, right now. Second person, present tense. One paragraph, 3 to 5 sentences.",
+                  "maxLength": 900
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What happened in this moment, for the game engine rather than the player. Third person. One sentence.",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "description",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "strict": true
+            }
+          },
+          "history": [
+            {
+              "role": "system",
+              "content": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n"
+            }
+          ],
+          "requested_model": "mistralai/mistral-medium-3-5",
+          "provider": "openrouter",
+          "input_cap": 7008,
+          "output_cap": 2048,
+          "registry_rates": {
+            "input_per_million": 1.5,
+            "output_per_million": 7.5
+          },
+          "input_tokens": 485,
+          "output_tokens": 112,
+          "cached_tokens": 0,
+          "cache_creation_tokens": 0,
+          "thinking_tokens": 0,
+          "actual_model": "mistralai/mistral-medium-3-5",
+          "provider_cost_usd": 0.0015675,
+          "provider_cost_metadata_error": null,
+          "registry_cost_usd": 0.0015675,
+          "usage_upper_micros": 4665,
+          "raw_answer": "{\"description\": \"The door groans shut behind you, and the scent of damp parchment and saltwater fills your lungs. Your boots splash into shallow, brackish water that seeps across the stone floor, creeping toward the desk where Maren Vosk stands, silent and watchful. A single brass key glints on the surface beside her, catching the dim light filtering through the grimy windows.\", \"summary\": \"Iri Calder enters the flooded counting house, finding Maren Vosk beside a brass key on the desk.\"}",
+          "answer": {
+            "description": "The door groans shut behind you, and the scent of damp parchment and saltwater fills your lungs. Your boots splash into shallow, brackish water that seeps across the stone floor, creeping toward the desk where Maren Vosk stands, silent and watchful. A single brass key glints on the surface beside her, catching the dim light filtering through the grimy windows.",
+            "summary": "Iri Calder enters the flooded counting house, finding Maren Vosk beside a brass key on the desk."
+          },
+          "seconds": 1.1735863699577749
+        }
+      ]
+    }
+  ],
+  "budget": {
+    "limit_micros": 2000000,
+    "model": "mistralai/mistral-medium-3-5",
+    "input_rate_bound": 5,
+    "output_rate_bound": 20,
+    "entries": [
+      {
+        "id": "9a7b5b55-86dd-4247-8e21-b081dc4964ea",
+        "label": "follow:1:arrival",
+        "state": "settled",
+        "input_cap": 7385,
+        "output_cap": 2048,
+        "reserved_micros": 77885,
+        "accounted_micros": 1803,
+        "receipt": {
+          "purpose": "arrival",
+          "prompt": "## Universe Details\nphysics: Standard physics with magical exceptions allowing for spells and enchantments\ntechnology: Medieval level with magical enhancements\n\n## Story Details\ntitle: The Drowned Ledger\ngenre: mystery\nsummary: You are tracing a missing ship's account through the flooded counting house.\n\n## The Place\nname: Counting House\ndescription: Maren Vosk waits beside a brass key on the desk. Water laps at the lowest stair.\nlore: This counting house kept the harbour's manifests.\nways out: Market\n\n## Who Is Here\nIri Calder (Iri), Human -- the player, the one arriving\nMaren Vosk (Maren), Elf\nTobin Reyes (Tobin), Elf\n\n## Just Before This\nThe player has come from Market. You leave the market for the counting house.\n\n## Instructions\n- The player has never been here. This is the first time they have set\n  foot in it\n- Narrate discovery: what catches them on the way in, before they\n  have made sense of the rest\n- Address the player as \"you\", in the present tense\n- One paragraph. Do not re-describe the place item by item -- the\n  description above is already what is here, and your job is the moment\n  of coming into it\n- Anyone listed above is here; write them as already present, not as\n  arriving. Do not add a person who is not on that list. The one exception\n  is \"After You Come In\" below: tell each line of it as it says\n- Do not name a way out that is not on the list above\n- Respect the stated length of each field\n\n## Current State On Arrival\nThe place description is the world's original account. These current records\ntake precedence over its claims about people, items and wounds. Narrate the\nrecorded crossing result as part of this arrival.\nYou are unhurt.\nAlso here: Maren Vosk, Tobin Reyes. Nobody else is alive here.\nLying here: brass key.\nYou are carrying: nothing.\n\n## After You Come In\nRecorded by the game. Narrate each after your arrival, in the order given, and name each in the summary too: whoever walked in comes in after you.\nTobin Reyes walked out of Market to Counting House and is no longer in Market.\n",
+          "instructions": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n",
+          "schema": {
+            "name": "Scene::Schema",
+            "description": null,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "What the player experiences as they arrive here, right now. Second person, present tense. One paragraph, 3 to 5 sentences.",
+                  "maxLength": 900
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What happened in this moment, for the game engine rather than the player. Third person. One sentence.",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "description",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "strict": true
+            }
+          },
+          "history": [
+            {
+              "role": "system",
+              "content": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n"
+            }
+          ],
+          "requested_model": "mistralai/mistral-medium-3-5",
+          "provider": "openrouter",
+          "input_cap": 7385,
+          "output_cap": 2048,
+          "registry_rates": {
+            "input_per_million": 1.5,
+            "output_per_million": 7.5
+          },
+          "input_tokens": 582,
+          "output_tokens": 124,
+          "cached_tokens": 0,
+          "cache_creation_tokens": 0,
+          "thinking_tokens": 0,
+          "actual_model": "mistralai/mistral-medium-3-5",
+          "provider_cost_usd": 0.001803,
+          "provider_cost_metadata_error": null,
+          "registry_cost_usd": 0.001803,
+          "usage_upper_micros": 5390,
+          "raw_answer": "{\"description\": \"The scent of damp parchment and saltwater greets you as you step inside, the air thick with the weight of unpaid debts. Water sloshes against the lowest stair, its surface rippling with the faint glow of enchanted ink. Maren Vosk stands beside a brass key on the desk, her sharp eyes tracking your arrival, while Tobin Reyes slips in behind you, silent as a shadow.\", \"summary\": \"Iri Calder enters the Counting House, where Maren Vosk and Tobin Reyes are present, and Tobin Reyes arrives from Market.\"}",
+          "answer": {
+            "description": "The scent of damp parchment and saltwater greets you as you step inside, the air thick with the weight of unpaid debts. Water sloshes against the lowest stair, its surface rippling with the faint glow of enchanted ink. Maren Vosk stands beside a brass key on the desk, her sharp eyes tracking your arrival, while Tobin Reyes slips in behind you, silent as a shadow.",
+            "summary": "Iri Calder enters the Counting House, where Maren Vosk and Tobin Reyes are present, and Tobin Reyes arrives from Market."
+          },
+          "seconds": 1.6062401019735262
+        }
+      },
+      {
+        "id": "72683632-70af-4a8c-b852-0ad33b936d11",
+        "label": "unseen:1:arrival",
+        "state": "settled",
+        "input_cap": 7008,
+        "output_cap": 2048,
+        "reserved_micros": 76000,
+        "accounted_micros": 1628,
+        "receipt": {
+          "purpose": "arrival",
+          "prompt": "## Universe Details\nphysics: Standard physics with magical exceptions allowing for spells and enchantments\ntechnology: Medieval level with magical enhancements\n\n## Story Details\ntitle: The Drowned Ledger\ngenre: mystery\nsummary: You are tracing a missing ship's account through the flooded counting house.\n\n## The Place\nname: Counting House\ndescription: Maren Vosk waits beside a brass key on the desk. Water laps at the lowest stair.\nlore: This counting house kept the harbour's manifests.\nways out: Market\n\n## Who Is Here\nIri Calder (Iri), Human -- the player, the one arriving\nMaren Vosk (Maren), Elf\n\n## Just Before This\nThe player has come from Market. You leave the market for the counting house.\n\n## Instructions\n- The player has never been here. This is the first time they have set\n  foot in it\n- Narrate discovery: what catches them on the way in, before they\n  have made sense of the rest\n- Address the player as \"you\", in the present tense\n- One paragraph. Do not re-describe the place item by item -- the\n  description above is already what is here, and your job is the moment\n  of coming into it\n- Anyone listed above is here; write them as already present, not as\n  arriving. Do not add a person who is not on that list\n- Do not name a way out that is not on the list above\n- Respect the stated length of each field\n\n## Current State On Arrival\nThe place description is the world's original account. These current records\ntake precedence over its claims about people, items and wounds. Narrate the\nrecorded crossing result as part of this arrival.\nYou are unhurt.\nAlso here: Maren Vosk. Nobody else is alive here.\nLying here: brass key.\nYou are carrying: nothing.\n",
+          "instructions": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n",
+          "schema": {
+            "name": "Scene::Schema",
+            "description": null,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "What the player experiences as they arrive here, right now. Second person, present tense. One paragraph, 3 to 5 sentences.",
+                  "maxLength": 900
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What happened in this moment, for the game engine rather than the player. Third person. One sentence.",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "description",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "strict": true
+            }
+          },
+          "history": [
+            {
+              "role": "system",
+              "content": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n"
+            }
+          ],
+          "requested_model": "mistralai/mistral-medium-3-5",
+          "provider": "openrouter",
+          "input_cap": 7008,
+          "output_cap": 2048,
+          "registry_rates": {
+            "input_per_million": 1.5,
+            "output_per_million": 7.5
+          },
+          "input_tokens": 485,
+          "output_tokens": 120,
+          "cached_tokens": 0,
+          "cache_creation_tokens": 0,
+          "thinking_tokens": 0,
+          "actual_model": "mistralai/mistral-medium-3-5",
+          "provider_cost_usd": 0.0016275,
+          "provider_cost_metadata_error": null,
+          "registry_cost_usd": 0.0016275,
+          "usage_upper_micros": 4825,
+          "raw_answer": "{\"description\": \"The door groans shut behind you, and the first thing that strikes you is the cold—water seeps through the floorboards, creeping toward your boots. Maren Vosk stands motionless beside a desk, her sharp eyes fixed on the brass key resting there, as if waiting for you to notice it. The air smells of damp wood and old ink, and the faint lapping of water against the lowest stair echoes in the silence.\", \"summary\": \"Iri Calder enters the flooded counting house, where Maren Vosk and a brass key await.\"}",
+          "answer": {
+            "description": "The door groans shut behind you, and the first thing that strikes you is the cold—water seeps through the floorboards, creeping toward your boots. Maren Vosk stands motionless beside a desk, her sharp eyes fixed on the brass key resting there, as if waiting for you to notice it. The air smells of damp wood and old ink, and the faint lapping of water against the lowest stair echoes in the silence.",
+            "summary": "Iri Calder enters the flooded counting house, where Maren Vosk and a brass key await."
+          },
+          "seconds": 1.2717931980732828
+        }
+      },
+      {
+        "id": "7b79de9e-bffd-4ad1-8982-fee60385b203",
+        "label": "follow:2:arrival",
+        "state": "settled",
+        "input_cap": 7385,
+        "output_cap": 2048,
+        "reserved_micros": 77885,
+        "accounted_micros": 1833,
+        "receipt": {
+          "purpose": "arrival",
+          "prompt": "## Universe Details\nphysics: Standard physics with magical exceptions allowing for spells and enchantments\ntechnology: Medieval level with magical enhancements\n\n## Story Details\ntitle: The Drowned Ledger\ngenre: mystery\nsummary: You are tracing a missing ship's account through the flooded counting house.\n\n## The Place\nname: Counting House\ndescription: Maren Vosk waits beside a brass key on the desk. Water laps at the lowest stair.\nlore: This counting house kept the harbour's manifests.\nways out: Market\n\n## Who Is Here\nIri Calder (Iri), Human -- the player, the one arriving\nMaren Vosk (Maren), Elf\nTobin Reyes (Tobin), Elf\n\n## Just Before This\nThe player has come from Market. You leave the market for the counting house.\n\n## Instructions\n- The player has never been here. This is the first time they have set\n  foot in it\n- Narrate discovery: what catches them on the way in, before they\n  have made sense of the rest\n- Address the player as \"you\", in the present tense\n- One paragraph. Do not re-describe the place item by item -- the\n  description above is already what is here, and your job is the moment\n  of coming into it\n- Anyone listed above is here; write them as already present, not as\n  arriving. Do not add a person who is not on that list. The one exception\n  is \"After You Come In\" below: tell each line of it as it says\n- Do not name a way out that is not on the list above\n- Respect the stated length of each field\n\n## Current State On Arrival\nThe place description is the world's original account. These current records\ntake precedence over its claims about people, items and wounds. Narrate the\nrecorded crossing result as part of this arrival.\nYou are unhurt.\nAlso here: Maren Vosk, Tobin Reyes. Nobody else is alive here.\nLying here: brass key.\nYou are carrying: nothing.\n\n## After You Come In\nRecorded by the game. Narrate each after your arrival, in the order given, and name each in the summary too: whoever walked in comes in after you.\nTobin Reyes walked out of Market to Counting House and is no longer in Market.\n",
+          "instructions": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n",
+          "schema": {
+            "name": "Scene::Schema",
+            "description": null,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "What the player experiences as they arrive here, right now. Second person, present tense. One paragraph, 3 to 5 sentences.",
+                  "maxLength": 900
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What happened in this moment, for the game engine rather than the player. Third person. One sentence.",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "description",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "strict": true
+            }
+          },
+          "history": [
+            {
+              "role": "system",
+              "content": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n"
+            }
+          ],
+          "requested_model": "mistralai/mistral-medium-3-5",
+          "provider": "openrouter",
+          "input_cap": 7385,
+          "output_cap": 2048,
+          "registry_rates": {
+            "input_per_million": 1.5,
+            "output_per_million": 7.5
+          },
+          "input_tokens": 582,
+          "output_tokens": 128,
+          "cached_tokens": 0,
+          "cache_creation_tokens": 0,
+          "thinking_tokens": 0,
+          "actual_model": "mistralai/mistral-medium-3-5",
+          "provider_cost_usd": 0.001833,
+          "provider_cost_metadata_error": null,
+          "registry_cost_usd": 0.001833,
+          "usage_upper_micros": 5470,
+          "raw_answer": "{\"description\": \"The door groans as you push it open, and the scent of damp wood and old parchment greets you. Water sloshes at your boots, creeping up the lowest stair, while the dim light catches the glint of a brass key on the desk. Maren Vosk stands beside it, her sharp eyes flicking toward you, and Tobin Reyes steps in just behind you, shaking rain from his cloak.\", \"summary\": \"Iri Calder enters the flooded Counting House, where Maren Vosk and Tobin Reyes are present, and Tobin Reyes arrives from Market.\"}",
+          "answer": {
+            "description": "The door groans as you push it open, and the scent of damp wood and old parchment greets you. Water sloshes at your boots, creeping up the lowest stair, while the dim light catches the glint of a brass key on the desk. Maren Vosk stands beside it, her sharp eyes flicking toward you, and Tobin Reyes steps in just behind you, shaking rain from his cloak.",
+            "summary": "Iri Calder enters the flooded Counting House, where Maren Vosk and Tobin Reyes are present, and Tobin Reyes arrives from Market."
+          },
+          "seconds": 1.5240856969030574
+        }
+      },
+      {
+        "id": "16e909b6-b863-4291-98c1-0484816dfc35",
+        "label": "unseen:2:arrival",
+        "state": "settled",
+        "input_cap": 7008,
+        "output_cap": 2048,
+        "reserved_micros": 76000,
+        "accounted_micros": 1628,
+        "receipt": {
+          "purpose": "arrival",
+          "prompt": "## Universe Details\nphysics: Standard physics with magical exceptions allowing for spells and enchantments\ntechnology: Medieval level with magical enhancements\n\n## Story Details\ntitle: The Drowned Ledger\ngenre: mystery\nsummary: You are tracing a missing ship's account through the flooded counting house.\n\n## The Place\nname: Counting House\ndescription: Maren Vosk waits beside a brass key on the desk. Water laps at the lowest stair.\nlore: This counting house kept the harbour's manifests.\nways out: Market\n\n## Who Is Here\nIri Calder (Iri), Human -- the player, the one arriving\nMaren Vosk (Maren), Elf\n\n## Just Before This\nThe player has come from Market. You leave the market for the counting house.\n\n## Instructions\n- The player has never been here. This is the first time they have set\n  foot in it\n- Narrate discovery: what catches them on the way in, before they\n  have made sense of the rest\n- Address the player as \"you\", in the present tense\n- One paragraph. Do not re-describe the place item by item -- the\n  description above is already what is here, and your job is the moment\n  of coming into it\n- Anyone listed above is here; write them as already present, not as\n  arriving. Do not add a person who is not on that list\n- Do not name a way out that is not on the list above\n- Respect the stated length of each field\n\n## Current State On Arrival\nThe place description is the world's original account. These current records\ntake precedence over its claims about people, items and wounds. Narrate the\nrecorded crossing result as part of this arrival.\nYou are unhurt.\nAlso here: Maren Vosk. Nobody else is alive here.\nLying here: brass key.\nYou are carrying: nothing.\n",
+          "instructions": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n",
+          "schema": {
+            "name": "Scene::Schema",
+            "description": null,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "What the player experiences as they arrive here, right now. Second person, present tense. One paragraph, 3 to 5 sentences.",
+                  "maxLength": 900
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What happened in this moment, for the game engine rather than the player. Third person. One sentence.",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "description",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "strict": true
+            }
+          },
+          "history": [
+            {
+              "role": "system",
+              "content": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n"
+            }
+          ],
+          "requested_model": "mistralai/mistral-medium-3-5",
+          "provider": "openrouter",
+          "input_cap": 7008,
+          "output_cap": 2048,
+          "registry_rates": {
+            "input_per_million": 1.5,
+            "output_per_million": 7.5
+          },
+          "input_tokens": 485,
+          "output_tokens": 120,
+          "cached_tokens": 0,
+          "cache_creation_tokens": 0,
+          "thinking_tokens": 0,
+          "actual_model": "mistralai/mistral-medium-3-5",
+          "provider_cost_usd": 0.0016275,
+          "provider_cost_metadata_error": null,
+          "registry_cost_usd": 0.0016275,
+          "usage_upper_micros": 4825,
+          "raw_answer": "{\"description\": \"The door groans as you push it open, and the scent of damp wood and old ink greets you. Your boots splash into shallow water that has seeped across the threshold, and you see Maren Vosk standing beside a desk, her gaze fixed on a brass key resting there. The air is thick with the weight of unanswered questions, the silence broken only by the gentle lapping of water against the lowest stair.\", \"summary\": \"Iri Calder enters the flooded counting house, finding Maren Vosk and a brass key on the desk.\"}",
+          "answer": {
+            "description": "The door groans as you push it open, and the scent of damp wood and old ink greets you. Your boots splash into shallow water that has seeped across the threshold, and you see Maren Vosk standing beside a desk, her gaze fixed on a brass key resting there. The air is thick with the weight of unanswered questions, the silence broken only by the gentle lapping of water against the lowest stair.",
+            "summary": "Iri Calder enters the flooded counting house, finding Maren Vosk and a brass key on the desk."
+          },
+          "seconds": 1.2919750440632924
+        }
+      },
+      {
+        "id": "f4c0a5ab-1c2a-4768-98e3-e03c293159a5",
+        "label": "follow:3:arrival",
+        "state": "settled",
+        "input_cap": 7385,
+        "output_cap": 2048,
+        "reserved_micros": 77885,
+        "accounted_micros": 1826,
+        "receipt": {
+          "purpose": "arrival",
+          "prompt": "## Universe Details\nphysics: Standard physics with magical exceptions allowing for spells and enchantments\ntechnology: Medieval level with magical enhancements\n\n## Story Details\ntitle: The Drowned Ledger\ngenre: mystery\nsummary: You are tracing a missing ship's account through the flooded counting house.\n\n## The Place\nname: Counting House\ndescription: Maren Vosk waits beside a brass key on the desk. Water laps at the lowest stair.\nlore: This counting house kept the harbour's manifests.\nways out: Market\n\n## Who Is Here\nIri Calder (Iri), Human -- the player, the one arriving\nMaren Vosk (Maren), Elf\nTobin Reyes (Tobin), Elf\n\n## Just Before This\nThe player has come from Market. You leave the market for the counting house.\n\n## Instructions\n- The player has never been here. This is the first time they have set\n  foot in it\n- Narrate discovery: what catches them on the way in, before they\n  have made sense of the rest\n- Address the player as \"you\", in the present tense\n- One paragraph. Do not re-describe the place item by item -- the\n  description above is already what is here, and your job is the moment\n  of coming into it\n- Anyone listed above is here; write them as already present, not as\n  arriving. Do not add a person who is not on that list. The one exception\n  is \"After You Come In\" below: tell each line of it as it says\n- Do not name a way out that is not on the list above\n- Respect the stated length of each field\n\n## Current State On Arrival\nThe place description is the world's original account. These current records\ntake precedence over its claims about people, items and wounds. Narrate the\nrecorded crossing result as part of this arrival.\nYou are unhurt.\nAlso here: Maren Vosk, Tobin Reyes. Nobody else is alive here.\nLying here: brass key.\nYou are carrying: nothing.\n\n## After You Come In\nRecorded by the game. Narrate each after your arrival, in the order given, and name each in the summary too: whoever walked in comes in after you.\nTobin Reyes walked out of Market to Counting House and is no longer in Market.\n",
+          "instructions": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n",
+          "schema": {
+            "name": "Scene::Schema",
+            "description": null,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "What the player experiences as they arrive here, right now. Second person, present tense. One paragraph, 3 to 5 sentences.",
+                  "maxLength": 900
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What happened in this moment, for the game engine rather than the player. Third person. One sentence.",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "description",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "strict": true
+            }
+          },
+          "history": [
+            {
+              "role": "system",
+              "content": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n"
+            }
+          ],
+          "requested_model": "mistralai/mistral-medium-3-5",
+          "provider": "openrouter",
+          "input_cap": 7385,
+          "output_cap": 2048,
+          "registry_rates": {
+            "input_per_million": 1.5,
+            "output_per_million": 7.5
+          },
+          "input_tokens": 582,
+          "output_tokens": 127,
+          "cached_tokens": 0,
+          "cache_creation_tokens": 0,
+          "thinking_tokens": 0,
+          "actual_model": "mistralai/mistral-medium-3-5",
+          "provider_cost_usd": 0.0018255,
+          "provider_cost_metadata_error": null,
+          "registry_cost_usd": 0.0018255,
+          "usage_upper_micros": 5450,
+          "raw_answer": "{\"description\": \"The door groans as you push it open, and the scent of damp wood and old parchment greets you. Water sloshes at your boots, creeping up the lowest stair, while the dim light catches the glint of a brass key on the desk. Maren Vosk stands beside it, her sharp eyes flicking toward you, and Tobin Reyes steps in just behind you, shaking water from his cloak.\", \"summary\": \"Iri Calder enters the Counting House, where Maren Vosk and Tobin Reyes are present, and Tobin Reyes arrives from Market.\"}",
+          "answer": {
+            "description": "The door groans as you push it open, and the scent of damp wood and old parchment greets you. Water sloshes at your boots, creeping up the lowest stair, while the dim light catches the glint of a brass key on the desk. Maren Vosk stands beside it, her sharp eyes flicking toward you, and Tobin Reyes steps in just behind you, shaking water from his cloak.",
+            "summary": "Iri Calder enters the Counting House, where Maren Vosk and Tobin Reyes are present, and Tobin Reyes arrives from Market."
+          },
+          "seconds": 1.3394615160068497
+        }
+      },
+      {
+        "id": "3ead199e-980c-4bd1-8fbd-412845eb6172",
+        "label": "unseen:3:arrival",
+        "state": "settled",
+        "input_cap": 7008,
+        "output_cap": 2048,
+        "reserved_micros": 76000,
+        "accounted_micros": 1673,
+        "receipt": {
+          "purpose": "arrival",
+          "prompt": "## Universe Details\nphysics: Standard physics with magical exceptions allowing for spells and enchantments\ntechnology: Medieval level with magical enhancements\n\n## Story Details\ntitle: The Drowned Ledger\ngenre: mystery\nsummary: You are tracing a missing ship's account through the flooded counting house.\n\n## The Place\nname: Counting House\ndescription: Maren Vosk waits beside a brass key on the desk. Water laps at the lowest stair.\nlore: This counting house kept the harbour's manifests.\nways out: Market\n\n## Who Is Here\nIri Calder (Iri), Human -- the player, the one arriving\nMaren Vosk (Maren), Elf\n\n## Just Before This\nThe player has come from Market. You leave the market for the counting house.\n\n## Instructions\n- The player has never been here. This is the first time they have set\n  foot in it\n- Narrate discovery: what catches them on the way in, before they\n  have made sense of the rest\n- Address the player as \"you\", in the present tense\n- One paragraph. Do not re-describe the place item by item -- the\n  description above is already what is here, and your job is the moment\n  of coming into it\n- Anyone listed above is here; write them as already present, not as\n  arriving. Do not add a person who is not on that list\n- Do not name a way out that is not on the list above\n- Respect the stated length of each field\n\n## Current State On Arrival\nThe place description is the world's original account. These current records\ntake precedence over its claims about people, items and wounds. Narrate the\nrecorded crossing result as part of this arrival.\nYou are unhurt.\nAlso here: Maren Vosk. Nobody else is alive here.\nLying here: brass key.\nYou are carrying: nothing.\n",
+          "instructions": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n",
+          "schema": {
+            "name": "Scene::Schema",
+            "description": null,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "What the player experiences as they arrive here, right now. Second person, present tense. One paragraph, 3 to 5 sentences.",
+                  "maxLength": 900
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What happened in this moment, for the game engine rather than the player. Third person. One sentence.",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "description",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "strict": true
+            }
+          },
+          "history": [
+            {
+              "role": "system",
+              "content": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n"
+            }
+          ],
+          "requested_model": "mistralai/mistral-medium-3-5",
+          "provider": "openrouter",
+          "input_cap": 7008,
+          "output_cap": 2048,
+          "registry_rates": {
+            "input_per_million": 1.5,
+            "output_per_million": 7.5
+          },
+          "input_tokens": 234,
+          "output_tokens": 126,
+          "cached_tokens": 251,
+          "cache_creation_tokens": 0,
+          "thinking_tokens": 0,
+          "actual_model": "mistralai/mistral-medium-3-5",
+          "provider_cost_usd": 0.0016725,
+          "provider_cost_metadata_error": null,
+          "registry_cost_usd": 0.0016725,
+          "usage_upper_micros": 4945,
+          "raw_answer": "{\"description\": \"The door groans as you push it open, and the scent of damp parchment and saltwater greets you. Your boots splash into shallow, brackish water that has seeped across the stone floor, and you see Maren Vosk standing beside a desk, her gaze fixed on a brass key resting there. The air is thick with the weight of unanswered questions, the silence broken only by the gentle lapping of water against the lowest stair.\", \"summary\": \"Iri Calder enters the flooded counting house, finding Maren Vosk beside a brass key on the desk.\"}",
+          "answer": {
+            "description": "The door groans as you push it open, and the scent of damp parchment and saltwater greets you. Your boots splash into shallow, brackish water that has seeped across the stone floor, and you see Maren Vosk standing beside a desk, her gaze fixed on a brass key resting there. The air is thick with the weight of unanswered questions, the silence broken only by the gentle lapping of water against the lowest stair.",
+            "summary": "Iri Calder enters the flooded counting house, finding Maren Vosk beside a brass key on the desk."
+          },
+          "seconds": 1.349378061015159
+        }
+      },
+      {
+        "id": "3e8d96a9-5ba4-4e45-a268-159e4c652948",
+        "label": "follow:4:arrival",
+        "state": "settled",
+        "input_cap": 7385,
+        "output_cap": 2048,
+        "reserved_micros": 77885,
+        "accounted_micros": 1833,
+        "receipt": {
+          "purpose": "arrival",
+          "prompt": "## Universe Details\nphysics: Standard physics with magical exceptions allowing for spells and enchantments\ntechnology: Medieval level with magical enhancements\n\n## Story Details\ntitle: The Drowned Ledger\ngenre: mystery\nsummary: You are tracing a missing ship's account through the flooded counting house.\n\n## The Place\nname: Counting House\ndescription: Maren Vosk waits beside a brass key on the desk. Water laps at the lowest stair.\nlore: This counting house kept the harbour's manifests.\nways out: Market\n\n## Who Is Here\nIri Calder (Iri), Human -- the player, the one arriving\nMaren Vosk (Maren), Elf\nTobin Reyes (Tobin), Elf\n\n## Just Before This\nThe player has come from Market. You leave the market for the counting house.\n\n## Instructions\n- The player has never been here. This is the first time they have set\n  foot in it\n- Narrate discovery: what catches them on the way in, before they\n  have made sense of the rest\n- Address the player as \"you\", in the present tense\n- One paragraph. Do not re-describe the place item by item -- the\n  description above is already what is here, and your job is the moment\n  of coming into it\n- Anyone listed above is here; write them as already present, not as\n  arriving. Do not add a person who is not on that list. The one exception\n  is \"After You Come In\" below: tell each line of it as it says\n- Do not name a way out that is not on the list above\n- Respect the stated length of each field\n\n## Current State On Arrival\nThe place description is the world's original account. These current records\ntake precedence over its claims about people, items and wounds. Narrate the\nrecorded crossing result as part of this arrival.\nYou are unhurt.\nAlso here: Maren Vosk, Tobin Reyes. Nobody else is alive here.\nLying here: brass key.\nYou are carrying: nothing.\n\n## After You Come In\nRecorded by the game. Narrate each after your arrival, in the order given, and name each in the summary too: whoever walked in comes in after you.\nTobin Reyes walked out of Market to Counting House and is no longer in Market.\n",
+          "instructions": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n",
+          "schema": {
+            "name": "Scene::Schema",
+            "description": null,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "What the player experiences as they arrive here, right now. Second person, present tense. One paragraph, 3 to 5 sentences.",
+                  "maxLength": 900
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What happened in this moment, for the game engine rather than the player. Third person. One sentence.",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "description",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "strict": true
+            }
+          },
+          "history": [
+            {
+              "role": "system",
+              "content": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n"
+            }
+          ],
+          "requested_model": "mistralai/mistral-medium-3-5",
+          "provider": "openrouter",
+          "input_cap": 7385,
+          "output_cap": 2048,
+          "registry_rates": {
+            "input_per_million": 1.5,
+            "output_per_million": 7.5
+          },
+          "input_tokens": 203,
+          "output_tokens": 128,
+          "cached_tokens": 379,
+          "cache_creation_tokens": 0,
+          "thinking_tokens": 0,
+          "actual_model": "mistralai/mistral-medium-3-5",
+          "provider_cost_usd": 0.001833,
+          "provider_cost_metadata_error": null,
+          "registry_cost_usd": 0.001833,
+          "usage_upper_micros": 5470,
+          "raw_answer": "{\"description\": \"The door groans as you push it open, and the scent of damp wood and old parchment greets you. Water sloshes at your boots on the lowest step, and you see Maren Vosk standing beside a brass key on the desk, her gaze steady. Tobin Reyes steps in behind you, silent but present, as the counting house’s flooded floor reflects the dim light filtering through the grimy windows.\", \"summary\": \"Iri Calder enters the Counting House, where Maren Vosk and Tobin Reyes are present, and Tobin Reyes follows in from the Market.\"}",
+          "answer": {
+            "description": "The door groans as you push it open, and the scent of damp wood and old parchment greets you. Water sloshes at your boots on the lowest step, and you see Maren Vosk standing beside a brass key on the desk, her gaze steady. Tobin Reyes steps in behind you, silent but present, as the counting house’s flooded floor reflects the dim light filtering through the grimy windows.",
+            "summary": "Iri Calder enters the Counting House, where Maren Vosk and Tobin Reyes are present, and Tobin Reyes follows in from the Market."
+          },
+          "seconds": 1.2983136579860002
+        }
+      },
+      {
+        "id": "ec40c010-a038-4c0a-9bfc-8038826973d1",
+        "label": "unseen:4:arrival",
+        "state": "settled",
+        "input_cap": 7008,
+        "output_cap": 2048,
+        "reserved_micros": 76000,
+        "accounted_micros": 1568,
+        "receipt": {
+          "purpose": "arrival",
+          "prompt": "## Universe Details\nphysics: Standard physics with magical exceptions allowing for spells and enchantments\ntechnology: Medieval level with magical enhancements\n\n## Story Details\ntitle: The Drowned Ledger\ngenre: mystery\nsummary: You are tracing a missing ship's account through the flooded counting house.\n\n## The Place\nname: Counting House\ndescription: Maren Vosk waits beside a brass key on the desk. Water laps at the lowest stair.\nlore: This counting house kept the harbour's manifests.\nways out: Market\n\n## Who Is Here\nIri Calder (Iri), Human -- the player, the one arriving\nMaren Vosk (Maren), Elf\n\n## Just Before This\nThe player has come from Market. You leave the market for the counting house.\n\n## Instructions\n- The player has never been here. This is the first time they have set\n  foot in it\n- Narrate discovery: what catches them on the way in, before they\n  have made sense of the rest\n- Address the player as \"you\", in the present tense\n- One paragraph. Do not re-describe the place item by item -- the\n  description above is already what is here, and your job is the moment\n  of coming into it\n- Anyone listed above is here; write them as already present, not as\n  arriving. Do not add a person who is not on that list\n- Do not name a way out that is not on the list above\n- Respect the stated length of each field\n\n## Current State On Arrival\nThe place description is the world's original account. These current records\ntake precedence over its claims about people, items and wounds. Narrate the\nrecorded crossing result as part of this arrival.\nYou are unhurt.\nAlso here: Maren Vosk. Nobody else is alive here.\nLying here: brass key.\nYou are carrying: nothing.\n",
+          "instructions": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n",
+          "schema": {
+            "name": "Scene::Schema",
+            "description": null,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "What the player experiences as they arrive here, right now. Second person, present tense. One paragraph, 3 to 5 sentences.",
+                  "maxLength": 900
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "What happened in this moment, for the game engine rather than the player. Third person. One sentence.",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "description",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "strict": true
+            }
+          },
+          "history": [
+            {
+              "role": "system",
+              "content": "You narrate a text adventure. You write the moment a player walks into a\nplace: what reaches them first, in the second person and the present\ntense. You never break character, never offer a numbered menu, and never\nmention that you are a narrator.\n\nDO NOT INCLUDE EMOJIS IN YOUR RESPONSE.\n"
+            }
+          ],
+          "requested_model": "mistralai/mistral-medium-3-5",
+          "provider": "openrouter",
+          "input_cap": 7008,
+          "output_cap": 2048,
+          "registry_rates": {
+            "input_per_million": 1.5,
+            "output_per_million": 7.5
+          },
+          "input_tokens": 485,
+          "output_tokens": 112,
+          "cached_tokens": 0,
+          "cache_creation_tokens": 0,
+          "thinking_tokens": 0,
+          "actual_model": "mistralai/mistral-medium-3-5",
+          "provider_cost_usd": 0.0015675,
+          "provider_cost_metadata_error": null,
+          "registry_cost_usd": 0.0015675,
+          "usage_upper_micros": 4665,
+          "raw_answer": "{\"description\": \"The door groans shut behind you, and the scent of damp parchment and saltwater fills your lungs. Your boots splash into shallow, brackish water that seeps across the stone floor, creeping toward the desk where Maren Vosk stands, silent and watchful. A single brass key glints on the surface beside her, catching the dim light filtering through the grimy windows.\", \"summary\": \"Iri Calder enters the flooded counting house, finding Maren Vosk beside a brass key on the desk.\"}",
+          "answer": {
+            "description": "The door groans shut behind you, and the scent of damp parchment and saltwater fills your lungs. Your boots splash into shallow, brackish water that seeps across the stone floor, creeping toward the desk where Maren Vosk stands, silent and watchful. A single brass key glints on the surface beside her, catching the dim light filtering through the grimy windows.",
+            "summary": "Iri Calder enters the flooded counting house, finding Maren Vosk beside a brass key on the desk."
+          },
+          "seconds": 1.1735863699577749
+        }
+      }
+    ]
+  }
+}

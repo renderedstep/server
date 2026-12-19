@@ -30,8 +30,9 @@ class Eval::Arrival::SeenKeptSetTest < ActiveSupport::TestCase
     assert ledger.all? { |entry| entry.fetch("state") == "settled" }
   end
 
-  test "the manifest names both sets, so deleting one is a failing test" do
-    %w[arrival-seen-after-2026-12-18 arrival-seen-before-2026-12-18].each do |set|
+  test "the manifest names every set, so deleting one is a failing test" do
+    %w[arrival-seen-told-b-2026-12-19 arrival-seen-told-2026-12-19
+       arrival-seen-after-2026-12-18 arrival-seen-before-2026-12-18].each do |set|
       assert_includes Eval::MEASUREMENT_FILES, "db/eval/#{set}/#{Eval::Arrival::RESULTS}"
     end
   end

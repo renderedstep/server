@@ -4,8 +4,8 @@ require "test_helper"
 # played: whoever walked in after the party is told after the arrival, and
 # what was done in the room left behind is told nowhere.
 class Eval::Arrival::SeenStageTest < ActiveSupport::TestCase
-  AFTER = "## After You Come In\nRecorded by the game. Narrate each after your arrival, in the order given: " \
-          "whoever walked in comes in after you.\n"
+  AFTER = "## After You Come In\nRecorded by the game. Narrate each after your arrival, in the order given, " \
+          "and name each in the summary too: whoever walked in comes in after you.\n"
   # The rule on who is here names the block as its one exception, only
   # where the block is sent.
   EXCEPTION = "arriving. Do not add a person who is not on that list. The one exception\n  " \

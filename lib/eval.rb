@@ -131,6 +131,14 @@ module Eval
     test/lib/eval/arrival/shout_kept_set_test.rb
     db/eval/arrival-shout-after-2026-12-18/arrival.json
     db/eval/arrival-shout-after-2026-12-18/README.md
+    db/eval/arrival-seen-told-2026-12-19/arrival.json
+    db/eval/arrival-seen-told-2026-12-19/README.md
+    db/eval/arrival-shout-told-2026-12-19/arrival.json
+    db/eval/arrival-shout-told-2026-12-19/README.md
+    db/eval/arrival-seen-told-b-2026-12-19/arrival.json
+    db/eval/arrival-seen-told-b-2026-12-19/README.md
+    db/eval/arrival-shout-told-b-2026-12-19/arrival.json
+    db/eval/arrival-shout-told-b-2026-12-19/README.md
     lib/eval/prompt/shout.rb
     lib/eval/prompt/shout/stage.rb
     lib/eval/prompt/shout/bench.rb
