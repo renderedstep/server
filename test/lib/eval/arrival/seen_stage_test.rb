@@ -4,12 +4,17 @@ require "test_helper"
 # played: whoever walked in after the party is told after the arrival, and
 # what was done in the room left behind is told nowhere.
 class Eval::Arrival::SeenStageTest < ActiveSupport::TestCase
-  AFTER = "## After You Come In\nRecorded by the game. Narrate each after your arrival, in the order given: " \
-          "whoever walked in comes in after you.\n"
+  AFTER = "## After You Come In\nRecorded by the game. Narrate each after your arrival, in the order given, " \
+          "and name each in the summary too: whoever walked in comes in after you.\n"
+  # The rule on who is here names the block as its one exception, only
+  # where the block is sent.
+  EXCEPTION = "arriving. Do not add a person who is not on that list. The one exception\n  " \
+              "is \"After You Come In\" below: tell each line of it as it says\n"
 
   test "somebody who walked in behind the party is told after the arrival" do
     prompt, facts = staged("follow")
     assert_includes prompt, "#{AFTER}Tobin Reyes walked out of Market to Counting House and is no longer in Market.\n"
+    assert_includes prompt, EXCEPTION
     assert_operator prompt.index("## As You Come In").to_i, :<=, prompt.index("## After You Come In")
     assert_equal "Tobin Reyes", facts.fetch("follower")
     assert_includes facts.fetch("present"), "Tobin Reyes"
@@ -19,6 +24,7 @@ class Eval::Arrival::SeenStageTest < ActiveSupport::TestCase
   test "what was done in the room left behind is not in the arrival" do
     prompt, facts = staged("unseen")
     refute_includes prompt, "## After You Come In"
+    refute_includes prompt, "The one exception"
     refute_includes prompt, "lantern"
     refute_includes prompt, "Tobin"
     assert_nil facts.fetch("follower")

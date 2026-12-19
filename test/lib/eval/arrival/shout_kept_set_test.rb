@@ -30,9 +30,11 @@ class Eval::Arrival::ShoutKeptSetTest < ActiveSupport::TestCase
     assert ledger.all? { |entry| entry.fetch("state") == "settled" }
   end
 
-  test "the manifest names the set, so deleting it is a failing test" do
-    %w[arrival.json README.md].each do |file|
-      assert_includes Eval::MEASUREMENT_FILES, "db/eval/arrival-shout-after-2026-12-18/#{file}"
+  test "the manifest names every set, so deleting one is a failing test" do
+    %w[arrival-shout-told-b-2026-12-19 arrival-shout-told-2026-12-19 arrival-shout-after-2026-12-18].each do |set|
+      %w[arrival.json README.md].each do |file|
+        assert_includes Eval::MEASUREMENT_FILES, "db/eval/#{set}/#{file}"
+      end
     end
     assert_includes Eval::MEASUREMENT_FILES, "test/lib/eval/arrival/shout_kept_set_test.rb"
   end
