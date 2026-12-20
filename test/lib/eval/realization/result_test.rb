@@ -126,6 +126,15 @@ class Eval::Realization::ResultTest < ActiveSupport::TestCase
     assert_includes printed, "This is a PROMPT comparison on one model"
   end
 
+  test "two sets without a prompt digest are not called the null check" do
+    printed = capture do |io|
+      Eval::Realization::Comparison.new(result(prompt_digest: nil), result(prompt_digest: nil), io: io).print
+    end
+
+    assert_includes printed, "records no prompt digest"
+    assert_not_includes printed, "the null check"
+  end
+
   test "two sets with nothing in common refuse to be paired" do
     error = assert_raises(Eval::Realization::Comparison::Unpairable) do
       Eval::Realization::Comparison.new(result(arms: %w[a b]), result(arms: %w[c d]), io: nil).pairs

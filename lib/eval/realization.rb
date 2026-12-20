@@ -77,6 +77,13 @@ module Eval::Realization
   # `BASELINE` stays the record of the 29 as they were measured.
   BRANCH_BASELINE = "realization-branches-2026-12-20-coming-in".freeze
 
+  # `BRANCH_BASELINE`'s before side on the same model: the same seven cases
+  # with the requests as they were before the "Coming Into" block (the
+  # branch request identity `BASELINE` records), so the block is judged
+  # against one model rather than across a retired one. Read it with
+  # `rake eval:realization_compare BEFORE=<this> AFTER=<BRANCH_BASELINE>`.
+  BRANCH_BEFORE = "realization-branches-2026-12-20-before".freeze
+
   # WHERE A CASE'S WORLD IS READ FROM, IN ORDER. The seeded worlds first, so a
   # case against `The Salt Assizes` measures the file every other instrument in
   # the repo measures; then the bench's own fixture worlds, which is how a
