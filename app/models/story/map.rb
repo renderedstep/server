@@ -117,6 +117,12 @@ class Story::Map
     def hazardous? = location.hazardous?
     def interior? = location.interior?
     def box = location.box
+    def floor_error
+      location.floor_region
+      nil
+    rescue Location::FloorShape::Invalid => e
+      e.message
+    end
 
     # NOT WALKED INTO BY ANYBODY, which is what puts it on the frontier. See the
     # class header for why this is a fact about the world rather than about one
@@ -195,7 +201,25 @@ class Story::Map
   # stand-in carrying these five answers and get the same drawing. One renderer
   # for both, which is the rule this file's header sets for geometry and which
   # holds just as well for pixels.
-  Room = Data.define(:node, :box, :plan_box, :x, :y, :width, :height) do
+  Room = Data.define(:node, :box, :plan_box, :x, :y, :width, :height, :region) do
+    # Region is already in the drawing's frame; the box remains its envelope.
+    # The optional member keeps existing rectangular lab records unchanged.
+    def initialize(region: nil, **attributes) = super
+    def outline = region&.outline&.map { |px, py| "#{px * PACE},#{py * PACE}" }&.join(" ")
+    # Keep the room anchor clear for party/whole-overlap stair marks when
+    # another occupied band can support the label. Never move the marker or
+    # the label into a recess merely to make the drawing fit.
+    def label_band
+      region.bands.reject { |band| band.contains?(region.anchor) || band.width * PACE < 42 || band.depth * PACE < 40 }
+            .min_by { |band| [ -band.width * band.depth, band.y, band.x ] } || region.label_box
+    end
+    def label_x = region ? label_band.x * PACE : x
+    def label_y = region ? label_band.y * PACE : y
+    def label_width = region ? label_band.width * PACE : width
+    def label_height = region ? label_band.depth * PACE : height
+    def label_size = region ? "#{region.area} sq" : "#{box.width} × #{box.depth}"
+    def dimensions = region ? "#{region.label || "rectangular"}, #{region.area} square paces" : "#{label_size} paces"
+
     def name = node.name
     def stub? = node.stub?
     def here? = node.here
@@ -204,12 +228,12 @@ class Story::Map
 
     # Label and marker anchors in the same drawing frame. Stairs sit near the
     # top of the room, leaving its centre free for wrapping HTML labels.
-    def centre_x = x + (width / 2.0)
-    def centre_y = y + (height / 2.0)
-    def party_x = x + [ width / 2.0, 8 ].min
-    def party_y = y + [ height / 2.0, 8 ].min
-    def stair_y = y + [ height / 2.0, 12 ].min
-    def label_fits? = width >= 42 && height >= 40
+    def centre_x = region ? (region.anchor.x + 0.5) * PACE : x + (width / 2.0)
+    def centre_y = region ? (region.anchor.y + 0.5) * PACE : y + (height / 2.0)
+    def party_x = region ? centre_x : x + [ width / 2.0, 8 ].min
+    def party_y = region ? centre_y : y + [ height / 2.0, 8 ].min
+    def stair_y = region ? centre_y : y + [ height / 2.0, 12 ].min
+    def label_fits? = label_width >= 42 && label_height >= 40
 
     # WHAT A READER GETS ON HOVER, `Edge#reading`'s shape and its reason: SVG
     # draws a `<title>` as a tooltip with no JavaScript, so it is the one place
@@ -218,7 +242,7 @@ class Story::Map
     # and a plan whose only reading of a hazard is a stroke width is a plan the
     # table beside it has to be consulted to understand.
     def reading
-      parts = [ "#{name}: #{box}" ]
+      parts = [ region ? "#{name}: #{dimensions}; enclosing bounds #{box}" : "#{name}: #{box}" ]
       parts << "dangerous" if dangerous?
       parts << "hazardous" if hazardous?
       parts << "nobody has walked in" if stub?
@@ -290,10 +314,10 @@ class Story::Map
     # Percentages let HTML text wrap at a readable size while the SVG scales;
     # the room key remains available when the room is too small for any label.
     def label_bounds(room)
-      { left: (room.x + MARGIN).fdiv(svg_width) * 100,
-        top: (room.y + MARGIN).fdiv(svg_height) * 100,
-        width: room.width.fdiv(svg_width) * 100,
-        height: room.height.fdiv(svg_height) * 100 }
+      { left: (room.label_x + MARGIN).fdiv(svg_width) * 100,
+        top: (room.label_y + MARGIN).fdiv(svg_height) * 100,
+        width: room.label_width.fdiv(svg_width) * 100,
+        height: room.label_height.fdiv(svg_height) * 100 }
     end
   end
 
@@ -382,7 +406,7 @@ class Story::Map
   # their origin is local, never a position relative to another place.
   def measured_plans
     @measured_plans ||= (interiors.reject { |plan| plan.storeys.empty? } +
-                        locations.select(&:own_plane?).map { |room| build_own_plane(room) })
+                        locations.select(&:own_plane?).reject { |room| node_for(room).floor_error }.map { |room| build_own_plane(room) })
                        .sort_by { |plan| plan.place.id }
   end
 
@@ -578,7 +602,7 @@ class Story::Map
   end
 
   def build_interior(place)
-    rooms = children_of(place).select(&:placed?)
+    rooms = children_of(place).select(&:placed?).reject { |room| node_for(room).floor_error }
     footprint = place.interior? ? [ place.width, place.depth ] : nil
     origin_x, origin_y, plan_width, plan_height = self.class.plan_bounds(footprint, rooms)
 
@@ -678,7 +702,8 @@ class Story::Map
 
     Room.new(node: node_for(room), box: box, plan_box: plan_box,
              x: plan_box.x * PACE, y: plan_box.y * PACE,
-             width: plan_box.width * PACE, height: plan_box.depth * PACE)
+             width: plan_box.width * PACE, height: plan_box.depth * PACE,
+             region: room.floor_shape_payload.nil? ? nil : room.floor_region.with(x: plan_box.x, y: plan_box.y))
   end
 
   # EVERY DOOR ON THIS STOREY: a pair of rooms the table says are walkable, whose
@@ -707,7 +732,13 @@ class Story::Map
   # A CLASS METHOD FOR `.plan_bounds`' REASON: it reads nothing but the two
   # rooms handed to it, and the lab's plan needs exactly this arithmetic.
   def self.doorway_between(a, b)
-    wall = a.plan_box.shared_wall(b.plan_box)
+    wall = if a.region
+      a.region.shared_wall(b.region || b.plan_box)
+    elsif b.region
+      b.region.shared_wall(a.plan_box)
+    else
+      a.plan_box.shared_wall(b.plan_box)
+    end
     return nil if wall.nil?
 
     axis, at, from, to = wall
@@ -739,14 +770,34 @@ class Story::Map
       parent_id = room.node.location.parent_location_id
       next [] if parent_id.nil?
 
-      stair_ends_from(room.node.location).filter_map do |far|
-        next if far.parent_location_id != parent_id
-        next if far.box.nil? || far.box.z == room.box.z
+      stair_ends_from(room.node.location).flat_map do |far|
+        next [] if far.parent_location_id != parent_id
+        next [] if far.box.nil? || far.box.z == room.box.z || node_for(far).floor_error
 
-        Stair.new(x: room.centre_x, y: room.stair_y,
-                  up: far.box.z > room.box.z,
-                  reading: "stairs to #{far.name}, storey #{far.box.z}")
+        other = build_room(far, room.box.x - room.plan_box.x, room.box.y - room.plan_box.y)
+        self.class.stairs_between(room, other)
       end
+    end
+  end
+
+  # Shared with the stored lab renderer. A shaped stair mark is an interior
+  # anchor of each actual overlap region, not a claim of a recorded landing.
+  def self.stairs_between(room, other)
+    reading = "stairs to #{other.name}, storey #{other.box.z}"
+    up = other.box.z > room.box.z
+    unless room.region || other.region
+      return [ Stair.new(x: room.centre_x, y: room.stair_y, up: up, reading: reading) ]
+    end
+    return [] unless (other.box.z - room.box.z).abs == 1
+
+    anchors = if room.region
+      room.region.overlap_anchors(other.region || other.plan_box)
+    else
+      other.region.overlap_anchors(room.plan_box)
+    end
+    anchors.map do |point|
+      Stair.new(x: (point.x + 0.5) * PACE, y: (point.y + 0.5) * PACE, up: up,
+                reading: "#{reading}; occupied overlap, exact landing not recorded")
     end
   end
 

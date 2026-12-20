@@ -329,6 +329,7 @@ class Location < ApplicationRecord
   # on every save of every location in the app, to catch a fault only two
   # writers can commit.
   validate :a_box_is_whole
+  validate :a_floor_shape_is_valid
   # A ROOM WITH NO FLOOR. Zero paces across is not a small room, it is a room
   # nothing can stand in and no door can open onto -- so it is refused here
   # rather than left for slice 2's layout to divide by. `x`, `y` and `z` carry
@@ -341,6 +342,10 @@ class Location < ApplicationRecord
   # PLACED -- which includes a place carrying a footprint alone, because a
   # footprint has nowhere to be. See `Location::Box.of`.
   def box = Location::Box.of(self)
+
+  # Bounds describe the enclosing frame; occupied floor excludes any recess.
+  def floor_region = Location::FloorShape.of(self)
+  def floor_shape_payload = Location::FloorShape.raw(self)
 
   # Whether this place has an inside at all: an extent, which is the plane its
   # children's positions are read in. TRUE FOR A FOOTPRINT AS WELL AS A BOX,
@@ -364,7 +369,7 @@ class Location < ApplicationRecord
   # ITS OWN (`Playthrough::RustEngine.own_box`) -- a layout the rule wrote and
   # nobody chose, so a world file need not carry it (`WorldSeed::Exporter`).
   def laid_out_alone?
-    own_plane? && Location::Box::COLUMNS.to_h { |column| [ column, self[column] ] } == Playthrough::RustEngine.own_box(self)
+    floor_shape_payload.nil? && own_plane? && Location::Box::COLUMNS.to_h { |column| [ column, self[column] ] } == Playthrough::RustEngine.own_box(self)
   end
 
   # WHETHER THIS IS A PLACE TO BE LAID OUT INSIDE -- a row carrying a FOOTPRINT
@@ -450,10 +455,7 @@ class Location < ApplicationRecord
     return false if parent_location_id.nil? || parent_location_id != other.parent_location_id
     return false if equal?(other) || (id.present? && id == other.id)
 
-    mine, theirs = box, other.box
-    return false if mine.nil? || theirs.nil?
-
-    mine.overlaps?(theirs)
+    Location::FloorShape.overlap?(floor_region, other.floor_region)
   end
 
   # THE RING OF PLACES THIS ONE IS CAUGHT IN, or NIL for the ordinary case --
@@ -551,6 +553,12 @@ class Location < ApplicationRecord
   # See `validate :a_box_is_whole` above for why this is one rule over five
   # columns rather than five rules, and `Location::Box.shape` for the three
   # whole answers it is holding this row to.
+  def a_floor_shape_is_valid
+    floor_region unless floor_shape_payload.nil?
+  rescue Location::FloorShape::Invalid => e
+    errors.add(:floor_shape, e.message)
+  end
+
   def a_box_is_whole
     return unless Location::Box.partial?(self)
 

@@ -1,0 +1,104 @@
+# A geometry-only world: an L and its rectangular recess, with the same L
+# upstairs. No encounter, hazard, healing or rest parameters are introduced.
+format: 2
+universe:
+  physics: Ordinary physics.
+  technology: Lamps and hand tools.
+  weapons: Wooden tools.
+  geographies: An old house.
+  civilizations: A small town.
+  history: The house has been repaired many times.
+  economics: Local trade.
+  politics: A town council.
+  religion: Private observances.
+  races:
+  - name: Townsfolk
+    description: Ordinary people of the town.
+story:
+  title: A Rectilinear Hall
+  genre: exploration
+  start_time: '2026-09-08T12:00:00Z'
+  preface: Cal surveys the rooms of an old house.
+  summary: The rooms keep their exact outlines as Cal walks between them.
+  layout_profile: rectilinear_v1
+opening_scene:
+  location: The Crooked Hall
+  characters: [Cal]
+  description: You stand in a stone hall that bends around the back room.
+  summary: Cal surveys the old house.
+characters:
+- fullname: Cal
+  nickname: Cal
+  race: Townsfolk
+  age: 30
+  sex: male
+  is_protagonist: true
+  is_companion: false
+  backstory: A surveyor visiting the house.
+  personality: Patient and practical.
+  appearance: A travel-worn coat.
+  likes: Clear measurements.
+  dislikes: Guesswork.
+  fears: Losing the plans.
+locations:
+- name: The Crooked Hall
+  detail_level: realized
+  opening: true
+  parent: The Old House
+  x: 0
+  y: 0
+  z: 0
+  width: 8
+  depth: 8
+  floor_shape:
+    version: 1
+    type: orthogonal_polygon
+    vertices: [[0, 0], [8, 0], [8, 3], [4, 3], [4, 8], [0, 8]]
+  description: A bare stone hall bends around the back room.
+  teaser: An L-shaped stone hall.
+  lore: The walls follow the older foundation.
+  items:
+  - name: red coin
+    description: A copper coin on the stone floor.
+    properties: '{}'
+    x: 6
+    y: 1
+- name: The Old House
+  detail_level: stub
+  population: nobody
+  width: 8
+  depth: 8
+  teaser: An old house with measured rooms.
+- name: The Back Room
+  detail_level: realized
+  parent: The Old House
+  x: 4
+  y: 3
+  z: 0
+  width: 4
+  depth: 5
+  description: A small room within the bend of the hall.
+  teaser: A quiet back room.
+  lore: The room was enclosed after the hall was built.
+- name: The Upper Hall
+  detail_level: realized
+  parent: The Old House
+  x: 0
+  y: 0
+  z: 1
+  width: 8
+  depth: 8
+  floor_shape:
+    version: 1
+    type: orthogonal_polygon
+    vertices: [[0, 0], [8, 0], [8, 3], [4, 3], [4, 8], [0, 8]]
+  description: A wooden hall above the stone hall.
+  teaser: An L-shaped upper hall.
+  lore: The upper walls follow those below.
+connections:
+- between: [The Crooked Hall, The Back Room]
+  distance: adjacent
+  travel_method: walking
+- between: [The Crooked Hall, The Upper Hall]
+  distance: adjacent
+  travel_method: taking stairs

@@ -1,0 +1,38 @@
+# Walk each actual doorway and storey in both directions. The shared sweep
+# invariants pin floor_shape as well as bounds, and occupied item positions.
+story: A Rectilinear Hall
+why: an L floor and its recess remain exact through a real walk
+steps:
+- id: the-measured-hall
+  type: look
+  expect:
+    location: The Crooked Hall (realized)
+    exits: [The Back Room (realized), The Upper Hall (realized)]
+    refused: false
+- id: across-the-recess-wall
+  type: go to The Back Room
+  expect:
+    location: The Back Room (realized)
+    exits: [The Crooked Hall (realized)]
+    changed: true
+    refused: false
+- id: back-into-the-L
+  type: go to The Crooked Hall
+  expect:
+    location: The Crooked Hall (realized)
+    changed: true
+    refused: false
+- id: up-the-overlap
+  type: go to The Upper Hall
+  expect:
+    location: The Upper Hall (realized)
+    exits: [The Crooked Hall (realized)]
+    changed: true
+    refused: false
+- id: back-down
+  type: go to The Crooked Hall
+  expect:
+    location: The Crooked Hall (realized)
+    exits: [The Back Room (realized), The Upper Hall (realized)]
+    changed: true
+    refused: false

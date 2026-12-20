@@ -118,7 +118,8 @@ class Lab::Realization::Plan
                             width: room["width"].to_i, depth: room["depth"].to_i)
 
     Story::Map::Room.new(node: standin_for(room, index), box: box, plan_box: box,
-                         x: 0, y: 0, width: 0, height: 0)
+                         x: 0, y: 0, width: 0, height: 0,
+                         region: room["floor_shape"].nil? ? nil : Location::FloorShape.new(box.to_h.stringify_keys.merge("floor_shape" => room["floor_shape"])))
   end
 
   # DANGER AND HAZARD READ OFF `Location`'S OWN TABLES and not off the strings.
@@ -140,7 +141,7 @@ class Lab::Realization::Plan
   def reframe(room, origin_x, origin_y)
     plan_box = room.box.with(x: room.box.x - origin_x, y: room.box.y - origin_y)
 
-    room.with(plan_box: plan_box,
+    room.with(plan_box: plan_box, region: room.region&.with(x: plan_box.x, y: plan_box.y),
               x: plan_box.x * Story::Map::PACE, y: plan_box.y * Story::Map::PACE,
               width: plan_box.width * Story::Map::PACE, height: plan_box.depth * Story::Map::PACE)
   end
@@ -182,13 +183,12 @@ class Lab::Realization::Plan
   # stored storey.
   def stairs_from(pairs, z)
     pairs.flat_map do |stored, room|
-      Array(stored["stairs_to"]).filter_map do |far|
+      Array(stored["stairs_to"]).flat_map do |far|
         other = by_index[far]
-        next if other.nil? || other["storey"].to_i == z
+        next [] if other.nil? || other["storey"].to_i == z
 
-        Story::Map::Stair.new(x: room.centre_x, y: room.stair_y,
-                              up: other["storey"].to_i > z,
-                              reading: "stairs to #{other["name"]}, storey #{other["storey"]}")
+        drawn = reframe(build_room(other, far), room.box.x - room.plan_box.x, room.box.y - room.plan_box.y)
+        Story::Map.stairs_between(room, drawn)
       end
     end
   end

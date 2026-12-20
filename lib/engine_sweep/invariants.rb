@@ -703,7 +703,7 @@ class EngineSweep::Invariants
     @geometry_in_file ||= Array(seed["locations"]).to_h do |row|
       [ row["name"], no_geometry.merge(Location::Box::COLUMNS.to_h { |column| [ column, row[column] ] })
                                 .merge(floor_footprint(row["floor"]))
-                                .merge("parent" => row["parent"]) ]
+                                .merge("parent" => row["parent"], "floor_shape" => row["floor_shape"]) ]
     end
   end
 
@@ -715,11 +715,11 @@ class EngineSweep::Invariants
 
   def geometry_on_record(room)
     Location::Box::COLUMNS.to_h { |column| [ column, room[column] ] }
-                          .merge("parent" => room.parent_location&.name)
+                          .merge("parent" => room.parent_location&.name, "floor_shape" => room.floor_shape_payload)
   end
 
   def no_geometry
-    (Location::Box::COLUMNS + [ "parent" ]).index_with(nil)
+    (Location::Box::COLUMNS + [ "parent", "floor_shape" ]).index_with(nil)
   end
 
   # A ROOM THE FILE LEFT UNLAID AND INSIDE NOTHING, given its own plane when
@@ -779,7 +779,7 @@ class EngineSweep::Invariants
   # makes that one line cover it.
   def positions_in_bounds
     astray = positioned_rows.filter_map do |record, room, label|
-      box = room&.box
+      box = room&.floor_region
       next if box&.contains?(record.position)
 
       "#{label} is #{record.position || "part-placed"} and #{describe_floor(room)}"

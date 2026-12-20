@@ -896,7 +896,7 @@ class Character < ApplicationRecord
   # unplaced row, a partial one and a flat room all fall through to the roll
   # without being asked about separately.
   def position_in(destination, given)
-    box = destination&.box
+    box = destination&.floor_region
     seat = given if given.is_a?(Location::Spot) && [ given.x, given.y ].all?(Integer)
 
     return seat.to_h if box&.contains?(seat)

@@ -76,6 +76,7 @@
             <span class="tag <%= node.location.detail_level %>"><%= node.location.detail_level %></span>
             <% if node.here %><span class="tag">● You are here</span><% end %>
             <p><%= map_placement_reading(node) %></p>
+            <% if node.floor_error %><p class="warn">Invalid floor shape: <%= node.floor_error %>. See <code>rake game:doctor</code>; no rectangle was substituted.</p><% end %>
             <% if node.rooms.positive? %><p><%= pluralize(node.rooms, "contained place") %>; any measured rooms appear above.</p><% end %>
           </li>
         <% end %>

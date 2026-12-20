@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_002424) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_004929) do
   create_table "artworks", force: :cascade do |t|
     t.string "subject_type", null: false
     t.integer "subject_id", null: false
@@ -299,6 +299,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_002424) do
     t.string "kind"
     t.string "density"
     t.boolean "sanctuary", default: false, null: false
+    t.json "floor_shape"
     t.index "story_id, lower(name)", name: "index_locations_on_story_id_and_lower_name", unique: true
     t.index ["parent_location_id"], name: "index_locations_on_parent_location_id"
     t.index ["story_id", "detail_level"], name: "index_locations_on_story_id_and_detail_level"
@@ -923,6 +924,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_002424) do
     t.text "generation_snapshot"
     t.integer "people_limit"
     t.integer "things_limit"
+    t.string "layout_profile"
     t.index ["universe_id"], name: "index_stories_on_universe_id"
   end
 

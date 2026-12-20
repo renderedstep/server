@@ -3,6 +3,26 @@ require "test_helper"
 # WHAT THE DRAWING IS ALLOWED TO SAY ABOUT A STORED ROW: exactly what the row
 # says, and nothing where the row says nothing.
 class Lab::Realization::PlanTest < ActiveSupport::TestCase
+  test "stored shaped samples use occupied outlines and the actual recess wall" do
+    sample = build(:lab_realization_sample, :a_building_with_a_plan)
+    shape = build(:floor_shape).to_h
+    sample.row["after"]["rooms"] = [
+      { "index" => 0, "name" => "L", "x" => 0, "y" => 0, "storey" => 0, "width" => 8, "depth" => 8,
+        "floor_shape" => shape, "doors_to" => [ 1 ], "stairs_to" => [ 2 ] },
+      { "index" => 1, "name" => "Recess", "x" => 4, "y" => 3, "storey" => 0, "width" => 4, "depth" => 5,
+        "doors_to" => [ 0 ] },
+      { "index" => 2, "name" => "Upper L", "x" => 0, "y" => 0, "storey" => 1, "width" => 8, "depth" => 8,
+        "floor_shape" => shape, "stairs_to" => [ 0 ] }
+    ]
+    storeys = Lab::Realization::Plan.for(sample.reading, name: "House").storeys.index_by(&:z)
+    assert_equal "0,0 176,0 176,66 88,66 88,176 0,176", storeys[0].rooms.first.outline
+    door = storeys[0].doorways.sole
+    assert_equal [ 88, 99.0, 88, 143.0 ], [ door.x1, door.y1, door.x2, door.y2 ]
+    assert_equal [ true ], storeys[0].stairs.map(&:up)
+    assert_equal [ false ], storeys[1].stairs.map(&:up)
+    assert_match(/exact landing not recorded/, storeys[0].stairs.sole.reading)
+  end
+
   # THE ONE ASSERTION THE SLICE EXISTS FOR. Every rectangle is the stored `x`,
   # `y`, `width` and `depth` at `Story::Map::PACE` pixels to the pace -- if this
   # drifts, the picture and the table beside it are describing two buildings.
