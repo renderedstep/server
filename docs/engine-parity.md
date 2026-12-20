@@ -20,10 +20,12 @@ loop now.
 
 **Where the engine deliberately parts from the frozen Ruby loop.** A plain
 take (nobody speaks, nothing strikes, nobody else acts, no foe, no beat of
-the arc reached) is told in the engine's own sentence with no narrator call,
-and a line about leaving the room the player stands in is settled by the
-engine against the room's ways out (`resolved_by` `engine_leave`). Neither is
-in `Playthrough::Turn`; the goldens and sweep scripts are the record.
+the arc reached) is told in the engine's own sentence with no narrator call;
+a line about leaving the room the player stands in is settled by the engine
+against the room's ways out (`resolved_by` `engine_leave`); and so is a line
+that names a way out by what it is, the stair, the ladder, down or the door to
+the street (`resolved_by` `engine_way`). None of them is in
+`Playthrough::Turn`; the goldens and sweep scripts are the record.
 
 **The checks files are this repository's.** The doctor and the audit are
 Ruby, and they judge the rows the engine wrote; nothing in them asks the
