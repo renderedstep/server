@@ -164,7 +164,15 @@ class Playthrough::Grammar
   #                 the engine settles against the room's real ways out before
   #                 any reader sees it (its `cascade::leaving`): one way out is
   #                 the move, and that move's scene carries this value
-  #   engine_view   one of `ENGINE_VIEW`, answered by the engine itself. No
+  #   engine_way    a line that names a way out by what it is -- the stair,
+  #                 the ladder, down, up, the door to the street, outside --
+  #                 which the engine reads against the room's real ways out
+  #                 before any reader sees it (its `ways::read`), since no
+  #                 reader is told what a way out is, only where it leads. One
+  #                 way that fits is the move and its scene carries this value;
+  #                 several, or none in the direction named, is a refusal that
+  #                 lists the ways out
+  #   engine_view  one of `ENGINE_VIEW`, answered by the engine itself. No
   #                 `Scene` is ever written on that path -- `harm`, `check` and
   #                 the read-outs are `Playthrough::Mechanics`'s own -- so the
   #                 value exists for the mode's report and for
@@ -180,7 +188,7 @@ class Playthrough::Grammar
   # class that produces those values is the one that names them. See that
   # constant for what each means and why the column is the only instrument the
   # cascade has.
-  PATHS = ([ "grammar" ] + Playthrough::Classifier::PATHS + [ "engine_leave", "engine_view" ]).freeze
+  PATHS = ([ "grammar" ] + Playthrough::Classifier::PATHS + [ "engine_leave", "engine_way", "engine_view" ]).freeze
 
   # The marker a player types to say "read this as a command". One character,
   # taken off the front and nowhere else.
