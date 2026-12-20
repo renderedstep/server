@@ -192,6 +192,27 @@ class Eval::Realization::KeptSetTest < ActiveSupport::TestCase
     assert_includes Eval::MEASUREMENT_FILES, "db/eval/#{BRANCH_BASELINE}/#{Eval::Realization::RESULTS}"
   end
 
+  # ITS BEFORE SIDE ON THE SAME MODEL: the same cases, with the requests
+  # `BASELINE` recorded before the "Coming Into" block, so the pair differs in
+  # the words and nothing else.
+  BRANCH_BEFORE = Eval::Realization::BRANCH_BEFORE
+
+  test "the branch before side is the branch baseline's cases and model with the old requests" do
+    before = Eval::Realization::Result.load(Eval.kept_root.join(BRANCH_BEFORE))
+    after = Eval::Realization::Result.load(Eval.kept_root.join(BRANCH_BASELINE))
+    identity = ->(set) { JSON.parse(File.read(Eval.kept_root.join(set, "requests.json"))).fetch("request_identity") }
+
+    assert_equal BRANCH_BEFORE, before.name
+    assert_equal [ BRANCH_ARM ], before.arms
+    assert_equal [ BRANCH_ARM ], before.answered_by
+    assert_equal Eval::Noise::MIN_RUNS, before.reps
+    assert_equal after.corpus_digest, before.corpus_digest, "a before side that built other rooms is not a before side"
+    assert_equal identity.call(BASELINE), identity.call(BRANCH_BEFORE), "the old words are the ones BASELINE sent"
+    assert_not_equal identity.call(BRANCH_BASELINE), identity.call(BRANCH_BEFORE)
+    assert_empty full_rows(BRANCH_BEFORE).filter_map { |row| row["error"] }
+    assert_includes Eval::MEASUREMENT_FILES, "db/eval/#{BRANCH_BEFORE}/#{Eval::Realization::RESULTS}"
+  end
+
   test "branch requests match HEAD and the paid first requests without changing historical sets" do
     document = JSON.parse(File.read(Eval.kept_root.join(BRANCH_BASELINE, "requests.json")))
     requests = Eval::Realization::BranchRequests.offline

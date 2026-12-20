@@ -144,6 +144,14 @@ class Eval::Realization::Comparison
     elsif cross_prompt?
       say
       say "This is a PROMPT comparison on one model: #{before.prompt_digest} -> #{after.prompt_digest}."
+    elsif before.prompt_digest.blank? || after.prompt_digest.blank?
+      # A set of the staged cases alone records no prompt digest -- their full
+      # requests are identified in its `requests.json` instead -- so two of
+      # them cannot be told apart here, and calling them the null check would
+      # be a claim nothing on this side has read.
+      say
+      say "NOTE: a set here records no prompt digest, so whether the prompt moved is not known"
+      say "from these files. A set of the staged cases identifies its requests in requests.json."
     else
       say
       say "NOTE: the two sets record the SAME prompt digest, so this is the same prompt measured"
