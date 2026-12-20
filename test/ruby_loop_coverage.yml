@@ -4045,7 +4045,7 @@ test/models/playthrough/volition_test.rb:
   taking moves this game's copy into their hands:
     pins: an applied take puts the copy in the NPC's hands and off the floor
     by:
-    - sweep a-departure-reaches-a-later-paragraph#she-leaves-after-the-second-answer
+    - sweep an-act-waits-out-the-engines-own-words#she-acts-while-the-engine-answers
     - sweep an-act-waits-out-the-engines-own-words#the-act-is-told-here
   giving puts it in the player's hands:
     pins: an applied give puts the NPC's item in the party's hands
@@ -4164,11 +4164,12 @@ test/models/playthrough/volition_turn_test.rb:
   an act that moved something is stated to the narrator once, then claimed:
     pins: an applied act's fact is in the narration context until a scene claims it
     by:
-    - sweep a-departure-reaches-a-later-paragraph#she-leaves-after-the-second-answer
+    - sweep a-departure-reaches-a-later-paragraph#the-departure-is-told-here
     - sweep the-room-reacts-to-your-entrance#the-next-paragraph-does-not-say-it-again
     partial: 'the first states an ordinary act in the prompt; the claim-then-excluded
-      half is walked only for arrival reactions; port: add prompt_excludes ''Bell
-      picked up quarter receipt'' to a-departure-reaches-a-later-paragraph#the-departure-is-told-here'
+      half is walked only for arrival reactions; port: add a step after
+      a-departure-reaches-a-later-paragraph#the-departure-is-told-here whose prompt_excludes
+      ''Bell walked out of The Records Office'''
   a scene whose prompt stated no act leaves the acts for the next paragraph:
     pins: an arrival scene claims no volition, so the next paragraph is told it
     by:

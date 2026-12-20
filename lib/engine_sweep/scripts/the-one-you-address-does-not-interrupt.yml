@@ -10,6 +10,9 @@
 # Tamsin's die, had she been thrown, would have asked for the ticket, so the
 # exclusion is doing the work here; Rowe's comes up a demand, and he is the
 # one heard.
+#
+# Her answer is also her one act for the line, so she takes no other: the one
+# volition the line records is Rowe's.
 story: Two Clerks at One Counter
 steps:
 - id: rowe-interjects
@@ -38,4 +41,4 @@ steps:
     changed: true
     carrying: [pawn ticket]
     present: [Rowe Harker, Tamsin Gale]
-    volitions: 2
+    volitions: 1

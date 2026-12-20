@@ -21,24 +21,23 @@ steps:
     changed: true
     present:
     - Bell
-- id: she-leaves-after-the-second-answer
-  type: "/talk Bell"
+- id: she-leaves-while-the-engine-answers
+  type: "/examine quarter receipt"
   browser:
     token: again
     replies:
-    - purpose: character
-      content:
-        pre_thought: Wick is still talking.
-        pre_feeling: hurried
-        action: Bell answers Wick from the doorway.
-        post_thought: I am later still.
-        post_feeling: restless
-        inner_resolution: I will get up to the landing now.
-        engine_action: none
-    - purpose: interaction-narration
-      content: Bell answers you from the doorway, already half turned to the stairs.
-      prompt_includes:
-      - 'Also on this turn, recorded by the game, and to be told: Bell picked up quarter receipt'
+    - purpose: narration
+      unavailable: true
+  expect:
+    changed: true
+    present: []
+- id: the-engine-answers-again
+  type: "/examine quarter receipt"
+  browser:
+    token: still
+    replies:
+    - purpose: narration
+      unavailable: true
   expect:
     changed: true
     present: []
@@ -74,7 +73,7 @@ steps:
     - purpose: interaction-narration
       content: Bell is bent over the survey, and answers without looking up.
       prompt_includes:
-      - 'Also on this turn, recorded by the game, and to be told: Bell walked out of The Records
-        Office to The Landing'
+      - 'Also on this turn, recorded by the game, and to be told: Bell walked out
+        of The Records Office to The Landing'
   expect:
     location: The Landing (realized)
