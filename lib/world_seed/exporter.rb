@@ -400,6 +400,7 @@ class WorldSeed::Exporter
     # The story's own limits, omitted when it has none -- which is the
     # ordinary world, and what `WorldSeed::Loader` writes for no key.
     limits = { "people" => story.people_limit, "things" => story.things_limit }.compact
+    document["layout_profile"] = story.layout_profile if story.layout_profile.present?
     limits.empty? ? document : document.merge("limits" => limits)
   end
 
@@ -441,7 +442,7 @@ class WorldSeed::Exporter
       # A GUARD POSTED TO A FLOOR IS WRITTEN AS THE FILE POSTED THEM, `absent:
       # true` and nowhere, wherever the layout stood them: the floor's
       # `guards:` posts them back, and a fresh load's layout stands them again.
-      posted = character.posted_to&.floor.present?
+      posted = character.posted_to&.floor.present? && !retained_floor_ids.include?(character.posted_to_id)
       document["location"] = character.location.name if character.location && !floor_rooms.key?(character.location_id) && !posted
       # NOWHERE ON PURPOSE, and written only when the record says so -- the
       # same "omitted rather than written false" rule `opening`, `mobile` and
@@ -625,11 +626,15 @@ class WorldSeed::Exporter
                               "minutes" => floor.minutes,
                               "safe_rooms" => (floor.safe_rooms unless floor.safe_rooms.zero?),
                               "healing" => (healing unless floor.healing_count.zero?) }.compact
-      elsif @rolled_layouts || !location.laid_out_alone?
+      elsif @rolled_layouts || !location.laid_out_alone? || !location.floor_shape.nil?
         Location::Box::COLUMNS.each do |column|
           document[column] = location[column] unless location[column].nil?
         end
       end
+      if location.floor && retained_floor_ids.include?(location.id)
+        document.merge!(location.attributes.slice(*Location::Box::EXTENT))
+      end
+      document["floor_shape"] = location.floor_shape_payload unless location.floor_shape_payload.nil?
       # A TOWN IS WRITTEN AS ITS TWO PARAMETERS, `square` only when it is true,
       # since the loader reads it absent as false. A laid-out town's streets,
       # lots and their doorways are ordinary rows of the story and are written
@@ -691,6 +696,7 @@ class WorldSeed::Exporter
       document["holds"] = item.holds if item.fixture?
       document["within"] = item.within.name if item.within
       document["kit_key"] = item.kit_key if item.kit_key.present?
+      document["supply"] = item.supply if item.supply.present?
       # AND WHETHER IT BREAKS, omitted when it is `Item::STURDY` on the same rule.
       document["fragility"] = item.fragility unless item.fragility == Item::STURDY
       # WHAT IT IS MADE OF, omitted when it is none.
@@ -915,9 +921,16 @@ class WorldSeed::Exporter
   end
 
   # `{ room id => its floor's id }` for every room of a floor in the story.
+  # A shaped floor must not be rerolled under the fork's new IDs. Keep the
+  # entire partition (rectangular siblings too), contents and connections.
+  def retained_floor_ids
+    @retained_floor_ids ||= story.locations.where.not(floor_shape: nil).where.not(parent_location_id: nil)
+                                .distinct.pluck(:parent_location_id)
+  end
+
   def floor_rooms
     @floor_rooms ||= story.locations.where(parent_location_id: Floor.where(location: story.locations).select(:location_id))
-                          .pluck(:id, :parent_location_id).to_h
+                          .where.not(parent_location_id: retained_floor_ids).pluck(:id, :parent_location_id).to_h
   end
 
   # The location a row names as the file writes it: a room of a floor is its

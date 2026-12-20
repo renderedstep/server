@@ -393,7 +393,7 @@ fn noticed_findings(database: String, story: i64) -> Result<String, RubyError> {
             Ok(engine) => engine,
             Err(error) => return failed(&error),
         };
-        match engine.noticed_findings(story) {
+        match diagnostic_findings(&engine, story, renderedstep_engine::noticed::findings) {
             Ok(findings) => findings_json(&findings),
             Err(error) => failed(&error),
         }
@@ -411,7 +411,7 @@ fn carry_findings(database: String, story: i64) -> Result<String, RubyError> {
             Ok(engine) => engine,
             Err(error) => return failed(&error),
         };
-        match engine.carry_findings(story) {
+        match diagnostic_findings(&engine, story, renderedstep_engine::carry::findings) {
             Ok(findings) => findings_json(&findings),
             Err(error) => failed(&error),
         }
@@ -428,7 +428,7 @@ fn material_findings(database: String, story: i64) -> Result<String, RubyError> 
             Ok(engine) => engine,
             Err(error) => return failed(&error),
         };
-        match engine.material_findings(story) {
+        match diagnostic_findings(&engine, story, renderedstep_engine::material::findings) {
             Ok(findings) => findings_json(&findings),
             Err(error) => failed(&error),
         }
@@ -446,7 +446,7 @@ fn wear_findings(database: String, story: i64) -> Result<String, RubyError> {
             Ok(engine) => engine,
             Err(error) => return failed(&error),
         };
-        match engine.wear_findings(story) {
+        match diagnostic_findings(&engine, story, renderedstep_engine::wear::findings) {
             Ok(findings) => findings_json(&findings),
             Err(error) => failed(&error),
         }
@@ -486,7 +486,7 @@ fn layout_findings(database: String, story: i64) -> Result<String, RubyError> {
             Ok(engine) => engine,
             Err(error) => return failed(&error),
         };
-        match engine.layout_findings(story) {
+        match diagnostic_findings(&engine, story, renderedstep_engine::reach::findings) {
             Ok(findings) => findings_json(&findings),
             Err(error) => failed(&error),
         }
@@ -564,6 +564,20 @@ fn own_box(story: i64, room: i64, kind: Option<String>) -> Result<String, RubyEr
 
 fn box_json(r#box: &renderedstep_engine::boxes::Box) -> Value {
     json!({ "x": r#box.x, "y": r#box.y, "z": r#box.z, "width": r#box.width, "depth": r#box.depth })
+}
+
+/// Diagnostics must still read the database when gameplay refuses a malformed
+/// outline. All checks retain their own rules; only the diagnostic read differs.
+fn diagnostic_findings(
+    engine: &Engine,
+    story: i64,
+    check: fn(&Records, i64) -> Vec<renderedstep_engine::noticed::Finding>,
+) -> Result<Vec<renderedstep_engine::noticed::Finding>, engine::Error> {
+    let records = engine.store().load_for_geometry_doctor()?;
+    if records.find("stories", story).is_none() {
+        return Err(engine::Error::NoSuchStory(format!("#{story}")));
+    }
+    Ok(check(&records, story))
 }
 
 /// Findings as `{"findings": [...]}`, each with its code, severity, message,
@@ -1120,9 +1134,91 @@ fn built(kind: &str, records: &Records, args: &Value) -> Result<Value, String> {
             }
             .request_after(&settled)
         }
+        // Pure geometry readers: no database, random layout or provider call.
+        "floor_geometry" => floor_geometry(args)?,
+        "floor_findings" => findings_json(&renderedstep_engine::region::findings(
+            records,
+            int("story")?,
+        )),
+        "floor_plan" => {
+            let location = row("locations", "location")?;
+            match renderedstep_engine::plan::Plan::of(records, location) {
+                Some(plan) => {
+                    json!({"sentences":plan.sentences(), "narrator_sentences":plan.narrator_sentences(), "plan":plan.to_json()})
+                }
+                None => Value::Null,
+            }
+        }
         "room" => room_json(&room_of(records, int("playthrough")?)),
         other => return Err(format!("no request builder called {other}")),
     })
+}
+
+/// The engine's exact occupied geometry, projected as JSON for Ruby's value
+/// object, validators and renderer. Invalid input is diagnostic data, never
+/// an enclosing-rectangle fallback.
+fn floor_geometry(args: &Value) -> Result<Value, String> {
+    use renderedstep_engine::{boxes::Spot, region::Region};
+    let region = |value: &Value| -> Result<Region, String> {
+        let row = value.as_object().ok_or("a floor needs a room record")?;
+        Region::of(row)?.ok_or_else(|| "a floor needs complete room bounds".into())
+    };
+    let here = match region(&args["room"]) {
+        Ok(region) => region,
+        Err(why) => return Ok(json!({"invalid":why})),
+    };
+    let bounds = here.bounds();
+    let vertices = here.shape().map(|s| s.vertices.clone()).unwrap_or_else(|| {
+        vec![
+            [0, 0],
+            [bounds.width, 0],
+            [bounds.width, bounds.depth],
+            [0, bounds.depth],
+        ]
+    });
+    let anchor = here.anchor();
+    let mut result = json!({
+        "area":here.area(), "anchor":[anchor.x,anchor.y],
+        "bands":here.bands().iter().map(box_json).collect::<Vec<_>>(),
+        "outline":vertices.iter().map(|[x,y]| [x+bounds.x,y+bounds.y]).collect::<Vec<_>>(),
+        "label":here.shape_words().map(|(_,label)|label),
+        "clearance":here.has_clearance(renderedstep_engine::interior::MINIMUM_SIDE)
+    });
+    if let Some(seed) = args["seed"].as_str() {
+        let seed = seed.parse::<i128>().map_err(|e| e.to_string())?;
+        let spot = here.sample(&mut renderedstep_engine::random::Random::new(seed));
+        result["sample"] = json!([spot.x, spot.y]);
+    }
+    if let (Some(x), Some(y)) = (args["point"]["x"].as_i64(), args["point"]["y"].as_i64()) {
+        result["contains"] = json!(here.contains(Spot { x, y }));
+        let spot = here.clamp(Spot { x, y });
+        result["clamped"] = json!([spot.x, spot.y]);
+    }
+    if !args["other"].is_null() {
+        let there = match region(&args["other"]) {
+            Ok(region) => region,
+            Err(why) => return Ok(json!({"invalid":why})),
+        };
+        result["overlaps"] = json!(here.overlaps(&there));
+        result["shared_ground"] = json!(here
+            .shared_ground(&there)
+            .iter()
+            .map(box_json)
+            .collect::<Vec<_>>());
+        result["overlap_anchors"] = json!(here
+            .landing_anchors(&there)
+            .iter()
+            .map(|p| [p.x, p.y])
+            .collect::<Vec<_>>());
+        result["door"] = here
+            .door(&there)
+            .map(|wall| {
+                let [from, to] = wall.endpoints();
+                json!({"from":from,"to":to,"outward":wall.outward})
+            })
+            .unwrap_or(Value::Null);
+    }
+    Ok(result)
 }
 
 /// The item a turn moved and which way, as `{item, direction}`, or none.

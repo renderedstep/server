@@ -86,6 +86,9 @@
 # a room by a later slice and are the engine's `moment`'s and the registries' to
 # state; this is walls, doors and floors, which is the part the engine owns
 # outright.
+# Rectilinear plans delegate their two audience views and JSON to the engine.
+# The writer keeps the exact survey; the turn narrator gets the approved plain
+# shape name and ways out. The null-only Ruby reference remains byte-identical.
 class Location::Plan
   # HOW A WAY OUT IS DESCRIBED WHEN IT IS NOT A DOOR AND NOT A STAIR: an edge to
   # somewhere outside this building, or between two rooms the geometry says
@@ -118,10 +121,13 @@ class Location::Plan
   # `Location::Generator` under a heading of its own and the engine's `moment`
   # beside the lines it already writes.
   def sentences
+    return shaped_plan.fetch("sentences") if shaped_geometry?
+
     [ size_sentence, storey_sentence, ways_out_sentence ].compact
   end
 
   def to_prompt = sentences.join(" ")
+  def to_narrator_prompt = shaped_geometry? ? shaped_plan.fetch("narrator_sentences").join(" ") : to_prompt
 
   # THE SAME FACTS AS RECORDS, for a checker rather than a prompt.
   # `Eval::Realization::Bench` stores this beside the answer, and
@@ -137,6 +143,8 @@ class Location::Plan
   # Nil for a place with no extent, which is what `#footprint_clause` leaves
   # unsaid.
   def to_h
+    return shaped_plan.fetch("plan") if shaped_geometry?
+
     { "room" => room.name, "place" => place.name, "storey" => box.z,
       "place_width" => place.width, "place_depth" => place.depth,
       "width" => box.width, "depth" => box.depth,
@@ -177,6 +185,25 @@ class Location::Plan
   end
 
   private
+
+  def geometry_connections
+    @geometry_connections ||= LocationConnection.from_location(room).includes(:connected_location).to_a
+  end
+
+  def shaped_geometry?
+    !room.floor_shape_payload.nil? || geometry_connections.any? { |edge| !edge.connected_location.floor_shape_payload.nil? }
+  end
+
+  def shaped_plan
+    @shaped_plan ||= begin
+      locations = [ room, place, *geometry_connections.map(&:connected_location) ].uniq(&:id)
+      # Validate explicitly before Plan; malformed shapes are never rectangles.
+      locations.each { |location| location.floor_region unless location.floor_shape_payload.nil? }
+      rows = { locations: locations.map(&:attributes), location_connections: geometry_connections.map(&:attributes),
+               towns: [ place.town ].compact.map(&:attributes) }
+      Playthrough::Requests.build(:floor_plan, rows: rows.to_json, location: room.id)
+    end
+  end
 
   def size_sentence
     wide, deep = box.metres

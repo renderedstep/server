@@ -246,6 +246,7 @@ class Eval::Realization::Stage
           "doors" => out.size,
           "doors_to" => walked.map { |row| index_of.fetch(row.connected_location_id) }.uniq.sort,
           "stairs_to" => climbed.map { |row| index_of.fetch(row.connected_location_id) }.uniq.sort }
+          .then { |drawn| room.floor_shape_payload.nil? ? drawn : drawn.merge("floor_shape" => room.floor_shape_payload) }
       end
     end
 

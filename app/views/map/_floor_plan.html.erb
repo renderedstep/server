@@ -45,10 +45,17 @@
           <% end %>
 
           <% storey.rooms.each do |room| %>
+            <% if room.outline %>
+            <polygon class="room<%= " stub" if room.stub? %><%= " here" if room.here? %><%= " dangerous" if room.dangerous? %><%= " hazardous" if room.hazardous? %>"
+                     points="<%= room.outline %>">
+              <title><%= room.reading %></title>
+            </polygon>
+            <% else %>
             <rect class="room<%= " stub" if room.stub? %><%= " here" if room.here? %><%= " dangerous" if room.dangerous? %><%= " hazardous" if room.hazardous? %>"
                   x="<%= room.x %>" y="<%= room.y %>" width="<%= room.width %>" height="<%= room.height %>">
               <title><%= room.reading %></title>
             </rect>
+            <% end %>
             <% if room.here? %>
               <circle class="party" cx="<%= room.party_x %>" cy="<%= room.party_y %>" r="3">
                 <title>You are here: <%= room.name %></title>
@@ -86,7 +93,7 @@
           <div class="map-room-label" style="<%= map_room_label_style(interior, room) %>" title="<%= room.reading %>" aria-hidden="true">
             <div class="map-label-text">
               <span class="map-room-name"><%= room.name %></span>
-              <span class="map-room-size"><%= room.box.width %> × <%= room.box.depth %><%= " !" if room.hazardous? %></span>
+              <span class="map-room-size"><%= room.label_size %><%= " !" if room.hazardous? %></span>
             </div>
           </div>
         <% end %>
@@ -96,7 +103,7 @@
             <li>
               <strong><%= room.name %></strong>
               <% if room.here? %><span class="map-here">● You are here</span><% end %>
-              <span><%= room.box.width %> × <%= room.box.depth %> paces</span>
+              <span><%= room.dimensions %></span>
               <% if room.stub? %><span>unwritten room</span><% end %>
               <% if room.dangerous? %><span class="warn">dangerous</span><% end %>
               <% if room.hazardous? %><span class="warn">hazardous</span><% end %>

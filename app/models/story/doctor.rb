@@ -2486,8 +2486,30 @@ class Story::Doctor
     room_of_item(item.within, depth + 1)
   end
 
+  # Read raw shaped rows without opening the engine's fail-closed gameplay
+  # loader. This also sees uncommitted seed/test rows on the current connection.
+  # Every remedy is manual: neither a recess nor its contents can be guessed.
+  def floor_shape_findings
+    return [] unless story.locations.where.not(floor_shape: nil).exists?
+
+    places = story.locations.order(:id).to_a
+    rows = {
+      locations: places.map { |room| room.attributes.merge("floor_shape" => room.floor_shape_payload) },
+      location_connections: LocationConnection.where(location_id: places.map(&:id)).map(&:attributes),
+      characters: story.characters.map(&:attributes),
+      items: Item.where(location_id: places.map(&:id)).map(&:attributes)
+    }
+    Playthrough::Requests.build(:floor_findings, rows: rows.to_json, story: story.id).fetch("findings").map do |found|
+      subject = found.fetch("subject")
+      klass = { "locations" => Location, "location_connections" => LocationConnection,
+                "characters" => Character, "items" => Item }[subject.fetch("table")]
+      finding(found.fetch("code").to_sym, found.fetch("severity").to_sym, found.fetch("message"),
+              :manual, subject: klass&.find_by(id: subject.fetch("id")))
+    end
+  end
+
   def geometry
-    [ *rooms_with_a_partial_box, *rooms_with_an_impossible_extent, *boxes_with_no_parent,
+    [ *floor_shape_findings, *rooms_with_a_partial_box, *rooms_with_an_impossible_extent, *boxes_with_no_parent,
       *boxes_with_no_parent_footprint, *overlapping_sibling_rooms, *locations_containing_each_other,
       *rooms_outside_their_footprint, *interiors_with_an_unreachable_room, *misaligned_stairs,
       *doors_between_rooms_that_share_no_wall, *places_with_a_footprint_and_no_rooms,
@@ -2605,6 +2627,7 @@ class Story::Doctor
          .group_by { |room| [ room.parent_location_id, room.z ] }
          .flat_map { |_, siblings| siblings.combination(2).to_a }
          .filter_map do |(one, other)|
+      next unless one.floor_shape_payload.nil? && other.floor_shape_payload.nil?
       next unless one.overlaps?(other)
 
       finding(:overlapping_sibling_locations, :warning,
@@ -2710,6 +2733,7 @@ class Story::Doctor
   # of them are the same flight of steps.
   def misaligned_stairs
     sibling_pairs(Location::Interior::STAIRS).filter_map do |one, other|
+      next unless one.floor_shape_payload.nil? && other.floor_shape_payload.nil?
       next if (one.z - other.z).abs == 1 && one.box.shares_ground?(other.box)
 
       finding(:stairs_between_rooms_that_do_not_line_up, :warning,
@@ -2742,6 +2766,7 @@ class Story::Doctor
   # them are the same doorway.
   def doors_between_rooms_that_share_no_wall
     sibling_pairs(Location::Interior::WALKING).filter_map do |one, other|
+      next unless one.floor_shape_payload.nil? && other.floor_shape_payload.nil?
       next if one.box.shares_a_wall?(other.box)
 
       finding(:door_between_rooms_that_share_no_wall, :warning,

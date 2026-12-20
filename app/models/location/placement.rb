@@ -116,8 +116,11 @@ class Location::Placement
     box = room&.box
     return unplaced if box.nil?
 
-    rng = Roll.generator(story: room.story_id, playthrough: playthrough, at: at,
-                         sequence: record.id.to_i, kind: kind_for(record))
+    parts = { story: room.story_id, playthrough: playthrough, at: at,
+              sequence: record.id.to_i, kind: kind_for(record) }
+    return room.floor_region.sample(seed: Roll.seed(**parts)).to_h unless room.floor_shape_payload.nil?
+
+    rng = Roll.generator(**parts)
 
     Location::Spot.inside(box, rng: rng).to_h
   end

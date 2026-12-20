@@ -25,6 +25,10 @@ class Story < ApplicationRecord
   # layer down. See `Quest`.
   has_many :quests, dependent: :destroy
 
+  # A nullable, explicit opt-in. It affects only places laid out in the future.
+  LAYOUT_PROFILES = [ "", "rectilinear_v1" ].freeze
+  validates :layout_profile, inclusion: { in: LAYOUT_PROFILES }, allow_nil: true
+
   validates :title, presence: true
   validates :genre, presence: true
   validates :preface, presence: true

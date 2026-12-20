@@ -417,7 +417,7 @@ class WorldSeed::Loader
   # in, whatever the file now says (VISION principle 7). Nothing for a
   # location that is not a floor, whose box is the file's own.
   def floor_footprint(location, floor)
-    return {} if floor.nil?
+    return {} if floor.nil? || retained_floor?(location.name)
     return { "width" => location.width, "depth" => location.depth } if location.persisted? && location.child_locations.exists?
 
     width, depth = Floor.footprint(Floor.room_count(floor["rooms"], down: floor["down"].present?))
@@ -728,7 +728,7 @@ class WorldSeed::Loader
                   story.characters.new(fullname: attributes.fetch("fullname"))
       where = attributes["location"].presence && find_location(story, attributes["location"])
       posted_to = posts.find { |name, _| SameName.same?(name, attributes.fetch("fullname")) }&.last
-      stood = posted_to&.child_locations&.exists?
+      stood = posted_to&.child_locations&.exists? && !retained_floor?(posted_to.name)
 
       character.assign_attributes(
         attributes.except("race", "items", "location", "absent", "stats", "hostile", "called")
@@ -899,7 +899,7 @@ class WorldSeed::Loader
                          "combustible" => attributes["combustible"] == true,
                          "wear" => attributes["wear"].presence,
                          "worn" => attributes["worn"] == true,
-                         "supply" => nil,
+                         "supply" => attributes["supply"],
                          "disposition" => "intact",
                          playthrough: nil, template: nil, **place)
                   .merge(Location::Spot::COLUMNS.to_h { |column| [ column, attributes[column] ] })
@@ -926,6 +926,10 @@ class WorldSeed::Loader
   # names it, so a file thing that shares its name is another thing, and a
   # re-seed never writes, moves or removes one.
   def find_item(story, name, attributes = {}, location = nil)
+    if attributes["supply"].present?
+      return location.items.templates.where(supply: attributes["supply"]).detect { |item| SameName.same?(item.name, name) }
+    end
+
     return room_item(location, name) if location && (attributes["holds"].present? || attributes["kit_key"].present?)
 
     by_name = Item.where(name: name, supply: nil).templates
@@ -1217,7 +1221,7 @@ class WorldSeed::Loader
     end
 
     in_rooms = location_documents.map { |attributes| Array(attributes["items"]) }
-    matched_in_room = ->(item) { item["holds"].present? || item["kit_key"].present? }
+    matched_in_room = ->(item) { item["holds"].present? || item["kit_key"].present? || item["supply"].present? }
     item_names = (character_documents.flat_map { |attributes| Array(attributes["items"]) } + in_rooms.flatten)
                  .reject(&matched_in_room).map { |item| item.fetch("name") }
     duplicates = item_names.group_by { |name| WorldSeed.natural_key(name) }.select { |_, group| group.size > 1 }.values
@@ -1759,7 +1763,7 @@ class WorldSeed::Loader
       validate_supplies!(floor, name)
 
       drawn = (Location::Box::COLUMNS & attributes.keys).reject { |column| attributes[column].nil? }
-      if drawn.any?
+      if drawn.any? && !(retained_floor?(attributes.fetch("name")) && (drawn - Location::Box::EXTENT).empty?)
         raise InvalidWorld, "#{where}: location #{name} is a floor and carries #{drawn.join(", ")}; a floor's footprint " \
                             "is derived from its rooms, and the engine lays them out"
       end
@@ -1776,6 +1780,7 @@ class WorldSeed::Loader
     location_documents.each do |attributes|
       parent = attributes["parent"]
       next if parent.blank? || !by_key.key?(WorldSeed.natural_key(parent))
+      next if retained_floor?(parent) && Location::Box.shape(attributes) == :box
 
       raise InvalidWorld, "#{where}: location #{attributes.fetch("name").inspect} has `parent: #{parent.inspect}`, which " \
                           "is a floor; the engine lays a floor's rooms out, and a file draws none of them"
@@ -1923,7 +1928,7 @@ class WorldSeed::Loader
           raise InvalidWorld, "#{where}: floor #{name} posts #{who}, who is the protagonist or a companion; a guard is " \
                               "somebody the party meets"
         end
-        unless character["absent"] == true && character["location"].blank?
+        unless retained_floor?(attributes.fetch("name")) || (character["absent"] == true && character["location"].blank?)
           raise InvalidWorld, "#{where}: floor #{name} posts #{who}, who is not `absent: true` with no `location`; the " \
                               "engine stands a guard on the floor when it lays it out, so the file keeps them nowhere"
         end
@@ -2105,8 +2110,45 @@ class WorldSeed::Loader
       validate_one_parent!(attributes)
     end
 
+    validate_floor_shapes!
+    validate_retained_supplies!
     validate_no_parent_cycles!
     validate_boxes_do_not_overlap!
+  end
+
+  # A shaped floor is durable geometry, not a recipe to roll again under new
+  # IDs. Its export includes all siblings and their contents. Legacy floor
+  # recipes, with no recorded outlines, retain their existing load behavior.
+  def retained_floor?(name)
+    location_documents.any? do |room|
+      !room["floor_shape"].nil? && room["parent"].present? && SameName.same?(room["parent"], name)
+    end
+  end
+
+  def validate_floor_shapes!
+    profile = story_document["layout_profile"]
+    unless profile.nil? || Story::LAYOUT_PROFILES.include?(profile)
+      raise InvalidWorld, "#{where}: unknown layout_profile #{profile.inspect}"
+    end
+    location_documents.each do |attributes|
+      Location::FloorShape.of(attributes) unless attributes["floor_shape"].nil?
+    rescue Location::FloorShape::Invalid => e
+      raise InvalidWorld, "#{where}: #{attributes.fetch("name")}: invalid floor_shape: #{e.message}"
+    end
+  end
+
+  def validate_retained_supplies!
+    owners = location_documents.map { |room| [ room, Array(room["items"]) ] } +
+             character_documents.map { |person| [ nil, Array(person["items"]) ] }
+    owners.each do |room, items|
+      items.each do |item|
+        next if item["supply"].nil?
+        parent = room && location_documents.find { |place| SameName.same?(place["name"], room["parent"]) }
+        next if item["supply"] == "floor" && parent&.key?("floor") && retained_floor?(parent.fetch("name"))
+
+        raise InvalidWorld, "#{where}: #{item.fetch("name")}: supply is only retained for a recorded shaped floor"
+      end
+    end
   end
 
   def validate_one_box!(attributes)
@@ -2205,7 +2247,7 @@ class WorldSeed::Loader
     placed.group_by { |attributes| [ WorldSeed.natural_key(attributes.fetch("parent")), attributes.fetch("z") ] }
           .each_value do |siblings|
       siblings.combination(2).each do |one, other|
-        next unless Location::Box.of(one).overlaps?(Location::Box.of(other))
+        next unless Location::FloorShape.overlap?(Location::FloorShape.of(one), Location::FloorShape.of(other))
 
         raise InvalidWorld, "#{where}: #{one.fetch("name").inspect} (#{Location::Box.of(one)}) and " \
                             "#{other.fetch("name").inspect} (#{Location::Box.of(other)}) are both inside " \
@@ -2294,7 +2336,7 @@ class WorldSeed::Loader
     end
 
     found = boxes[WorldSeed.natural_key(room)]
-    box = found && Location::Box.of(found)
+    box = found && Location::FloorShape.of(found)
     if box.nil?
       raise InvalidWorld, "#{where}: #{subject} is #{Location::Spot.of(attributes)} in #{room.inspect}, which " \
                           "carries no box -- so the plane its position is read in does not exist"

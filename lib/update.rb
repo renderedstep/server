@@ -98,6 +98,7 @@ module Update
   #   doctor last                  it reports and never writes, so it is the
   #                                 summary of everything above it.
   REGISTRY = [
+    Update::Steps::RectilinearFloors,
     Update::Steps::BackfillTransitions,
     Update::Steps::BackfillWhereabouts,
     Update::Steps::BackfillItems,
