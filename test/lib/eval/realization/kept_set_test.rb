@@ -175,12 +175,29 @@ class Eval::Realization::KeptSetTest < ActiveSupport::TestCase
     end
   end
 
+  # THE BRANCH CASES' OWN BASELINE, bought when the doorstep room was told what
+  # its place promised: the seven staged cases on the shipping model, because
+  # `ARM` is no longer served. `BASELINE` stays the 29 as they were measured.
+  BRANCH_BASELINE = Eval::Realization::BRANCH_BASELINE
+  BRANCH_ARM = "mistralai/mistral-medium-3-5".freeze
+
+  test "the branch baseline is the staged cases, with its provenance in the file" do
+    result = Eval::Realization::Result.load(Eval.kept_root.join(BRANCH_BASELINE))
+
+    assert_equal BRANCH_BASELINE, result.name
+    assert_equal [ BRANCH_ARM ], result.arms
+    assert_equal [ BRANCH_ARM ], result.answered_by
+    assert_equal Eval::Noise::MIN_RUNS, result.reps
+    assert_equal Eval::Realization.corpus.cases.count { |kase| kase.staging.present? }, result.corpus_size
+    assert_includes Eval::MEASUREMENT_FILES, "db/eval/#{BRANCH_BASELINE}/#{Eval::Realization::RESULTS}"
+  end
+
   test "branch requests match HEAD and the paid first requests without changing historical sets" do
-    document = JSON.parse(File.read(Eval.kept_root.join(BASELINE, "requests.json")))
+    document = JSON.parse(File.read(Eval.kept_root.join(BRANCH_BASELINE, "requests.json")))
     requests = Eval::Realization::BranchRequests.offline
     assert_equal requests, document.fetch("requests")
     assert_equal Eval::Realization::BranchRequests.identity(requests), document.fetch("request_identity")
-    rows = full_rows
+    rows = full_rows(BRANCH_BASELINE)
     requests.each do |id, request|
       bought = rows.select { |row| row.fetch("id") == id }
       assert_equal Eval::Noise::MIN_RUNS, bought.size

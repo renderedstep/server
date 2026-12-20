@@ -21,7 +21,7 @@ module EngineVectors::KeptRequests
           "if today's builders do not reproduce the stored bytes. `arrival` is every case of the arrival " \
           "set but the returns whose departure the game recorded, `reactions` one case of the set where the people in the room react to the arrival, with the ids " \
           "of the rows they wrote (`reactions`) that the request tells, and `realization` every branch case " \
-          "of the realization bench's current baseline.".freeze
+          "of the realization bench's current branch baseline.".freeze
 
   ARRIVAL = Eval::Arrival::BASELINE.basename.to_s.freeze
   REACTIONS = Eval::Arrival::Reactions::BASELINE.basename.to_s.freeze
@@ -30,9 +30,9 @@ module EngineVectors::KeptRequests
   # the reaction that moves the most of the request.
   REACTION = "walk_out".freeze
   # The realization set whose requests today's builders send: the bench's
-  # current baseline, which superseded the physical-realization set of
-  # 2026-09-10 when the generator's prompt moved on.
-  REALIZATION = Eval::Realization::BASELINE
+  # current branch baseline, the staged cases bought again when the doorstep
+  # room was told what its place promised.
+  REALIZATION = Eval::Realization::BRANCH_BASELINE
   def self.constants_table = {}
 
   def self.cases

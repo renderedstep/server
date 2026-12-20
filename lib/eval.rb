@@ -687,6 +687,11 @@ module Eval
     db/eval/realization-2026-10-29-dressed/requests.json
     db/eval/realization-2026-10-29-dressed/receipts.json
     db/eval/realization-2026-10-29-dressed/README.md
+    db/eval/realization-branches-2026-12-20-coming-in/realization.json
+    db/eval/realization-branches-2026-12-20-coming-in/readings.json.gz
+    db/eval/realization-branches-2026-12-20-coming-in/requests.json
+    db/eval/realization-branches-2026-12-20-coming-in/receipts.json
+    db/eval/realization-branches-2026-12-20-coming-in/README.md
     db/eval/desires-dialogue-20260919/README.md
     db/eval/desires-dialogue-20260919/after-board.json
     db/eval/desires-dialogue-20260919/before-board.json

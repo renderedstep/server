@@ -678,7 +678,7 @@ class Location::Generator
       ## The Place
       name: #{location.name}
       teaser: #{location.teaser}
-      #{geometry_facts}#{already_here}#{already_standing}
+      #{coming_in}#{geometry_facts}#{already_here}#{already_standing}
       ## Instructions
       Write this place out in full.
       - The description is what the player reads on arrival. Address them as "you"
@@ -741,6 +741,57 @@ class Location::Generator
   # he wanted: *"we should provide some direction on how to make that
   # decision."*
   def parameters_instructions = EngineData.fetch("location/generator").fetch("parameters_instructions")
+
+  # WHAT THE GAME TOLD THE PLAYER OF THE PLACE BEFORE THEY CAME IN, given to
+  # the room they come in by: the place's teaser and the description it was
+  # written with, which is "what the player reads as they come in"
+  # (`#place_prompt`). The room writer sees one room at a time, so without
+  # this whatever the place promised -- the Shrine of the Many Names' wall of
+  # names -- is in none of its rooms. The engine's `realization.rs` builds
+  # the same block (`coming_in`).
+  #
+  # EMPTY FOR EVERY ROOM THAT IS NOT ONE: a room further in, a town's street,
+  # and anything not laid out of a place, so their prompts keep every byte.
+  def coming_in
+    place = way_into
+    return "" if place.nil?
+
+    told = %w[teaser description].filter_map do |column|
+      value = place.public_send(column)
+      "#{column}: #{value}" if value.present?
+    end
+    return "" if told.empty?
+
+    "\n## Coming Into #{place.name}\n" \
+      "This room is where a player walks into #{place.name}, and the game has already told\n" \
+      "them this of it:\n#{told.join("\n")}\n" \
+      "What that says a player sees on coming in is here, in this room: write it into\n" \
+      "the description. Where it gives a size or a shape, this room's own records\n" \
+      "decide.\n"
+  end
+
+  # The place a player walks into through this room: a room laid out of a
+  # place, not a town's street, with a doorway to somewhere outside it.
+  def way_into
+    return nil unless location.placed?
+
+    place = location.parent_location
+    return nil if place.nil? || Town.exists?(location_id: place.id)
+
+    location.exits.any? { |far| !inside?(far, place) } ? place : nil
+  end
+
+  # Whether `room` is `place` or lies inside it at any depth.
+  def inside?(room, place)
+    at = room
+    64.times do
+      return false if at.nil?
+      return true if at.id == place.id
+
+      at = at.parent_location
+    end
+    false
+  end
 
   # WHERE THIS ROOM IS, AS FACTS THE ENGINE HAS ALREADY DECIDED -- how big it
   # is, which storey of which place it stands on, which wall each door is in and
