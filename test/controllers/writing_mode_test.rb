@@ -1,4 +1,11 @@
 require "test_helper"
+# turbo-rails mixes its broadcast helper into every test case only once Action
+# Cable has loaded, and Action Cable loads lazily, on the first page that
+# subscribes to a stream. So `capture_turbo_stream_broadcasts` existed here only
+# when an earlier test in the same process had rendered one: the broadcast test
+# run on its own, or first in its worker, had no such method. Loaded and
+# included here, it does not depend on what ran before it.
+require "turbo/broadcastable/test_helper"
 
 # THE BROWSER'S HALF OF WRITING MODE: keep, edit and rewrite under every
 # paragraph a model drafted, in a game no invited player plays; the owner's
@@ -8,6 +15,7 @@ require "test_helper"
 # (`WritingModeSweepTest`); these hold the requests and the page.
 class WritingModeControllerTest < ActionDispatch::IntegrationTest
   include PlaysOnRust
+  include Turbo::Broadcastable::TestHelper
 
   setup do
     @story = WorldSeed::Loader.load_file(Rails.root.join("lib/engine_sweep/worlds/a-bell-nobody-has-rung.yml"))
