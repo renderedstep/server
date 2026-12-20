@@ -11,7 +11,10 @@
       &nbsp;·&nbsp; <%= link_to "the machine", playthrough_debug_path(@playthrough) %>
       &nbsp;·&nbsp; playthrough #<%= @playthrough.id %>
     <% else %>
-      story #<%= @map.story.id %> &mdash; nobody is playing this one, so there is no party on it
+      <%# The world on its own, whether or not a game of it is being played
+          -- this page used to say nobody was, beside the start page's
+          Resume link to one. A game's own map has its party on it. %>
+      story #<%= @map.story.id %> &mdash; the world as it was made, with no game's party on it
     <% end %>
     &nbsp;·&nbsp; a snapshot: reload after a turn to see the next one
   </p>

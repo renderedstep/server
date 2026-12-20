@@ -110,7 +110,22 @@ class Playthrough::Glance
   # THE QUESTION TO ASK, while the ending is due and the player has neither
   # taken it nor played on past it; nil otherwise. Asked once: "Not yet", or
   # any other line, withdraws it.
-  def ending_offer = (EndingOffer.new(**fields(document["ending_offer"])) if document["ending_offer"])
+  #
+  # THE HEADING IS THE ONE WORD NOT TAKEN AS WRITTEN. The engine's is "You
+  # have done everything <arc title> asked for:", which reads as a person when
+  # the arc's title is a word -- "You have done everything Marked asked for"
+  # -- so where the records name the arc this says it plainly instead. The
+  # goals, the question and the buttons stay the engine's.
+  def ending_offer
+    return unless document["ending_offer"]
+
+    offer = fields(document["ending_offer"])
+    arc = playthrough.due_ending&.quest_outcome&.quest&.title.presence
+    offer[:heading] = format(OFFER_HEADING, arc: arc) if arc
+    EndingOffer.new(**offer)
+  end
+
+  OFFER_HEADING = "You have met every goal of “%<arc>s”:".freeze
 
   # HOW THE GAME IS TOLD (`Playthrough::MODES`), as the engine reads it.
   def mode = document["mode"]

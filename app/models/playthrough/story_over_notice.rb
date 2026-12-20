@@ -5,7 +5,7 @@
 # Death is a body at zero (the captain's ruling of 2026-09-04); this is an arc
 # that reached its last step, which writes a `Playthrough::Ending`, a reached
 # `Quest::Outcome`, `playthroughs.ended_at` and a closing `Scene`. Both stop the
-# game for good; only one of them killed anybody, and the captain's ruling of
+# game (only the Maker's "Go back to a turn" re-opens one); only one of them killed anybody, and the captain's ruling of
 # 2026-09-05 on the fight UI is the rule either way: **presentation must say
 # what actually happened.** A player who finished their story was told they were
 # dead until this file existed.
@@ -34,8 +34,7 @@ module Playthrough::StoryOverNotice
   HEADING = "Your story is over.".freeze
 
   PARAGRAPHS = [
-    "This playthrough is finished. Nothing you type will change how it ended, " \
-    "and there is no way back into this game.",
+    "This playthrough is finished. Nothing you type will change how it ended.",
 
     "The world is still there, and it keeps everything it generated. Start a " \
     "new playthrough to walk into it again."

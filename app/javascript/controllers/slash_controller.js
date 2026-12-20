@@ -54,9 +54,10 @@ export default class extends Controller {
     const targets = this.menuValue.targets?.[word]
     if (!targets) return this.close()
 
+    // A blank name is a verb's "nothing to name" (`/wait`), not a row to show.
     const wanted = rest.toLowerCase()
     this.open(
-      targets.filter((name) => name.toLowerCase().includes(wanted)).map((name) => ({
+      targets.filter((name) => name.trim() && name.toLowerCase().includes(wanted)).map((name) => ({
         value: `/${word} ${name}`, label: name, hint: null, keepOpen: false
       }))
     )
@@ -79,12 +80,17 @@ export default class extends Controller {
         event.preventDefault()
         this.accept(this.options[this.index])
         break
-      // ENTER ON A LINE THAT IS ALREADY THE ACTIVE OPTION SUBMITS IT. A player
-      // who typed the whole thing -- or accepted it a moment ago -- means "go",
-      // and swallowing that Enter to re-accept the text already in the box
-      // would cost them a keystroke every turn for nothing.
+      // ENTER ON A WHOLE COMMAND SENDS IT; ENTER ON PART OF ONE COMPLETES IT.
+      // A player who typed the whole thing -- or accepted it a moment ago --
+      // means "go". The active row is not the test: it is the FIRST match, so
+      // `/inspect candle` with "candle stand", "candle stub" and "candle" here
+      // became `/inspect candle stand`, and `/wait` became `/wait ` and sat
+      // there. So Enter completes only a strict prefix of a command with
+      // nothing typed that is one already (`#exact`), unless the player has
+      // arrowed to another row, which is a choice of that row.
       case "Enter":
         if (this.index < 0) return
+        if (!this.moved && this.exact(this.inputTarget.value)) return this.close()
         if (this.options[this.index].value === this.inputTarget.value) return this.close()
         event.preventDefault()
         this.accept(this.options[this.index])
@@ -112,6 +118,23 @@ export default class extends Controller {
     return this.menuValue.verbs || []
   }
 
+  // WHETHER THE BOX ALREADY HOLDS A WHOLE COMMAND, in any case and with any
+  // spaces around it: a verb and one of the names that verb resolves against
+  // this turn (`/inspect candle`), or a verb that takes no name at all
+  // (`/wait`, whose one completion the engine sends as an empty name). A verb
+  // that does take one is not whole on its own -- `/take` still completes to
+  // `/take ` and the things lying here.
+  exact(value) {
+    const [ word, rest ] = this.split(value.trim())
+    if (!this.verbs.some((verb) => verb.word === word)) return false
+
+    const wanted = (rest || "").trim().toLowerCase()
+    const targets = this.menuValue.targets?.[word]
+    if (!targets) return wanted === ""
+
+    return targets.some((name) => name.trim().toLowerCase() === wanted)
+  }
+
   // The verb typed so far, and what follows the first space -- null when there
   // is no space yet, which is what tells "still naming the verb" from "naming
   // the thing".
@@ -131,6 +154,7 @@ export default class extends Controller {
     // The first row is active, so Enter always means something once the menu is
     // showing. Arrow keys move from there.
     this.index = 0
+    this.moved = false
     this.render()
     this.open_ = true
     this.menuTarget.hidden = false
@@ -151,6 +175,7 @@ export default class extends Controller {
 
   move(step) {
     this.index = (this.index + step + this.options.length) % this.options.length
+    this.moved = true
     this.render()
   }
 

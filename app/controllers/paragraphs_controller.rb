@@ -20,25 +20,29 @@
 #
 # FROM THE LOG OR FROM THE STORY SO FAR: both pages draw the same controls
 # (`paragraphs/_revise`) and post here, and the owner is sent back to the page
-# they acted on (`#back_to`).
+# they acted on (`#back_to`). Every play page open on the game is sent the
+# changed log over the cable (`NarrationJob.redraw`), so a second device does
+# not keep the old words until its next turn.
 class ParagraphsController < ApplicationController
   def create
     playthrough = Playthrough.find(params[:playthrough_id])
     scene = playthrough.story.scenes.find(params[:scene_id])
     Playthrough::Session.new(playthrough).write_paragraph!(scene, params[:text])
+    NarrationJob.redraw(playthrough.reload)
     redirect_to playthrough_path(playthrough, anchor: "bottom"), status: :see_other
   rescue Playthrough::RustEngine::EngineError => e
-    redirect_to playthrough_path(playthrough, anchor: "bottom"), status: :see_other, alert: "That paragraph was not kept: #{e.message}."
+    redirect_to playthrough_path(playthrough, anchor: "bottom"), status: :see_other, alert: "That paragraph was not kept: #{Playthrough::Paragraph.refusal(e)}."
   end
 
   def revise
     playthrough = Playthrough.find(params[:playthrough_id])
     scene = playthrough.story.scenes.find(params[:scene_id])
     Playthrough::Session.new(playthrough).revise_paragraph!(scene, params[:revision], params[:text])
+    NarrationJob.redraw(playthrough.reload)
     redirect_to back_to(playthrough, helpers.dom_id(scene, :paragraph)), status: :see_other
   rescue Playthrough::RustEngine::EngineError => e
     redirect_to back_to(playthrough, helpers.dom_id(scene, :paragraph)), status: :see_other,
-                                                                         alert: "Those words were not kept: #{e.message}."
+                                                                         alert: "Those words were not kept: #{Playthrough::Paragraph.refusal(e)}."
   end
 
   def revise_line
@@ -46,10 +50,11 @@ class ParagraphsController < ApplicationController
     scene = playthrough.story.scenes.find(params[:scene_id])
     character = Character.find(params[:character_id])
     Playthrough::Session.new(playthrough).revise_line!(scene, character, params[:revision], params[:text])
+    NarrationJob.redraw(playthrough.reload)
     redirect_to back_to(playthrough, helpers.dom_id(scene, :"line_#{character.id}")), status: :see_other
   rescue Playthrough::RustEngine::EngineError => e
     redirect_to back_to(playthrough, helpers.dom_id(scene, :"line_#{character.id}")), status: :see_other,
-                                                                                        alert: "Those words were not kept: #{e.message}."
+                                                                                        alert: "Those words were not kept: #{Playthrough::Paragraph.refusal(e)}."
   end
 
   private

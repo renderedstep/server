@@ -11,10 +11,13 @@ class TurnsController < ApplicationController
   end
 
   # "Not yet" to the ending the story offers is `Playthrough::Session`'s; see
-  # `#put_off_ending!`. No turn is played, so the page is simply drawn again.
+  # `#put_off_ending!`. No turn is played, so the page is simply drawn again --
+  # here by the redirect, and on every other page open on the game by the
+  # cable (`NarrationJob.redraw`).
   def put_off_ending
     playthrough = Playthrough.find(params[:playthrough_id])
     Playthrough::Session.new(playthrough).put_off_ending!
+    NarrationJob.redraw(playthrough.reload)
     redirect_to playthrough_path(playthrough, anchor: "bottom"), status: :see_other
   end
 

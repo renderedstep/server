@@ -467,6 +467,19 @@ class Playthrough::Session
     playthrough.checkpoints.live.select(*Playthrough::Checkpoint::LISTED).includes(:location, :scene).order(id: :desc)
   end
 
+  # THE LINE A WORKER IS TELLING RIGHT NOW, or nil: the oldest submission not
+  # yet finished, while somebody holds the game's lock. A page loaded in the
+  # middle of a turn draws it as the turn in flight, as the job's own start
+  # does, rather than an idle box beside "Your command is saved but has not
+  # finished" -- which is what a saved turn NOBODY is telling looks like, and
+  # what this is not. The prose already told is not drawn again; what is still
+  # to come streams in, and the turn's end replaces the page. Reads only.
+  def in_flight
+    return unless GameLock.held?("playthrough", playthrough.id)
+
+    playthrough.commands.where(status: %w[pending running]).order(:id).first
+  end
+
   # WHAT THE LAST TURN LEFT THE PLAYER TOLD, rebuilt from its submission row so
   # a reload says what the broadcast said: the refusal, the crisis notice, the
   # setup or failure copy. Only the newest finished submission speaks, and only

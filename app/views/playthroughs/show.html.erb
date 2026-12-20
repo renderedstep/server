@@ -70,7 +70,7 @@
       `@ending` is what the last turn's broadcast said -- refusal, crisis
       notice, failure copy -- read back off its submission row, so a reload
       does not quietly drop it (`Playthrough::Session#last_ending`). %>
-  <%= render "playthroughs/turn_log", playthrough: @playthrough, command: nil,
+  <%= render "playthroughs/turn_log", playthrough: @playthrough, command: @in_flight&.command,
                                       error: @ending.error, safety_notice: @ending.safety_notice,
                                       refusal: @ending.refusal, autofocus: true %>
 

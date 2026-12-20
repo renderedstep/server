@@ -194,6 +194,17 @@
         transform: none; visibility: visible; transition: transform .22s ease;
       }
       @media (prefers-reduced-motion: reduce) { .maker-panel, .maker-panel[data-open] { transition: none; } }
+      /* ON A SCREEN WITH ROOM FOR BOTH, THE STORY MOVES OVER FOR THE PANE
+         rather than running on under it: at 1280px the pane covered the right
+         third of the column and cut its lines off. The column keeps its own
+         width and is centred in what the pane leaves; the reader's pages are
+         laid out again by its own resize observer. Narrower than this the
+         column would be too thin to read beside it, so there the pane is a
+         drawer over the page, as on a phone. */
+      @media (min-width: 68rem) {
+        body:has(.maker-panel[data-open], .maker-panel:not([data-enhanced]):target) { padding-right: 31rem; }
+        html.paged body:has(.maker-panel[data-open], .maker-panel:not([data-enhanced]):target) main { right: 30rem; }
+      }
       .maker-panel > * { flex: none; }
       .maker-pane-head {
         display: flex; align-items: center; justify-content: space-between;
@@ -576,6 +587,13 @@
       html.paged .reader-flow :is(p, li, blockquote, h2, h3, form, .para, .sheet-line, .verdict, .revise) {
         break-inside: avoid; -webkit-column-break-inside: avoid;
       }
+      /* A SHEET IS READ WHOLE: the fight and the ending offer go on to the
+         next page together rather than splitting under the turn above them.
+         Split, the ending offer's heading sat alone at a page's foot with its
+         question over the page, and after a blow the newest page held only
+         the tail of the fight -- its ways out -- with the round a page back.
+         One longer than a page still runs on, as a paragraph does. */
+      html.paged .reader-flow .sheet { break-inside: avoid; -webkit-column-break-inside: avoid; }
       html.paged .reader-flow :is(.command, .speaking, h2, h3, .sheet-prompt) { break-after: avoid; }
       /* A model's paragraphs, split by the reader: the blank line between two
          becomes a margin, which a page break swallows rather than opening the

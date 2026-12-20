@@ -82,8 +82,25 @@ class WritingModeControllerTest < ActionDispatch::IntegrationTest
     post playthrough_paragraph_revision_path(game, opening), params: { revision: "rewritten", text: "  " }
 
     assert_redirected_to playthrough_path(game, anchor: dom_id(opening, :paragraph))
-    assert_match(/Those words were not kept/, flash[:alert])
+    # In the player's words, and never the engine's row ids ("no words were
+    # given for scene 48 in playthrough 7").
+    assert_equal "Those words were not kept: the box was empty.", flash[:alert]
     assert_empty game.paragraphs
+  end
+
+  # A SECOND DEVICE OPEN ON THE GAME IS SENT THE REVISED LOG, rather than
+  # keeping the draft until its next turn.
+  test "a revision redraws the story on every page open on the game" do
+    game = Playthrough::Session.begin!(@story).playthrough
+    opening = game.current_scene
+
+    streams = capture_turbo_stream_broadcasts(game) do
+      post playthrough_paragraph_revision_path(game, opening), params: { revision: "edited", text: "You stand in the cold hall." }
+    end
+
+    log = streams.find { |s| s["action"] == "replace" && s["target"] == "turn_log" }
+    assert log, "the log was not redrawn: #{streams.map { |s| s['target'] }}"
+    assert_includes log.at_css("template").inner_html, "You stand in the cold hall."
   end
 
   test "an invited player's game and a game the player narrates have no controls, and a POST is refused" do

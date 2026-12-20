@@ -76,13 +76,15 @@ class MakerLinesController < ApplicationController
   # A PRESS THAT WENT BACK ("From here", "From the door") has put the game back
   # at a checkpoint (`Playthrough::Session#press!`), so the whole log is
   # another one now: the page is sent to itself afresh rather than redrawn in
-  # pieces. A restore refused -- a turn still being told -- keeps no press, and
+  # pieces, and every other page open on the game is sent it over the cable
+  # (`NarrationJob.redraw`). A restore refused -- a turn still being told -- keeps no press, and
   # the line is redrawn here with why.
   def press
     maker_line = Playthrough::Session.new(@playthrough).press!(params[:id], params[:press])
     maker_line.broadcast_redrawn!
     maker_line.made&.broadcast_drawn!
     if Playthrough::MakerLine::GOING_BACK.key?(maker_line.press)
+      NarrationJob.redraw(@playthrough.reload)
       return redirect_to(playthrough_path(@playthrough), status: :see_other)
     end
 

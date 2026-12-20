@@ -39,8 +39,15 @@
               <% run.each do |checkpoint| %>
                 <li id="<%= dom_id(checkpoint) %>" class="<%= "arrival" if checkpoint.arrival? %>">
                   <span class="maker-checkpoint-label"><%= checkpoint.label %></span>
+                  <%# AN AGE KEEPS TICKING (`since_controller.js`), as the
+                      Maker's wait does: a pane left open no longer says
+                      "2 min ago" of a turn an hour old. %>
                   <span class="maker-checkpoint-when">
-                    <%= checkpoint == newest ? "where you are" : Playthrough::MakerLine.since(checkpoint.created_at) %>
+                    <% if checkpoint == newest %>
+                      where you are
+                    <% else %>
+                      <time datetime="<%= checkpoint.created_at.utc.iso8601 %>" data-controller="since"><%= Playthrough::MakerLine.since(checkpoint.created_at) %></time>
+                    <% end %>
                   </span>
                   <%= button_to "Go back", playthrough_checkpoint_restore_path(playthrough, checkpoint),
                                 class: "maker-go-back", form_class: "maker-checkpoint-restore",
