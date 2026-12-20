@@ -99,6 +99,7 @@ module Update
   #                                 summary of everything above it.
   REGISTRY = [
     Update::Steps::RectilinearFloors,
+    Update::Steps::RoomPerception,
     Update::Steps::BackfillTransitions,
     Update::Steps::BackfillWhereabouts,
     Update::Steps::BackfillItems,

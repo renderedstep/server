@@ -401,6 +401,11 @@ class WorldSeed::Exporter
     # ordinary world, and what `WorldSeed::Loader` writes for no key.
     limits = { "people" => story.people_limit, "things" => story.things_limit }.compact
     document["layout_profile"] = story.layout_profile if story.layout_profile.present?
+    document["perception_profile"] = story.perception_profile unless story.perception_profile.nil?
+    if story.starting_stance
+      room = story.locations.find(story.starting_stance.fetch("room"))
+      document["starting_stance"] = story.starting_stance.merge("room" => room.name)
+    end
     limits.empty? ? document : document.merge("limits" => limits)
   end
 

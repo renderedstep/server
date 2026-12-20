@@ -1134,6 +1134,42 @@ fn built(kind: &str, records: &Records, args: &Value) -> Result<Value, String> {
             }
             .request_after(&settled)
         }
+        // New-game initialization only. The Rails creation callback asks the
+        // engine for its recorded state after taking the opening snapshots.
+        // Existing games, restores and database copies never call this.
+        "perception_initial" => {
+            let story = records.find("stories", int("story")?).ok_or("no story")?;
+            match renderedstep_engine::perception::state::State::for_new_game(
+                records,
+                story,
+                args["location"].as_i64(),
+            )? {
+                Some(mut state) => {
+                    if let (Some(game), Some(room)) = (
+                        args["playthrough"]
+                            .as_i64()
+                            .map(|id| Game::new(records, id)),
+                        args["location"]
+                            .as_i64()
+                            .and_then(|id| records.find("locations", id)),
+                    ) {
+                        renderedstep_engine::perception::view::View::compute(&game, &state, room)
+                            .remember(&mut state);
+                    }
+                    json!({"profile": renderedstep_engine::perception::PROFILE, "state": state})
+                }
+                None => Value::Null,
+            }
+        }
+        "perception_portals" => serde_json::to_value(renderedstep_engine::perception::portals(
+            records,
+            row("locations", "location")?,
+        ))
+        .map_err(|e| e.to_string())?,
+        "perception_findings" => findings_json(&renderedstep_engine::perception::findings(
+            records,
+            int("story")?,
+        )),
         // Pure geometry readers: no database, random layout or provider call.
         "floor_geometry" => floor_geometry(args)?,
         "floor_findings" => findings_json(&renderedstep_engine::region::findings(

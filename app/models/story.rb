@@ -29,6 +29,10 @@ class Story < ApplicationRecord
   LAYOUT_PROFILES = [ "", "rectilinear_v1" ].freeze
   validates :layout_profile, inclusion: { in: LAYOUT_PROFILES }, allow_nil: true
 
+  # Independent of floor shape; copied only when a new game begins. Never
+  # backfill a game or rewrite a saved description when this changes.
+  validates :perception_profile, inclusion: { in: [ "walls_v1" ] }, allow_nil: true
+
   validates :title, presence: true
   validates :genre, presence: true
   validates :preface, presence: true

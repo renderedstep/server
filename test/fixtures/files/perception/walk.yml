@@ -1,0 +1,32 @@
+# A server-schema walk, alongside (not altering) the engine's vendored corpus.
+story: A Recorded Viewpoint
+why: recorded movement and facing survive turns and doorway crossings
+steps:
+- id: facing-west
+  type: /look
+  expect:
+    location: The Crooked Hall (realized)
+    exits: [The Back Room (realized)]
+    refused: false
+- id: a-step-west
+  type: /step ahead
+  expect:
+    location: The Crooked Hall (realized)
+    refused: false
+- id: facing-north
+  type: /turn right
+  expect:
+    location: The Crooked Hall (realized)
+    refused: false
+- id: into-the-recess
+  type: go to The Back Room
+  expect:
+    location: The Back Room (realized)
+    changed: true
+    refused: false
+- id: back-into-the-L
+  type: go to The Crooked Hall
+  expect:
+    location: The Crooked Hall (realized)
+    changed: true
+    refused: false

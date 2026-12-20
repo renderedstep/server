@@ -110,8 +110,8 @@ class Playthrough::Session
     return Start.new(playthrough: nil, refusal: no_protagonist_message(story)) if story.protagonist.nil?
 
     scene = opening_scene(story, location)
-    playthrough = if mode == "player_narrates"
-      started_by_the_engine(story, player: player, location: location, scene: scene)
+    playthrough = if mode == "player_narrates" || story.perception_profile
+      started_by_the_engine(story, player: player, location: location, scene: scene, mode: mode)
     else
       Playthrough.create!(
         story: story,
@@ -572,8 +572,8 @@ class Playthrough::Session
   # the player it belongs to, a token from `has_secure_token` (the engine's
   # own is not drawn from a secure source, and this is what binds a browser
   # session to a game), and the scene where the story has no opening one.
-  def self.started_by_the_engine(story, player:, location:, scene:)
-    playthrough = Playthrough.find(Playthrough::RustEngine.start(story, "player_narrates"))
+  def self.started_by_the_engine(story, player:, location:, scene:, mode:)
+    playthrough = Playthrough.find(Playthrough::RustEngine.start(story, mode))
     unless playthrough.current_location == location
       raise Playthrough::RustEngine::EngineError.new(:unsupported, "the engine opened the game in " \
                                                                    "#{playthrough.current_location&.name.inspect}, " \

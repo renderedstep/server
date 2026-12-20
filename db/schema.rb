@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_004929) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_151334) do
   create_table "artworks", force: :cascade do |t|
     t.string "subject_type", null: false
     t.integer "subject_id", null: false
@@ -679,6 +679,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_004929) do
     t.datetime "ended_at"
     t.integer "player_id"
     t.string "mode", default: "narrated", null: false
+    t.string "perception_profile"
+    t.json "perception_state"
     t.index ["character_id"], name: "index_playthroughs_on_character_id"
     t.index ["current_location_id"], name: "index_playthroughs_on_current_location_id"
     t.index ["current_scene_id"], name: "index_playthroughs_on_current_scene_id"
@@ -925,6 +927,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_004929) do
     t.integer "people_limit"
     t.integer "things_limit"
     t.string "layout_profile"
+    t.string "perception_profile"
+    t.json "starting_stance"
     t.index ["universe_id"], name: "index_stories_on_universe_id"
   end
 
