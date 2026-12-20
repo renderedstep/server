@@ -58,6 +58,9 @@ class CheckpointsControllerTest < ActionDispatch::IntegrationTest
                       "Go back to just after “take the ledger”", text: "Go back"
       end
       assert_select "li.arrival:last-child .maker-checkpoint-label", text: "arrived in The Counting House"
+      # An older turn's age keeps ticking on the page (`since_controller.js`).
+      assert_select "li.arrival:last-child .maker-checkpoint-when time[data-controller=since][datetime=?]",
+                    @arrived.created_at.utc.iso8601
     end
     assert_select "#{list} section:last-of-type" do
       assert_select ".maker-checkpoint-room", text: "The Yard"
@@ -94,6 +97,59 @@ class CheckpointsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select "#{list} li", count: 2
     assert_select "#{list} li:first-child .maker-checkpoint-when", text: "where you are"
+  end
+
+  # EVERY OTHER PAGE OPEN ON THE GAME IS SENT THE RESTORED STORY. The page
+  # that pressed follows the redirect; before this, a second device kept the
+  # old story until its next turn, under a thread that said the game went back.
+  test "going back redraws the story and the list on every page open on the game" do
+    streams = capture_turbo_stream_broadcasts(@game) { post playthrough_checkpoint_restore_path(@game, @door) }
+
+    assert_equal [ %w[replace turn_log], [ "replace", Playthrough::Checkpoint::LIST ] ],
+                 streams.map { |s| [ s["action"], s["target"] ] }
+    log = Nokogiri::HTML.fragment(streams.first.at_css("template").inner_html)
+    assert_includes log.at_css("p.place").text, "The Yard", "the redrawn story stands where the game went back to"
+  end
+
+  test "a way back pressed on a done answer redraws the story on every page too" do
+    line = create(:playthrough_maker_line, :done, playthrough: @game)
+
+    streams = capture_turbo_stream_broadcasts(@game) do
+      post playthrough_maker_line_press_path(@game, line), params: { press: "from_the_door" }, as: :turbo_stream
+    end
+
+    assert_includes streams.map { |s| [ s["action"], s["target"] ] }, %w[replace turn_log]
+    log = streams.find { |s| s["target"] == "turn_log" }.at_css("template").inner_html
+    assert_includes Nokogiri::HTML.fragment(log).at_css("p.place").text, "The Yard"
+  end
+
+  # THE END NOTICE SAYS WHAT IS TRUE. Here the Maker's "Go back to a turn"
+  # re-opens an ended game, so the notice says so and never that there is no
+  # way back -- and going back does re-open it.
+  test "an ended game with the Maker on is told it can go back, and going back re-opens it" do
+    @game.end!
+
+    get playthrough_path(@game)
+
+    notice = css_select("#turn_log .notice").map(&:text).join(" ")
+    assert_includes notice, Playthrough::EndNotice::GO_BACK
+    assert_no_match(/no way back/, notice)
+
+    post playthrough_checkpoint_restore_path(@game, @door)
+    assert_not_predicate @game.reload, :over?
+    follow_redirect!
+    assert_select "#turn_log input[name=command][type=text]", 1
+  end
+
+  test "an ended game nobody can go back into is not told it can" do
+    @game.end!
+    ENV.delete(Letterbox::VARIABLE)
+
+    get playthrough_path(@game)
+
+    notice = css_select("#turn_log .notice").map(&:text).join(" ")
+    assert_not_includes notice, Playthrough::EndNotice::GO_BACK
+    assert_no_match(/no way back/, notice)
   end
 
   test "a turn in hand refuses the restore, writes nothing, and the list says why" do

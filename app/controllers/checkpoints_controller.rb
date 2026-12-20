@@ -8,7 +8,8 @@
 # else plays has neither the pane nor this.
 #
 # THE WHOLE LOG IS ANOTHER ONE AFTERWARDS, so the page is sent to itself
-# afresh rather than redrawn in pieces. A restore refused -- a turn still being
+# afresh rather than redrawn in pieces, and every other page open on the game
+# is sent the same page over the cable (`NarrationJob.redraw`). A restore refused -- a turn still being
 # told -- writes nothing, and the list is redrawn with why.
 class CheckpointsController < ApplicationController
   before_action :set_playthrough
@@ -16,7 +17,8 @@ class CheckpointsController < ApplicationController
   def restore
     return head(:not_found) unless Playthrough::MakerLine.paned?(@playthrough)
 
-    Playthrough::Session.new(@playthrough).restore!(@playthrough.checkpoints.find(params[:id]).id)
+    restored = Playthrough::Session.new(@playthrough).restore!(@playthrough.checkpoints.find(params[:id]).id)
+    NarrationJob.redraw(restored)
     redirect_to playthrough_path(@playthrough), status: :see_other
   rescue Playthrough::Checkpoint::Restore::Refused => e
     respond_to do |format|

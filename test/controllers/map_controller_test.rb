@@ -45,7 +45,9 @@ class MapControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "svg.map-graph .nodes .place", 3
     assert_select "svg.map-graph rect.node.here", 0
-    assert_match "nobody is playing this one", response.body
+    # A game of it IS being played here, so the page must not say nobody is.
+    assert_match "the world as it was made, with no game's party on it", response.body
+    assert_no_match "nobody is playing", response.body
     assert_match "No rooms have drawable positions yet", response.body
     assert_select ".unplaced li", 3
     assert_select ".routes li", 2

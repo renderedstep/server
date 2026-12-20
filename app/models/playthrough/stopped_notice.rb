@@ -30,7 +30,7 @@ module Playthrough::StoppedNotice
 
   PARAGRAPHS = [
     "This playthrough stopped before the story reached an ending. Nothing you " \
-    "type will change that, and there is no way back into this game.",
+    "type will change that.",
 
     "The world is still there, and it keeps everything it generated. Start a " \
     "new playthrough to walk into it again."

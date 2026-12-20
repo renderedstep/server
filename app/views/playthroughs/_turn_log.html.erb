@@ -382,9 +382,13 @@
             reads and completes what is in it. Targets are resolved by a live
             `querySelectorAll` at access time, not from a registry an observer
             fills in later, so this is safe to read in the same tick the stream
-            render finished. %>
+            render finished.
+
+            THE PLACEHOLDER FITS A PHONE: at 375px with 16px type the box
+            holds about 26 characters, and the longer line was cut off at
+            "(/ to comple". %>
         <%= form.text_field :command, autofocus: autofocus, autocomplete: "off",
-                                      placeholder: "what do you do? (/ to complete)",
+                                      placeholder: "what do you do? (/ menu)",
                                       role: "combobox", aria: { expanded: false, controls: "slash_menu",
                                                                 autocomplete: "list" },
                                       data: { play_target: "command", slash_target: "input",

@@ -14,7 +14,11 @@
 #   NOTHING IS OFFERED. No death save, no unconscious state, no scar, no
 #   revival, no restore-from-save. Every one of those is a mechanic the captain
 #   deferred, and copy that hinted at one would be promising a thing the app
-#   does not have.
+#   does not have. NOR DOES IT SAY THERE IS NO WAY BACK: where the Maker is on,
+#   "Go back to a turn" (`Playthrough::Checkpoint::Restore`) re-opens an ended
+#   game, so these words used to claim what was false there.
+#   `Playthrough::EndNotice#paragraphs` says so in that one game, and only
+#   there, since only there is it true.
 #   IT SAYS WHAT TO DO NEXT. A terminal state with no way out is a dead page.
 #   The one true next step is a new playthrough, so that is what it says and
 #   what the play page puts a button under.
@@ -28,8 +32,7 @@ module Playthrough::DeathNotice
   HEADING = "You are dead.".freeze
 
   PARAGRAPHS = [
-    "This playthrough is over. Nothing you type will change what happened, and " \
-    "there is no way back into this game.",
+    "This playthrough is over. Nothing you type will change what happened.",
 
     "The world is still there, and it keeps everything it generated. Start a " \
     "new playthrough to walk into it again."

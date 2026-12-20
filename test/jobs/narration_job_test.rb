@@ -199,6 +199,8 @@ class NarrationJobTest < ActiveJob::TestCase
   # A move is the branch that cannot stream -- realizing a room is two schema'd
   # calls and the arrival is a third -- so it yields its finished paragraph in
   # one piece. The browser does not know or care which branch the turn took.
+  # The line names its way out by what it is, so the engine reads it against
+  # the room's one stair (`engine_way`) and no reader is asked.
   test "streams a move, and the player ends up somewhere else" do
     playthrough = create(:playthrough, :started)
     here = playthrough.current_location
@@ -207,7 +209,6 @@ class NarrationJobTest < ActiveJob::TestCase
                                  distance: "adjacent", travel_method: "taking stairs")
 
     streams = play(playthrough, "take the stairs down",
-                   read_as("intent" => "move", "target" => "The Sunken Stair"),
                    reply(:arrival, { "description" => "The stair gives under you.", "summary" => "They go down." }))
 
     assert_equal "The stair gives under you.", appends(streams).map(&:text).join
@@ -215,6 +216,7 @@ class NarrationJobTest < ActiveJob::TestCase
     playthrough.reload
     assert_equal there, playthrough.current_location
     assert_equal "The stair gives under you.", playthrough.current_scene.description
+    assert_equal "engine_way", playthrough.current_scene.resolved_by
   end
 
   # NOBODY HAS TO BE WATCHING. This is the durability half: the job holds no
