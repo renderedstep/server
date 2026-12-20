@@ -1,0 +1,15 @@
+{
+  "calls": 28,
+  "warmup_realizations": 1,
+  "failures": 0,
+  "input_tokens": 14978,
+  "output_tokens": 15094,
+  "input_per_million": 1.5,
+  "output_per_million": 7.5,
+  "token_priced_usd": 0.135672,
+  "credits_before_usd": 72.942707903,
+  "credits_after_usd": 73.138154903,
+  "credits_delta_usd": 0.195447,
+  "cap_usd": 0.3,
+  "note": "the readings record no tokens for the warm-up realization, so token_priced_usd leaves it out; the credit delta includes it and anything else the shared key spent, an upper bound"
+}

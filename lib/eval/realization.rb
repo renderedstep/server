@@ -69,6 +69,14 @@ module Eval::Realization
   # both identities to HEAD. Historical sets remain unchanged before sides.
   BASELINE = "realization-2026-10-29-dressed".freeze
 
+  # The kept baseline for the staged ("branch") cases' full requests, which
+  # `EngineVectors::KeptRequests` exports to the engine. Its own name because
+  # the doorstep room's "Coming Into" block moved six of the seven and none of
+  # the other 22, and because the model `BASELINE` was bought on is no longer
+  # served: this set is those seven cases on the shipping model, and
+  # `BASELINE` stays the record of the 29 as they were measured.
+  BRANCH_BASELINE = "realization-branches-2026-12-20-coming-in".freeze
+
   # WHERE A CASE'S WORLD IS READ FROM, IN ORDER. The seeded worlds first, so a
   # case against `The Salt Assizes` measures the file every other instrument in
   # the repo measures; then the bench's own fixture worlds, which is how a

@@ -421,8 +421,11 @@ namespace :eval do
       puts "  branch requests #{here[:branch_request_identity].to_json}"
       puts
 
+      # The branch requests have their own baseline (`BRANCH_BASELINE`); a
+      # named SET is asked both questions.
       name = ENV["SET"].presence || Eval::Realization::BASELINE
-      compare_to(name, here) if branch_current?(name, here)
+      branches = ENV["SET"].presence || Eval::Realization::BRANCH_BASELINE
+      compare_to(name, here) if branch_current?(branches, here)
     end
 
     def compare_to(name, here)
