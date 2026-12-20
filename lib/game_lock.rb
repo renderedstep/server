@@ -29,4 +29,29 @@ module GameLock
       end
     end
   end
+
+  # WHETHER SOMEBODY HOLDS IT RIGHT NOW, without waiting for it: a try that
+  # lets go at once. A play page asks this on a load to tell a turn a worker
+  # is telling from a saved one nobody is (`Playthrough::Session#in_flight`).
+  # A file not made yet was never locked. The answer is a moment's, and a
+  # caller treats it as one.
+  def self.held?(scope, id)
+    path = path_for(scope, id)
+    return false unless File.exist?(path)
+
+    File.open(path, File::RDWR) do |file|
+      next true unless file.flock(File::LOCK_EX | File::LOCK_NB)
+
+      file.flock(File::LOCK_UN)
+      false
+    end
+  end
+
+  # The same file `synchronize` locks, named the same way; it makes nothing,
+  # since a file nobody has made is a lock nobody holds.
+  def self.path_for(scope, id)
+    database = File.expand_path(ApplicationRecord.connection_db_config.database, Rails.root)
+    Pathname.new(database).dirname.join("game-locks", "#{File.basename(database)}-#{scope}-#{Integer(id)}.lock").to_s
+  end
+  private_class_method :path_for
 end

@@ -811,6 +811,34 @@ class PlaythroughsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#turn_log .reader-flow [data-saved-turn]", count: 0
   end
 
+  # A RELOAD WHILE A WORKER IS TELLING THE TURN draws the turn in flight -- its
+  # line, the stream the rest of it arrives in, no box -- as the job's start
+  # does. Before, the page came back idle, box enabled, beside "Your command is
+  # saved but has not finished", and the turn arrived later. A worker telling
+  # it is a worker holding the game's lock, held here from another thread.
+  test "a reload in the middle of a turn shows the turn in flight, not an idle box" do
+    game = create(:playthrough, :started)
+    create(:playthrough_command, playthrough: game, status: "running", command: "look down the stair",
+                                 journal: { "version" => 1, "steps" => {} })
+
+    with_the_game_locked(game) { get playthrough_path(game) }
+
+    assert_select "#turn_log p.command[data-reader-block=pending]", text: "> look down the stair"
+    assert_select "#turn_log #stream.cursor", 1
+    assert_select "#turn_log input[name=command][type=text]", 0
+    assert_select "#turn_log [data-saved-turn]", 0
+  end
+
+  test "a saved turn nobody is telling is still offered to resume" do
+    game = create(:playthrough, :started)
+    create(:playthrough_command, playthrough: game, status: "pending", command: "look down the stair")
+
+    get playthrough_path(game)
+
+    assert_select "#turn_log #stream", 0
+    assert_select "#turn_log [data-saved-turn] button", text: "Resume saved turn"
+  end
+
   # A phone width is not something the suite can see either, so this pins the
   # two rules that keep the page from scrolling sideways there: long tokens
   # wrap inside the column, and a touch screen's input is 16px so iOS does not
@@ -1056,6 +1084,19 @@ class PlaythroughsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name=command][type=text]", 1
   end
 
+  # `#command` IS THE BOX, AND ONLY THE BOX. Each button's hidden line had the
+  # same `id="command"` the text field has, so a fight put several on one page
+  # and `#command` stopped meaning the field.
+  test "during a fight the text box is the one element with the id command" do
+    playthrough = fighting_playthrough
+
+    get playthrough_path(playthrough)
+
+    assert_operator css_select("div.sheet-actions input[name=command]").length, :>, 1
+    assert_select "#command", 1
+    assert_select "input#command[type=text]", 1
+  end
+
   test "a room with nobody hostile in it shows no panel" do
     playthrough = fighting_playthrough
     playthrough.update!(current_location: playthrough.story.locations.find_by(name: "The Stair"))
@@ -1113,6 +1154,19 @@ class PlaythroughsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  # The game's lock held by another thread, as a worker telling a turn holds
+  # it, for as long as the block runs.
+  def with_the_game_locked(game)
+    taken = Queue.new
+    done = Queue.new
+    holder = Thread.new { GameLock.synchronize("playthrough", game.id) { taken << true; done.pop } }
+    taken.pop
+    yield
+  ensure
+    done << true
+    holder&.join
+  end
 
   # A GAME THAT REACHED THE END OF ITS STORY: the rows `Playthrough::Arc#conclude!`
   # writes in one transaction -- the reached outcome, the closing `Scene` the

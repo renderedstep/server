@@ -79,6 +79,33 @@ class NarrationJob < ApplicationJob
     end
   end
 
+  # THE WHOLE PAGE A RELOAD WOULD DRAW, to every device open on the game: the
+  # end of a turn, and anything else that changed the story without playing
+  # one -- a restore ("Go back", "From here", "From the door"), "Not yet" to an
+  # ending, a paragraph written or revised. Those answer the page that asked
+  # with a redirect, and before they also called this, a second device open on
+  # the game kept the old story until its next turn, under a Maker thread that
+  # had already said the game went back.
+  #
+  # AND THE MAKER PANE'S LIST OF TURNS, where the page has the pane: a turn
+  # just played has just kept one (`Playthrough::Checkpoint`), and a restore
+  # has left some on a dead branch.
+  def self.redraw(playthrough, ending = Playthrough::Session::Ending.plain)
+    Turbo::StreamsChannel.broadcast_replace_to(
+      playthrough,
+      target: "turn_log",
+      partial: "playthroughs/turn_log",
+      locals: { playthrough: playthrough, command: nil, error: ending.error,
+                safety_notice: ending.safety_notice, refusal: ending.refusal }
+    )
+    return unless Playthrough::MakerLine.paned?(playthrough)
+
+    Turbo::StreamsChannel.broadcast_replace_to(
+      playthrough, target: Playthrough::Checkpoint::LIST, partial: "playthroughs/maker_checkpoints",
+                   locals: { playthrough: playthrough }
+    )
+  end
+
   private
 
   def start(playthrough, command)
@@ -111,21 +138,7 @@ class NarrationJob < ApplicationJob
   # What the player is told -- a setup notice, the crisis notice, a refusal --
   # is `Playthrough::Session`'s `Ending`; this only renders it.
   def finish(playthrough, ending)
-    Turbo::StreamsChannel.broadcast_replace_to(
-      playthrough,
-      target: "turn_log",
-      partial: "playthroughs/turn_log",
-      locals: { playthrough: playthrough.reload, command: nil, error: ending.error,
-                safety_notice: ending.safety_notice, refusal: ending.refusal }
-    )
-    # AND THE MAKER PANE'S LIST OF TURNS, where the page has the pane: a turn
-    # just played has just kept one (`Playthrough::Checkpoint`).
-    return unless Playthrough::MakerLine.paned?(playthrough)
-
-    Turbo::StreamsChannel.broadcast_replace_to(
-      playthrough, target: Playthrough::Checkpoint::LIST, partial: "playthroughs/maker_checkpoints",
-                   locals: { playthrough: playthrough }
-    )
+    self.class.redraw(playthrough.reload, ending)
   end
 
   # THE EVENT-ROW ADAPTER, for a turn an API client asked for. It writes what

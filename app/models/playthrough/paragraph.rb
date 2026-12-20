@@ -86,6 +86,22 @@ class Playthrough::Paragraph < ApplicationRecord
   # the NULL rows too.
   OWN_WORDS = [ nil, *(REVISIONS - [ KEPT ]) ].freeze
 
+  # WHY THE ENGINE KEPT NO WORDS, IN THE PLAYER'S. The engine's own message
+  # names its rows ("no words were given for scene 48 in playthrough 7"),
+  # which is a log line and not copy; the page reads these instead, keyed by
+  # the engine's kind of refusal. A kind not here is said in the engine's
+  # message, as before.
+  REFUSALS = {
+    "no_words" => "the box was empty",
+    "no_draft" => "there is no model's draft of that turn in this game to revise",
+    "not_chosen" => "that turn is not one the game chose, so it takes no paragraph",
+    "invited" => "only the owner's own games keep their words",
+    "wrong_mode" => "this game is not one the player narrates"
+  }.freeze
+
+  # The reason a revision or a paragraph was not kept, for the page.
+  def self.refusal(error) = REFUSALS.fetch(error.kind, error.message)
+
   belongs_to :playthrough, inverse_of: :paragraphs
   belongs_to :scene, inverse_of: :paragraphs
   belongs_to :character, optional: true

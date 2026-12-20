@@ -50,9 +50,16 @@ class PlaythroughsController < ApplicationController
   # The log, the location line and the input, all rendered by the same partial
   # `NarrationJob` broadcasts when a turn finishes -- so a plain load, a Resume
   # link and the end of a turn all produce the same page.
+  #
+  # A LOAD IN THE MIDDLE OF A TURN draws that turn as in flight -- its line,
+  # the cursor, no box -- exactly as the job's start does, so the rest of its
+  # prose streams onto this page and its end replaces it
+  # (`Playthrough::Session#in_flight`).
   def show
     @playthrough = Playthrough.find(params[:id])
-    @ending = Playthrough::Session.new(@playthrough).last_ending
+    driver = Playthrough::Session.new(@playthrough)
+    @in_flight = driver.in_flight
+    @ending = driver.last_ending
     bind_session_to(@playthrough)
   end
 

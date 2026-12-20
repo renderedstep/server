@@ -34,8 +34,22 @@ class EndingOfferTest < ActionDispatch::IntegrationTest
     assert_select ".ending-offer input[type=submit][value=?]", offer.not_yet
   end
 
+  # An arc titled with a word read as a person: "You have done everything
+  # Marked asked for".
+  test "the offer names the arc as a title, not as somebody who asked" do
+    arc = @game.due_ending.quest_outcome.quest.title
+
+    assert_equal "You have met every goal of “#{arc}”:", @session.glance.ending_offer.heading
+  end
+
   test "Not yet withdraws the question and leaves a standing End the story" do
-    post put_off_ending_playthrough_turns_path(@game)
+    streams = capture_turbo_stream_broadcasts(@game) { post put_off_ending_playthrough_turns_path(@game) }
+
+    # And every other page open on the game is sent the page without the
+    # question, rather than keeping it until its next turn.
+    log = streams.find { |s| s["action"] == "replace" && s["target"] == "turn_log" }
+    assert log, "the log was not redrawn on the other pages"
+    assert_nil Nokogiri::HTML.fragment(log.at_css("template").inner_html).at_css(".ending-offer")
 
     assert_redirected_to playthrough_path(@game, anchor: "bottom")
     assert_nil @session.glance.ending_offer

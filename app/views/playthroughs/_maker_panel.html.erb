@@ -10,8 +10,9 @@
     A THREAD, NEWEST AT THE FOOT, OF EVERY LINE OF THIS GAME from either door
     -- the `//` lines typed in play, the messages typed here, the sit-down
     switch -- each with its answer, drawn by the same partial the log draws a
-    direction with (`playthroughs/_maker_line`, `place: :thread`). The log
-    keeps showing directions only. A message typed here is a `chat` line, or a
+    direction with (`playthroughs/_maker_line`, `place: :thread`). The story
+    log shows none of them: this thread is the only place a line to the
+    Maker is drawn. A message typed here is a `chat` line, or a
     direction when it begins with `//` (`Playthrough::Session#talk_to_maker!`),
     and it is drawn by its own broadcast like a `//` line is, into
     `Playthrough::MakerLine::THREAD`.
@@ -70,8 +71,9 @@
     <% if PocketKit::Replay.enabled? %>
       <%= hidden_field_tag :replay, "", id: nil, data: { maker_panel_target: "replay" } %>
     <% end %>
+    <%# Short enough for a phone's box; the empty thread above says the rest. %>
     <%= text_field_tag :line, nil, id: "maker_line_field", autocomplete: "off",
-                                   placeholder: "think it through (// to direct)",
+                                   placeholder: "say it (// to direct)",
                                    aria: { label: "A message to the Maker" },
                                    data: { maker_panel_target: "field" } %>
     <%= form.submit "Send" %>

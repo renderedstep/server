@@ -114,7 +114,19 @@ class Playthrough::EndNotice
 
   def heading = notice::HEADING
 
-  def paragraphs = notice::PARAGRAPHS
+  # WHERE THE MAKER IS ON, AN ENDED GAME CAN BE GONE BACK INTO: the pane's
+  # "Go back to a turn" restores a checkpoint from before the end
+  # (`Playthrough::Checkpoint::Restore`), which re-opens it. The notices used to
+  # say there was no way back, which was false there; now they say nothing
+  # about it, and this says the true thing in the one game it is true of.
+  GO_BACK = "You can still go back to an earlier turn from the Maker's pane, " \
+            "under “Go back to a turn”.".freeze
+
+  def paragraphs
+    return notice::PARAGRAPHS unless Playthrough::MakerLine.paned?(playthrough)
+
+    [ notice::PARAGRAPHS.first, GO_BACK, *notice::PARAGRAPHS.drop(1) ]
+  end
 
   # THE ONE-LINE VERSION, for a line typed into a finished game. Same author
   # either way as the standing notice above, so the refusal and the statement

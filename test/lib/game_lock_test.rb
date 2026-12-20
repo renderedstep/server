@@ -11,4 +11,22 @@ class GameLockTest < ActiveSupport::TestCase
     end
     assert_equal :released, GameLock.synchronize("test", 1) { :released }
   end
+
+  # Held by another thread, as a worker telling a turn holds it; asking does
+  # not wait for it, and does not keep it.
+  test "held? says whether somebody holds it now, without waiting or taking it" do
+    assert_not GameLock.held?("test", 2_000_001), "a lock nobody ever made is not held"
+
+    taken = Queue.new
+    done = Queue.new
+    holder = Thread.new { GameLock.synchronize("test", 2) { taken << true; done.pop } }
+    taken.pop
+    assert GameLock.held?("test", 2)
+    assert_not GameLock.held?("test", 3)
+    done << true
+    holder.join
+
+    assert_not GameLock.held?("test", 2)
+    assert_equal :free, GameLock.synchronize("test", 2) { :free }
+  end
 end
