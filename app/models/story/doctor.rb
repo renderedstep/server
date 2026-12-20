@@ -85,7 +85,8 @@ class Story::Doctor
       *material_records,
       *carried_things,
       *worn_things,
-      *layouts
+      *layouts,
+      *perception
     ]
   end
 
@@ -3594,6 +3595,18 @@ class Story::Doctor
 
     [ finding(:room_without_a_layout, :warning,
               "this story's places could not be checked for a layout: #{e.message}", :manual) ]
+  end
+
+  # Missing or malformed recorded stance is reported, never filled in.
+  def perception
+    return [] unless story.playthroughs.where.not(perception_profile: nil).exists?
+
+    Playthrough::Requests.build(:perception_findings, story: story.id).fetch("findings").map do |found|
+      subject = found.fetch("subject")
+      severity = found.fetch("severity") == "error" ? :fatal : :warning
+      finding(found.fetch("code").to_sym, severity, found.fetch("message"),
+              :manual, subject: Playthrough.find_by(id: subject.fetch("id")))
+    end
   end
 
   # The engine names a finding's row by table and id; the repair acts on it.

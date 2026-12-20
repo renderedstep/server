@@ -141,6 +141,7 @@ class Playthrough < ApplicationRecord
   # game:mechanics` and `EngineSweep::Walk` -- and a snapshot that only one of
   # them took would make the browser and the sweep test different games.
   after_create :take_up_the_opening_snapshot
+  after_create :take_up_perception
 
   # Generated at initialize rather than on create so the presence validation
   # below sees it. This is the only thing binding a browser session to a
@@ -690,6 +691,18 @@ class Playthrough < ApplicationRecord
     snapshot = Playthrough::Snapshot.new(self)
     snapshot.of_the_party!
     snapshot.of_the_room!(current_location)
+  end
+
+  # Only creation reads the world's opt-in. The engine owns initialization,
+  # observations and geometry; Ruby stores its answer verbatim as JSON. A
+  # restored/package-copied row never runs callbacks or loses its memories.
+  def take_up_perception
+    return if story.nil? || story.perception_profile.nil?
+    return unless perception_profile.nil? && perception_state.nil?
+
+    initial = Playthrough::Requests.build(:perception_initial, playthrough: id,
+      story: story_id, location: current_location_id)
+    update_columns(perception_profile: initial.fetch("profile"), perception_state: initial.fetch("state"))
   end
 
   # The character, location and scene are all facets of one story; pointing at

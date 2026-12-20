@@ -82,8 +82,8 @@ class Update::RegistryTest < ActiveSupport::TestCase
                  "a step wants a model call. That gate is opt-in for a reason -- see lib/update.rb's header."
   end
 
-  test "only the explicit rollout check and doctor report without writing" do
-    assert_equal [ Update::Steps::RectilinearFloors, Update::Steps::Doctor ], Update::REGISTRY.select(&:reports_only?)
+  test "only the explicit rollout checks and doctor report without writing" do
+    assert_equal [ Update::Steps::RectilinearFloors, Update::Steps::RoomPerception, Update::Steps::Doctor ], Update::REGISTRY.select(&:reports_only?)
   end
 
   private

@@ -117,6 +117,11 @@ class Playthrough::Checkpoint::Restore
   def refusal_reason
     return :another_game unless checkpoint.playthrough_id == playthrough.id
     return :unreadable unless payload.is_a?(Hash) && payload["version"] == Playthrough::Checkpoint::VERSION
+    # A legacy payload cannot silently restore only half an opted-in game.
+    # Profile is frozen; restore neither upgrades nor downgrades it.
+    stood = payload["playthrough"]
+    return :unreadable unless stood.is_a?(Hash) && stood["perception_profile"] == playthrough.perception_profile
+    return :unreadable if playthrough.perception_profile && stood["perception_state"].nil?
     return :abandoned if checkpoint.abandoned?
 
     :turn_in_hand if Playthrough::Command.resume_target(playthrough)

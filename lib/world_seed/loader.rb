@@ -246,6 +246,7 @@ class WorldSeed::Loader
       # somebody editing the prose will find it; load order and key order are
       # not the same thing.
       load_opening_scene!(story, locations)
+      load_perception!(story, locations)
       story
     end
   end
@@ -298,10 +299,27 @@ class WorldSeed::Loader
   def load_story!(universe)
     story = existing_story || universe.stories.new
     limits = story_document["limits"] || {}
-    story.assign_attributes(story_document.except("limits"))
-    story.assign_attributes(people_limit: limits["people"], things_limit: limits["things"])
+    story.assign_attributes(story_document.except("limits", "starting_stance"))
+    story.assign_attributes(people_limit: limits["people"], things_limit: limits["things"],
+                            perception_profile: story_document["perception_profile"])
     story.save!
     story
+  end
+
+  # Bind the file's natural room key after locations exist. The engine checks
+  # the actual floor and heading; seeding never assigns state to an old game.
+  def load_perception!(story, locations)
+    stance = story_document["starting_stance"]
+    if stance
+      room = locations.fetch(stance.fetch("room"))
+      stance = stance.merge("room" => room.id)
+    end
+    story.update!(starting_stance: stance)
+    return if story.perception_profile.nil?
+
+    Playthrough::Requests.build(:perception_initial, story: story.id, location: story.opening_location.id)
+  rescue Playthrough::Requests::Unbuilt => e
+    raise InvalidWorld, "#{where}: #{e.message}"
   end
 
   # The opening location is created first because Story#opening_location is the
@@ -1242,6 +1260,7 @@ class WorldSeed::Loader
                           "are matched on (room, name)"
     end
 
+    validate_perception!
     validate_limits!
     validate_inscriptions!
     validate_bulks!
@@ -2749,6 +2768,20 @@ class WorldSeed::Loader
   # and progress.
   def played?(story)
     story.playthroughs.exists? || story.scenes.where(is_opening: false).exists?
+  end
+
+  def validate_perception!
+    profile = story_document["perception_profile"]
+    unless profile.nil? || profile == "walls_v1"
+      raise InvalidWorld, "#{where}: unknown perception_profile #{profile.inspect}"
+    end
+    stance = story_document["starting_stance"]
+    return if stance.nil?
+
+    opening = location_documents.find { |room| room["opening"] }.fetch("name")
+    unless profile && stance.is_a?(Hash) && stance["room"] == opening
+      raise InvalidWorld, "#{where}: starting_stance needs walls_v1 and the opening room's name"
+    end
   end
 
   def universe_document

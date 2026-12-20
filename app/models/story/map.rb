@@ -714,8 +714,30 @@ class Story::Map
     rooms.combination(2).filter_map do |a, b|
       next unless connected?(a.node.location, b.node.location)
 
-      self.class.doorway_between(a, b)
+      if playthrough&.perception_profile == "walls_v1"
+        perception_doorway(a, b)
+      else
+        self.class.doorway_between(a, b)
+      end
     end
+  end
+
+  # Only pixels are Ruby's: the engine returns exact doubled local endpoints
+  # for the very aperture used by sight and entry. Legacy maps keep their
+  # historical two-pace symbol. No guessed doorway for unsupported geometry.
+  def perception_doorway(a, b)
+    @perception_rows ||= Playthrough::Requests.rows
+    @perception_portals ||= {}
+    portals = @perception_portals[a.node.location.id] ||= Playthrough::Requests.build(
+      :perception_portals, rows: @perception_rows, location: a.node.location.id)
+    portal = portals.find { |entry| entry.fetch("destination") == b.node.location.id }
+    return if portal.nil?
+
+    points = portal.fetch("opening_local_doubled").map do |x, y|
+      [ a.x + x * PACE / 2.0, a.y + y * PACE / 2.0 ]
+    end
+    Doorway.new(x1: points[0][0], y1: points[0][1], x2: points[1][0], y2: points[1][1],
+                reading: "#{a.name} <-> #{b.name}")
   end
 
   def connected?(a, b) = neighbours_of(a.id).include?(b.id)

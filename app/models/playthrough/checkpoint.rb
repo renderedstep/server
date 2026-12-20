@@ -112,7 +112,8 @@ class Playthrough::Checkpoint < ApplicationRecord
   RECENT = 6
 
   # The columns of the playthrough row a turn moves.
-  PLAYTHROUGH_COLUMNS = %w[current_location_id current_scene_id ended_at].freeze
+  PERCEPTION_COLUMNS = %w[perception_profile perception_state].freeze
+  PLAYTHROUGH_COLUMNS = (%w[current_location_id current_scene_id ended_at] + PERCEPTION_COLUMNS).freeze
 
   belongs_to :playthrough
   belongs_to :location
@@ -195,6 +196,9 @@ class Playthrough::Checkpoint < ApplicationRecord
       game = connection.select_one(Playthrough.where(id: playthrough.id).select(*PLAYTHROUGH_COLUMNS))
       raise ActiveRecord::RecordNotFound, "playthrough #{playthrough.id} no longer exists" if game.nil?
 
+      # Keep legacy checkpoint bytes unchanged, and continue accepting old
+      # payloads. Opted-in games keep both raw columns, not reinitialized state.
+      game.except!(*PERCEPTION_COLUMNS) if PERCEPTION_COLUMNS.all? { |column| game[column].nil? }
       scene = Scene.find_by(id: game["current_scene_id"])
       create!(playthrough_id: playthrough.id, location_id: game["current_location_id"], scene: scene,
               story_timestamp: scene&.story_timestamp, arrival: arrival,
