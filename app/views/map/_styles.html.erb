@@ -85,4 +85,80 @@
   .map-room-key span, .map-way-key { color: #526360; }
   .map-room-key .map-here { color: #14756b; font-weight: 600; }
   .map-way-key li { margin-top: .3rem; }
+
+  /* A PLANNED TOWN, in the look of the owner's hand drawing of Pitmouth:
+     paper, ink, cobbles, serif names. Tokens, so light and dark are one
+     set of rules. The viewBox is in paces (Story::Map::TownPlan). */
+  .town-plan {
+    --paper: #f1ebdd; --sheet: #f6f1e6; --ink: #3a3128; --ink-soft: #6b5f50; --frame: #8a7d69;
+    --cobble: #ddd2bd; --cobble-edge: #b9aa90; --yard: #e3dfc6; --wall: #4d443a;
+    --lot: #a3abad; --lot-edge: #5b6264; --named: #c98b4f; --named-edge: #6e4a25;
+    --home: #b5432f; --home-ink: #a33a27; --halo: #f1ebdd; --party: #14756b;
+    margin: 0 0 1.25rem; padding: 1.25rem; background: var(--sheet); color: var(--ink);
+    border: 1px solid var(--frame); min-width: 0;
+    font-family: Georgia, "Noto Serif", "DejaVu Serif", "Times New Roman", serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .town-plan {
+      --paper: #2b2722; --sheet: #231f1b; --ink: #ece3d2; --ink-soft: #b9ad99; --frame: #6b604f;
+      --cobble: #4b4337; --cobble-edge: #6d6250; --yard: #3c3d31; --wall: #cfc4b0;
+      --lot: #687174; --lot-edge: #a9b1b3; --named: #b97a40; --named-edge: #e2b789;
+      --home: #d0563f; --home-ink: #f08a6f; --halo: #2b2722; --party: #5fc4b4;
+    }
+  }
+  :root[data-theme="dark"] .town-plan {
+    --paper: #2b2722; --sheet: #231f1b; --ink: #ece3d2; --ink-soft: #b9ad99; --frame: #6b604f;
+    --cobble: #4b4337; --cobble-edge: #6d6250; --yard: #3c3d31; --wall: #cfc4b0;
+    --lot: #687174; --lot-edge: #a9b1b3; --named: #b97a40; --named-edge: #e2b789;
+    --home: #d0563f; --home-ink: #f08a6f; --halo: #2b2722; --party: #5fc4b4;
+  }
+  .town-plan h3 { margin: 0; font: 700 clamp(1.6rem, 5vw, 2.4rem)/1.1 inherit; font-family: inherit; color: var(--ink); letter-spacing: normal; text-transform: none; }
+  .town-sub { margin: .2rem 0 .9rem; color: var(--ink-soft); font-style: italic; font-size: .95rem; }
+  .town-sheet { border: 1px solid var(--frame); padding: 3px; background: var(--paper); }
+  .town-drawing { display: block; width: 100%; height: auto; border: 1px solid var(--ink); background: var(--paper); }
+  .town-drawing a { cursor: pointer; }
+  .town-paper { fill: var(--paper); }
+  .town-ground { fill: var(--cobble); stroke: var(--cobble-edge); stroke-width: .4; }
+  .town-courtyard { fill: var(--yard); }
+  .town-wall { fill: none; stroke: var(--wall); stroke-width: 1.4; }
+  .town-stretch { fill: none; stroke: var(--cobble-edge); stroke-width: .25; stroke-dasharray: 1 1; }
+  .town-stretch.here { fill: var(--party); fill-opacity: .25; }
+  .town-building { fill: var(--lot); stroke: var(--lot-edge); stroke-width: .35; }
+  .town-building.unlaid { fill: none; stroke-dasharray: 1 1; }
+  .town-building.named { fill: var(--named); stroke: var(--named-edge); stroke-width: .5; }
+  .town-building.home { fill: var(--home); stroke: var(--ink); stroke-width: .6; }
+  .town-building.here { stroke: var(--party); stroke-width: 1.2; }
+  .town-door { fill: var(--ink); }
+  .town-frontage { stroke: var(--named); stroke-width: 2; }
+  .town-stair rect { fill: var(--paper); stroke: var(--ink); stroke-width: .6; }
+  .town-stair line { stroke: var(--ink); stroke-width: .5; }
+  .town-party { fill: var(--party); stroke: var(--paper); stroke-width: 1; }
+  .town-leader { stroke: var(--ink); stroke-width: .3; }
+  .town-label { fill: var(--ink); paint-order: stroke; stroke: var(--halo); stroke-width: .22em; stroke-linejoin: round; font-family: Georgia, "Noto Serif", "DejaVu Serif", serif; }
+  .town-label.place { font-weight: 700; }
+  .town-label.home { fill: var(--home-ink); }
+  .town-label.street, .town-label .town-note, .town-label.way { font-style: italic; font-weight: 400; }
+  .town-label.way { fill: var(--ink); text-decoration: underline; }
+  .town-labels-narrow { display: none; }
+  @media (max-width: 40rem) {
+    .town-plan { padding: .75rem .5rem; margin-left: -.25rem; margin-right: -.25rem; }
+    .town-labels-wide { display: none; }
+    .town-labels-narrow { display: inline; }
+  }
+  .town-foot { display: flex; flex-wrap: wrap-reverse; justify-content: space-between; gap: .75rem 1.5rem; padding: .75rem .5rem .25rem; font-size: .85rem; color: var(--ink); }
+  .town-scale { flex: 1 1 14rem; min-width: 0; }
+  .town-scale p { margin: .2rem 0 0; color: var(--ink-soft); font-style: italic; font-size: .8rem; }
+  .town-scale-row { display: flex; align-items: center; gap: .5rem; margin-top: .2rem; }
+  .town-scale-bar { display: block; height: 6px; flex: none; border: 1px solid var(--ink);
+    background: repeating-linear-gradient(90deg, var(--ink) 0 25%, var(--paper) 25% 50%); }
+  .town-key { flex: 2 1 18rem; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .25rem 1rem; }
+  .town-key li { display: flex; align-items: center; gap: .45rem; }
+  .town-key .swatch { width: 1.1rem; height: .75rem; flex: none; border: 1px solid var(--ink-soft); }
+  .swatch.named { background: var(--named); } .swatch.home { background: var(--home); } .swatch.lot { background: var(--lot); }
+  .swatch.street { background: var(--cobble); } .swatch.door { background: var(--ink); width: .45rem; height: .45rem; }
+  .swatch.stair { background: repeating-linear-gradient(0deg, var(--ink) 0 1px, var(--paper) 1px 3px); }
+  .town-records { margin-top: .75rem; font-size: .8rem; color: var(--ink-soft); }
+  .town-records summary { color: var(--ink); }
+  .town-records ul { margin: .5rem 0 0; padding-left: 1.1rem; max-height: 24rem; overflow: auto; }
+  .town-records a { color: inherit; }
 </style>

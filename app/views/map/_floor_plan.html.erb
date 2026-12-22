@@ -8,7 +8,7 @@
     HTML labels overlay those same bounds so their text does not shrink with
     the SVG. Names wrap before falling back to clipping in the smallest rooms.
     The room key keeps full names and measurements readable at every size. %>
-<article class="interior">
+<article class="interior"<% if interior.place.respond_to?(:id) %> id="plan-<%= interior.place.id %>"<% end %>>
   <h3><%= interior.name %> &mdash; <%= interior.own_plane? ? "its own plane" : "the inside" %></h3>
   <p class="note">
     <% if interior.own_plane? %>
