@@ -261,6 +261,8 @@ class MakerBridge
   def read_json(path)
     document = JSON.parse(path.read)
     document if document.is_a?(Hash)
+  rescue Errno::ENOENT
+    nil # the relay writes its record after the file is handed over; not there yet is not an error
   rescue JSON::ParserError, SystemCallError => e
     log "#{path} unreadable: #{e.message}"
     nil
