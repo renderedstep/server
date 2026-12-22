@@ -2590,6 +2590,44 @@ class Story::DoctorTest < ActiveSupport::TestCase
                  found.message)
   end
 
+  def planned_town_story
+    WorldSeed::Loader.new(WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-planned-town.yml").read)).load!
+  end
+
+  PLAN_CODES = %i[strip_outside_the_town plot_on_no_strip plot_outside_the_town plot_off_its_street door_off_the_shared_edge
+                  plots_overlap town_count_off_its_plan building_off_its_plot building_with_no_plot].freeze
+
+  test "a sound planned town has no plan finding, and its stretches take the designed doorway cap" do
+    story = planned_town_story
+    assert_empty codes(story) & PLAN_CODES
+    assert_empty town_codes(story), "a planned town is not held to the count's frontages"
+
+    place = story.locations.find_by!(name: "Ashby")
+    stretch = create(:location, :stub, story: story, name: "Ashby room 1", parent_location: place, kind: Town::STREET,
+                                       x: 20, y: 7, z: 0, width: 30, depth: 6)
+    5.times { |index| connect(stretch, create(:location, :stub, story: story, name: "Lot #{index}", parent_location: place, width: 6, depth: 6)) }
+    assert_not_includes codes(Story.find(story.id)), :street_past_four_doorways, "five is under a designed stretch's cap"
+  end
+
+  test "a planned town is held to its plan, its row and its buildings" do
+    story = planned_town_story
+    town = story.locations.find_by!(name: "Ashby").town
+    town.plots.first.update_columns(door_y: 3)
+    town.plots.second.update_columns(x: 25, door_x: 27)
+    town.update_columns(streets: 7)
+    story.locations.find_by!(name: "The Chapel").update!(width: 12)
+    create(:location, :stub, story: story, name: "The Mill", parent_location: town.location, width: 8, depth: 8)
+
+    found = Story::Doctor.new(Story.find(story.id)).findings.select { |each| PLAN_CODES.include?(each.code) }
+    assert_equal %i[building_off_its_plot building_with_no_plot door_off_the_shared_edge plots_overlap town_count_off_its_plan],
+                 found.map(&:code).sort
+    assert(found.all? { |each| each.severity == :warning && each.remedy == :manual })
+    messages = found.to_h { |each| [ each.code, each.message ] }
+    assert_match(/The Chapel is 12x10 paces and its plot in Ashby is 10x10/, messages[:building_off_its_plot])
+    assert_match(/The Mill is a building of Ashby, a planned town, and has no plot/, messages[:building_with_no_plot])
+    assert_match(/Ashby's plan has 3 street\(s\) and a square, and its town row says 7 and a square/, messages[:town_count_off_its_plan])
+  end
+
   # A BUILDING WRITTEN OUT IN FULL WITH NOTHING INSIDE IT. The layout and the
   # flip to `realized` are one transaction, so a realized place with a footprint
   # has rooms -- see `Location::Generator#lay_out_interior!`.

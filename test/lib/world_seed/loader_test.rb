@@ -773,8 +773,8 @@ class WorldSeed::LoaderTest < ActiveSupport::TestCase
       ->(town, _) { town["streets"] = 101 } => /`town: streets: 101`/,
       ->(town, _) { town.delete("streets") } => /`town: streets: nil`/,
       ->(town, _) { town["square"] = "yes" } => /`town: square: "yes"`; it is true or false/,
-      ->(town, _) { town["districts"] = 2 } => /`town:` has districts; there is: streets, square/,
-      ->(_, row) { row["town"] = 3 } => /`town:` must be a map of streets, square, got 3/,
+      ->(town, _) { town["districts"] = 2 } => /`town:` has districts; there is: streets, square, plan/,
+      ->(_, row) { row["town"] = 3 } => /`town:` must be a map of streets, square, plan, got 3/,
       ->(_, row) { row["floor"] = { "rooms" => 4 } } => /"Thornwick" is a town and a floor/,
       ->(_, row) { row["parent"] = "The North Road" } => /"Thornwick" is a town and has `parent: "The North Road"`/,
       ->(_, row) { row.merge!("x" => 0, "y" => 0, "z" => 0, "width" => 40, "depth" => 40) } => /"Thornwick" is a town and carries x, y, z/
@@ -787,6 +787,82 @@ class WorldSeed::LoaderTest < ActiveSupport::TestCase
       assert_match message, error.message
     end
     assert_nil Story.find_by(title: "A Town of Three Streets")
+  end
+
+  # A DESIGNED PLAN: the strips and plots a world file draws under its town,
+  # written as rows in the file's order, with the count read off the plan.
+  test "loads a town's plan as its strips and plots, and reads the count off it" do
+    story = WorldSeed::Loader.new(planned_world).load!
+    town = story.locations.find_by!(name: "Ashby").town
+
+    assert_predicate town, :planned?
+    assert_equal [ 3, true ], [ town.streets, town.square ]
+    assert_equal [ [ 0, "square", 0, 0, 20, 20 ], [ 1, "street", 20, 7, 60, 6 ] ],
+                 town.strips.first(2).map { |strip| [ strip.position, strip.kind, strip.x, strip.y, strip.width, strip.depth ] }
+    cottage = town.plots.first
+    assert_equal [ 0, 1, "north", 21, 0, 8, 7, 24, 6, nil, "The Cooper's Cottage" ],
+                 [ cottage.position, cottage.strip, cottage.side, cottage.x, cottage.y, cottage.width, cottage.depth,
+                   cottage.door_x, cottage.door_y, cottage.kind, cottage.building.name ]
+    assert_equal [ "house" ] * 5, town.plots[1..5].map(&:kind)
+    assert_equal "The Chapel", town.plots.last.building.name
+    assert_nil town.plots.second.building
+  end
+
+  test "a re-seed rewrites a plan nobody has laid out, and leaves a laid-out one as it was" do
+    WorldSeed::Loader.new(planned_world).load!
+    world = planned_world
+    world["locations"].find { |row| row["name"] == "Ashby" }["town"]["plan"]["plots"].pop
+    story = WorldSeed::Loader.new(world).load!
+    town = story.locations.find_by!(name: "Ashby").town
+    assert_equal 6, town.plots.count
+
+    place = town.location
+    create(:location, :stub, story: story, name: "Ashby room 1", parent_location: place, kind: "square",
+                             x: 0, y: 0, z: 0, width: 20, depth: 20)
+    story = WorldSeed::Loader.new(planned_world).load!
+    assert_equal 6, story.locations.find_by!(name: "Ashby").town.plots.count, "a laid-out plan is never laid out again"
+  end
+
+  test "rejects a plan the engine could not lay out as the file says" do
+    {
+      ->(plan) { plan["strips"] = [] } => /`town: plan:` must be a map of strips and plots, with at least one strip/,
+      ->(plan) { plan["roads"] = [] } => /`town: plan:` must be a map of strips and plots/,
+      ->(plan) { plan["strips"][0]["kind"] = "moat" } => /strip 0 has `kind: "moat"`/,
+      ->(plan) { plan["strips"][0]["width"] = 0 } => /strip 0 needs whole-pace x and y and a positive width and depth/,
+      ->(plan) { plan["plots"][0]["side"] = "up" } => /plot 0 has `side: "up"`/,
+      ->(plan) { plan["plots"][0]["door"] = [ 24 ] } => /plot 0 has `door: \[24\]`/,
+      ->(plan) { plan["plots"][1]["kind"] = "castle" } => /plot 1 has `kind: "castle"`/,
+      ->(plan) { plan["plots"][1]["building"] = "The East Road" } => /plot 1 has `building: "The East Road"`, which is not a building of "Ashby"/,
+      ->(plan) { plan["plots"][1]["colour"] = "red" } => /plot 1 has colour/,
+      ->(plan) { plan["plots"][0]["strip"] = 9 } => /Ashby's plot 0 fronts strip 9, which the plan does not hold/,
+      ->(plan) { plan["plots"][0]["y"] = -2 } => /Ashby's plot 0 \(8x7 paces at 21,-2 on storey 0\) is outside the town's footprint/,
+      ->(plan) { plan["plots"][0]["side"] = "south" } => /Ashby's plot 0 stands south of strip 1 and does not share its north wall/,
+      ->(plan) { plan["plots"][0]["door"] = [ 24, 5 ] } => /Ashby's plot 0's door cell at 24,5 is not on the edge it shares with strip 1/,
+      ->(plan) { plan["plots"][1].merge!("x" => 25, "door" => [ 28, 6 ]) } => /Ashby's plots 0 and 1 overlap/
+    }.each do |edit, message|
+      world = planned_world
+      edit.call(world["locations"].find { |row| row["name"] == "Ashby" }["town"]["plan"])
+
+      error = assert_raises(WorldSeed::Loader::InvalidWorld) { WorldSeed::Loader.new(world).load! }
+      assert_match message, error.message
+    end
+    assert_nil Story.find_by(title: "A Planned Town")
+  end
+
+  test "a planned town's count is its plan's: one given must agree" do
+    world = planned_world
+    world["locations"].find { |row| row["name"] == "Ashby" }["town"]["streets"] = 4
+    error = assert_raises(WorldSeed::Loader::InvalidWorld) { WorldSeed::Loader.new(world).load! }
+    assert_match(/`town: streets: 4` and a plan of 3 street\(s\)/, error.message)
+
+    world = planned_world
+    world["locations"].find { |row| row["name"] == "Ashby" }["town"]["square"] = false
+    error = assert_raises(WorldSeed::Loader::InvalidWorld) { WorldSeed::Loader.new(world).load! }
+    assert_match(/`town: square: false` and a plan whose first strip is a square/, error.message)
+
+    world = planned_world
+    world["locations"].find { |row| row["name"] == "Ashby" }["town"].merge!("streets" => 3, "square" => true)
+    assert_predicate WorldSeed::Loader.new(world).load!.locations.find_by!(name: "Ashby").town, :planned?
   end
 
   test "accepts a town with a footprint of its own" do
@@ -2453,6 +2529,7 @@ class WorldSeed::LoaderTest < ActiveSupport::TestCase
   def deeper_world = WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-deeper-floor.yml").read)
   def stocked_world = WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-stocked-floor.yml").read)
   def town_world = WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-town-of-three-streets.yml").read)
+  def planned_world = WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-planned-town.yml").read)
 
   # Built fresh on every call so a test can edit it without touching another's.
   def document

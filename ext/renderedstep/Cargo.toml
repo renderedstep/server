@@ -18,7 +18,7 @@ serde_json = { version = "1", features = ["preserve_order"] }
 # The engine, pinned to one commit of its public repository. `bin/rails
 # engine:build` builds against exactly this; moving the pin is a change of
 # its own, with the parity gates run again (README, "The Rust engine").
-renderedstep-engine = { git = "https://github.com/renderedstep/engine", rev = "2b7458fcf11dcdb396da9abfc3be441aa9121662" }
+renderedstep-engine = { git = "https://github.com/renderedstep/engine", rev = "4c12c3c9a1ca178d33d1ae6d5a561d25eef3ef11" }
 # WITHOUT A SQLITE OF ITS OWN. The engine's own `rusqlite`, with every SQLite
 # call made through the API table SQLite hands a loadable extension
 # (`loadable_extension`), which the sqlite3 gem's SQLite hands it

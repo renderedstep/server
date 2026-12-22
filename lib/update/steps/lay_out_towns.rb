@@ -50,24 +50,25 @@ class Update::Steps::LayOutTowns < Update::Step
   private
 
   # Every placed thing and person in the rooms that moved, placed again; how
-  # many.
+  # many moved.
   def place_again(room_ids)
     Location.where(id: room_ids).order(:id).sum do |room|
-      [ Item.where(location: room), Character.where(location: room) ].sum do |scope|
-        scope.where.not(x: nil).where.not(y: nil).order(:id).count do |record|
-          spot = record.respond_to?(:playthrough_id) && record.playthrough_id ? kept_or_world(room, record) : Location::Placement.in_the_world(room, record)
-          next false if spot == { x: record.x, y: record.y }
+      placed = ->(scope) { scope.where(location: room).where.not(x: nil).where.not(y: nil).order(:id).to_a }
+      (placed.call(Item) + placed.call(Character)).count do |record|
+        spot = spot_after(room, record)
+        next false if spot == { x: record.x, y: record.y }
 
-          record.update_columns(spot)
-          true
-        end
+        record.update_columns(spot)
+        true
       end
     end
   end
 
-  # A game's copy keeps its spot while the room still holds it.
-  def kept_or_world(room, record)
-    return { x: record.x, y: record.y } if room.box.contains?(Location::Spot.new(x: record.x, y: record.y))
+  # The world's row where the world rolls it; a game's own copy where it
+  # stands, while the moved room still holds that cell.
+  def spot_after(room, record)
+    game_copy = record.is_a?(Item) && record.playthrough_id.present?
+    return { x: record.x, y: record.y } if game_copy && room.box.contains?(Location::Spot.new(x: record.x, y: record.y))
 
     Location::Placement.in_the_world(room, record)
   end

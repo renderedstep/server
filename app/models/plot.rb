@@ -71,13 +71,20 @@ class Plot < ApplicationRecord
     return false if wall.nil?
 
     axis, _at, from, to = wall
-    on_wall = case frontage_wall
-              when Location::Box::NORTH then door_y == y
-              when Location::Box::SOUTH then door_y == y + depth - 1
-              when Location::Box::WEST then door_x == x
-              else door_x == x + width - 1
-              end
     along = axis == :y ? door_x : door_y
-    on_wall && along >= from && along < to
+    on_the_frontage_wall? && along >= from && along < to
+  end
+
+  private
+
+  # Whether the door cell is in the row or column of cells against the
+  # frontage wall.
+  def on_the_frontage_wall?
+    case frontage_wall
+    when Location::Box::NORTH then door_y == y
+    when Location::Box::SOUTH then door_y == y + depth - 1
+    when Location::Box::WEST then door_x == x
+    else door_x == x + width - 1
+    end
   end
 end

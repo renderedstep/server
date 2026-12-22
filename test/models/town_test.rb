@@ -69,4 +69,29 @@ class TownTest < ActiveSupport::TestCase
 
     assert_not Town.exists?(town.id)
   end
+
+  test "a town with a strip is planned, and its stretches take the designed doorway cap" do
+    town = create(:town)
+    assert_not town.planned?
+    assert_equal Location::ExitsSchema::MAX_EXITS, town.door_cap
+
+    create(:town_strip, town: town)
+    assert_predicate town.reload, :planned?
+    assert_equal Town::DESIGNED_MAX_EXITS, town.door_cap
+
+    place = town.location
+    street = create(:location, :stub, story: place.story, parent_location: place, x: 0, y: 0, z: 0, width: 20, depth: 20)
+    building = create(:location, :stub, story: place.story, parent_location: place, width: 8, depth: 7)
+    assert_equal Town::DESIGNED_MAX_EXITS, Town.door_cap_of(street)
+    assert_equal Location::ExitsSchema::MAX_EXITS, Town.door_cap_of(building), "a building is not a stretch"
+    assert_equal Location::ExitsSchema::MAX_EXITS, Town.door_cap_of(place)
+  end
+
+  test "a building on a plot fronts its street on the plot's side, never rolled" do
+    town = create(:town)
+    building = create(:location, :stub, story: town.location.story, parent_location: town.location, width: 8, depth: 7)
+    create(:plot, town: town, building: building, side: "west")
+
+    assert_equal "west", Town.frontage_side(town.location.story_id, building.id, %w[north east])
+  end
 end

@@ -73,7 +73,12 @@ class Location::OneRoomFold
     [ Playthrough::FloorReached, :location_id ],
     # Never a room's: a towns row names a town, and a town is never folded
     # (`#reasons`). Moved for the reason the floor's are.
-    [ Town, :location_id ]
+    [ Town, :location_id ],
+    # Never a room's: a plot names a building of a town and the stretch of
+    # one of its streets it fronts, and a town's stretch is never folded.
+    # Moved for the reason the floor's are.
+    [ Plot, :building_id ],
+    [ Plot, :street_id ]
   ].freeze
 
   # What somebody may have put IN the place row itself. Any of it makes the

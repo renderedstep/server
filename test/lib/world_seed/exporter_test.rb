@@ -395,6 +395,24 @@ class WorldSeed::ExporterTest < ActiveSupport::TestCase
     assert_equal reloaded.locations.find_by!(name: "Thornwick room 1"), Location::Interior.way_in(again)
   end
 
+  # A PLANNED TOWN IS WRITTEN WITH ITS PLAN, the count beside it, so a fresh
+  # load writes the same strips and plots back.
+  test "a planned town round-trips with its plan" do
+    world = WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-planned-town.yml").read)
+    story = WorldSeed::Loader.new(world).load!
+
+    document = WorldSeed::Exporter.new(story).document
+    town = document["locations"].find { |row| row["name"] == "Ashby" }["town"]
+    original = world["locations"].find { |row| row["name"] == "Ashby" }["town"]["plan"]
+    assert_equal [ 3, true ], town.values_at("streets", "square")
+    assert_equal original, town["plan"]
+
+    document["story"]["title"] = "A Planned Town Again"
+    reloaded = WorldSeed::Loader.new(WorldSeed.parse(WorldSeed.dump(document))).load!
+    rows = ->(of) { of.locations.find_by!(name: "Ashby").town.plots.map { |plot| plot.attributes.except("id", "town_id", "building_id", "created_at", "updated_at").merge("building" => plot.building&.name) } }
+    assert_equal rows.call(story), rows.call(reloaded)
+  end
+
   # WHO STANDS ON A FLOOR: its monster level, and its guards by full name, each
   # written as the file posted them -- `absent: true`, nowhere, with `stats` --
   # even once the layout has stood them in a room.

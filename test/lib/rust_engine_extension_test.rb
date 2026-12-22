@@ -471,6 +471,74 @@ class RustEngineExtensionTest < ActiveSupport::TestCase
     end
   end
 
+  # A PLANNED TOWN, laid out by the same step from its plan: the row cut into
+  # two stretches, each plot written back with its stretch and lot, and a
+  # building laid out before the plan turned to its frontage, the world's
+  # things in its rooms placed again inside the boxes they moved to.
+  test "the town step lays a planned town out from its plan and places again what a turned building moved" do
+    Dir.mktmpdir do |directory|
+      file = File.join(directory, "planned.sqlite3")
+      EngineSweep::Parity.copy_database!(file)
+      EngineSweep::Parity::InProcess.new(:rust).on_file(file) do
+        story = WorldSeed::Loader.new(WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-planned-town.yml").read)).load!
+        town = story.locations.find_by!(name: "Ashby").town
+        chapel = story.locations.find_by!(name: "The Chapel")
+        # Laid out before its plan, its entry along the east wall: its plot
+        # fronts the yard on the yard's east side, so the chapel's frontage
+        # wall is its west one.
+        nave = create(:location, :stub, story: story, name: "The Chapel nave", parent_location: chapel, x: 4, y: 0, z: 0, width: 6, depth: 10)
+        vestry = create(:location, :stub, story: story, name: "The Chapel vestry", parent_location: chapel, x: 0, y: 0, z: 0, width: 4, depth: 10)
+        candle = create(:item, location: nave, character: nil, name: "candle", x: 9, y: 9)
+
+        line = Update::Steps::LayOutTowns.new.call.lines.sole
+        assert_match(/Ashby \(5 streets, 5 lots\); 2 room\(s\) turned to their frontage, 1 spot\(s\) placed again\z/, line)
+
+        assert_equal [ [ 0, 6 ], [ 6, 4 ] ], [ nave.reload, vestry.reload ].map { |room| [ room.x, room.width ] }
+        assert nave.box.contains?(Location::Spot.new(x: candle.reload.x, y: candle.y)), "the candle stands in the nave's new box"
+        assert_equal Location::Placement.in_the_world(nave, candle), { x: candle.x, y: candle.y }
+
+        streets = town.streets_laid_out.to_a
+        assert_equal [ Town::SQUARE, Town::STREET, Town::STREET, Town::STREET, "courtyard" ], streets.map(&:kind)
+        assert_equal [ streets[1] ] * 3 + [ streets[2] ] * 3 + [ streets[4] ], town.plots.reload.map(&:street)
+        assert town.plots.all?(&:building), "every plot stands a building: the world's or the lot dealt onto it"
+        assert_empty Story::Doctor.new(Story.find(story.id)).findings.map(&:code) &
+                     %i[street_past_four_doorways building_with_no_plot building_off_its_plot plots_overlap]
+      end
+    end
+  end
+
+  # THE MAP DRAWS A PLANNED TOWN FROM ITS ROWS: the plan before anything is
+  # laid out, and its stretches inside its strips after; each plotted
+  # building on its plot, not as a frontage bar.
+  test "the map draws a planned town's strips and plots before and after it is laid out" do
+    Dir.mktmpdir do |directory|
+      file = File.join(directory, "planned-map.sqlite3")
+      EngineSweep::Parity.copy_database!(file)
+      EngineSweep::Parity::InProcess.new(:rust).on_file(file) do
+        story = WorldSeed::Loader.new(WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-planned-town.yml").read)).load!
+        drawn = ->(of) { Story::Map.new(of).measured_plans.find { |plan| plan.name == "Ashby" } }
+
+        before = drawn.call(story).storeys.sole
+        assert_empty before.rooms
+        assert_equal %w[square street street courtyard], before.strips.map(&:kind)
+        assert_equal [ "The Cooper's Cottage", "house", "house", "house", "house", "house", "The Chapel" ], before.plots.map(&:label)
+        cottage = before.plots.first
+        assert_equal [ 21 * Story::Map::PACE, 0, 24 * Story::Map::PACE, 6 * Story::Map::PACE ],
+                     [ cottage.x, cottage.y, cottage.door_x, cottage.door_y ]
+
+        Update::Steps::LayOutTowns.new.call
+        after = drawn.call(Story.find(story.id)).storeys.sole
+        assert_equal 5, after.rooms.size
+        assert_equal [ "The Cooper's Cottage", "the first house" ], after.plots.first(2).map(&:label)
+        assert_empty after.frontages, "every building of it stands on a plot"
+        html = ApplicationController.render(partial: "map/floor_plan", locals: { interior: drawn.call(Story.find(story.id)) })
+        assert_equal 4, html.scan("class=\"plan-strip").size
+        assert_equal 7, html.scan("class=\"plan-door\"").size
+        assert_includes html, "The Chapel stands on plot 6, east of its street"
+      end
+    end
+  end
+
   private
 
   def layout_of(story)
