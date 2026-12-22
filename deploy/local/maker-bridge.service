@@ -1,0 +1,28 @@
+# The Maker bridge: hands the letterbox (MAKER_LETTERBOX_DIR) to Infinitary's
+# assistant through pocket-relay and carries its answers back. See
+# docs/maker-bridge.md.
+#
+# Install (after the cutover steps in that document):
+#   cp deploy/local/maker-bridge.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now maker-bridge
+#
+# Run as your own user: Infinitary's command refuses programs it started itself.
+
+[Unit]
+Description=Maker bridge (the Marked story's letterbox to Infinitary)
+After=pocket-relay.service
+
+[Service]
+Type=simple
+# Names the letterbox; read from the private copy's own settings so the two
+# cannot disagree. No secret is read here.
+EnvironmentFile=%h/.local/share/text-adventure-marked/deploy.env
+Environment=MAKER_BRIDGE_RAILS=%h/.local/share/text-adventure-web/data/marked/tools/rails.sh
+Environment=PATH=%h/.local/share/mise/installs/ruby/3.4.13/bin:%h/.local/bin:/usr/local/bin:/usr/bin
+ExecStart=%h/.local/share/text-adventure-web/app/bin/maker-bridge
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

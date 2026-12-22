@@ -1,0 +1,43 @@
+#!/usr/bin/env ruby
+# Hands the Maker's letterbox to Infinitary's assistant and carries the answers
+# back; see lib/maker_bridge.rb for what it does and docs/maker-bridge.md for
+# installing it. `bin/maker-bridge --once` runs one pass and exits.
+#
+#   MAKER_LETTERBOX_DIR    the letterbox the game writes (required)
+#   MAKER_BRIDGE_RAILS     the private copy's tools/rails.sh, which runs maker:answer (required)
+#   MAKER_BRIDGE_PROCEDURE the procedure the assistant is told to follow (default: docs/maker-procedure.md here)
+#   MAKER_BRIDGE_STATE     where it keeps its own state (default ~/.local/share/maker-bridge)
+#   POCKET_RELAY_SPOOL     the relay's spool (default ~/.local/share/pocket-relay)
+#   MAKER_BRIDGE_RELAY     the relay command (default pocket-relay)
+require_relative "../lib/maker_bridge"
+
+def required(name) = ENV[name].to_s.strip.then { |v| v.empty? ? abort("maker-bridge: #{name} is not set") : v }
+
+root = File.expand_path("..", __dir__)
+home = Dir.home
+rails = required("MAKER_BRIDGE_RAILS")
+answer = lambda do |id, what|
+  arg = what ? "maker:answer[#{id},#{what}]" : "maker:answer[#{id}]"
+  out, status = Open3.capture2e(rails, arg)
+  MakerBridge::Result.new(status.success?, out)
+end
+
+bridge = MakerBridge.new(
+  letterbox: required("MAKER_LETTERBOX_DIR"),
+  state: ENV.fetch("MAKER_BRIDGE_STATE", File.join(home, ".local/share/maker-bridge")),
+  spool: ENV.fetch("POCKET_RELAY_SPOOL", File.join(home, ".local/share/pocket-relay")),
+  relay: ENV.fetch("MAKER_BRIDGE_RELAY", "pocket-relay"),
+  procedure: ENV.fetch("MAKER_BRIDGE_PROCEDURE", File.join(root, "docs/maker-procedure.md")),
+  answer: answer
+)
+
+if ARGV.include?("--once")
+  bridge.tick
+else
+  stop = false
+  %w[TERM INT].each { |sig| trap(sig) { stop = true } }
+  until stop
+    bridge.tick
+    sleep 2
+  end
+end
