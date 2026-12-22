@@ -103,6 +103,20 @@
             </text>
           <% end %>
 
+          <%# What stands in each room: the floor it takes up at its spot,
+              and its name. Things first, then people over them. %>
+          <% storey.markers.each do |marker| %>
+            <g class="marker marker-<%= marker.kind %>">
+              <title><%= marker.reading %></title>
+              <% if marker.person? %>
+                <circle cx="<%= marker.label_x %>" cy="<%= marker.label_y %>" r="<%= [ marker.width, marker.height ].min * 0.42 %>" />
+              <% else %>
+                <rect x="<%= marker.x + 0.6 %>" y="<%= marker.y + 0.6 %>" width="<%= marker.width - 1.2 %>" height="<%= marker.height - 1.2 %>" rx="1" />
+              <% end %>
+              <text x="<%= marker.label_x %>" y="<%= marker.label_y %>" text-anchor="middle" dominant-baseline="central"><%= truncate(marker.label, length: marker.width > Story::Map::PACE ? 12 : 7, omission: "…") %></text>
+            </g>
+          <% end %>
+
           <% storey.stairs.each do |stair| %>
             <text class="stair" x="<%= stair.x %>" y="<%= stair.y %>" text-anchor="middle">
               <%= stair.up ? "↑" : "↓" %>&#8801;
@@ -110,8 +124,11 @@
             </text>
           <% end %>
         </svg>
+        <%# A room with things drawn in it keeps its name small in its corner,
+            off the middle where they stand. %>
         <% storey.rooms.select(&:label_fits?).each do |room| %>
-          <div class="map-room-label" style="<%= map_room_label_style(interior, room) %>" title="<%= room.reading %>" aria-hidden="true">
+          <% furnished = storey.markers.any? && storey.markers.any? { |marker| marker.location_id == room.node.location.id } %>
+          <div class="map-room-label<%= " furnished" if furnished %>" style="<%= map_room_label_style(interior, room) %>" title="<%= room.reading %>" aria-hidden="true">
             <div class="map-label-text">
               <span class="map-room-name"><%= room.name %></span>
               <span class="map-room-size"><%= room.label_size %><%= " !" if room.hazardous? %></span>
@@ -131,6 +148,11 @@
             </li>
           <% end %>
         </ul>
+        <% if storey.markers.any? %>
+          <ul class="map-marker-key" aria-label="What stands on storey <%= storey.z %>">
+            <% storey.markers.each do |marker| %><li class="marker-<%= marker.kind %>"><%= marker.reading %></li><% end %>
+          </ul>
+        <% end %>
         <% if storey.doorways.any? || storey.stairs.any? || storey.frontages.any? || storey.plots.any? %>
           <ul class="map-way-key" aria-label="Ways on storey <%= storey.z %>">
             <% storey.doorways.each do |door| %><li>Door: <%= door.reading %></li><% end %>

@@ -266,8 +266,23 @@ class Story::Map
   # height -- 2.5D, so there is nothing vertical to draw.
   #
   # `frontages` is a town's (`Town`), and none for anything else.
-  Storey = Data.define(:z, :rooms, :doorways, :stairs, :frontages, :strips, :plots) do
-    def initialize(z:, rooms:, doorways:, stairs:, frontages: [], strips: [], plots: []) = super
+  Storey = Data.define(:z, :rooms, :doorways, :stairs, :frontages, :strips, :plots, :markers) do
+    def initialize(z:, rooms:, doorways:, stairs:, frontages: [], strips: [], plots: [], markers: []) = super
+  end
+
+  # A THING OR A PERSON STANDING IN A ROOM, drawn as the floor it takes up at
+  # its spot (the engine's `footprint.rs`: a person one pace by one, a thing
+  # what its world file set or the kits table gives its piece), with its name.
+  # Only what has a spot is drawn, and only from the layer this map is about:
+  # one game's own copies when there is a playthrough, the world's own rows
+  # when there is not; never the protagonist, who is the "you are here" mark,
+  # and never this game's dead. In pixels in the plane's drawing.
+  Marker = Data.define(:location_id, :name, :kind, :x, :y, :width, :height, :paces) do
+    def person? = kind == :person
+    def label = name.to_s.split(/\s+/).first(2).join(" ")
+    def label_x = x + (width / 2.0)
+    def label_y = y + (height / 2.0)
+    def reading = "#{name}: #{person? ? "a person" : "a thing"}, #{paces.first} by #{paces.last} paces"
   end
 
   # A STRIP OF A PLANNED TOWN'S PLAN (`TownStrip`): the street, square or yard
@@ -702,7 +717,38 @@ class Story::Map
     Storey.new(z: z, rooms: drawn,
                doorways: doorways_among(drawn),
                stairs: stairs_from(drawn),
-               frontages: frontages_on(drawn))
+               frontages: frontages_on(drawn),
+               markers: markers_in(rooms, origin_x, origin_y))
+  end
+
+  # --- what stands in the rooms -----------------------------------------------
+
+  # EVERY THING AND PERSON WITH A SPOT IN THESE ROOMS, as `Marker`s: things
+  # first, then people, each in id order, so a person is drawn over the floor
+  # a thing takes up rather than under it.
+  def markers_in(rooms, origin_x, origin_y)
+    ids = rooms.map(&:id)
+    placed = ->(scope) { scope.where(location_id: ids).where.not(x: nil).where.not(y: nil).order(:id) }
+    layer = playthrough ? Item.of_playthrough(playthrough) : Item.templates
+    things = placed.call(layer.where(character_id: nil, within_id: nil))
+    people = placed.call(story.characters.where(is_protagonist: false))
+    people = people.where.not(id: dead_character_ids) if dead_character_ids.any?
+    (things.to_a + people.to_a).map do |record|
+      width, depth = footprint_of(record)
+      Marker.new(location_id: record.location_id,
+                 name: record.is_a?(Character) ? record.fullname : record.name,
+                 kind: record.is_a?(Character) ? :person : :thing,
+                 x: (record.x - origin_x) * PACE, y: (record.y - origin_y) * PACE,
+                 width: width * PACE, height: depth * PACE, paces: [ width, depth ])
+    end
+  end
+
+  # The engine's footprint for a row; one pace by one where no engine is built,
+  # which is what every person and most things are.
+  def footprint_of(record)
+    Playthrough::RustEngine.footprint(record)
+  rescue Playthrough::RustEngine::EngineError
+    [ 1, 1 ]
   end
 
   # --- a planned town's plan ---------------------------------------------------

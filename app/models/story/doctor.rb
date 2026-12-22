@@ -86,6 +86,7 @@ class Story::Doctor
       *carried_things,
       *worn_things,
       *layouts,
+      *footprints,
       *perception
     ]
   end
@@ -3651,6 +3652,32 @@ class Story::Doctor
 
     [ finding(:room_without_a_layout, :warning,
               "this story's places could not be checked for a layout: #{e.message}", :manual) ]
+  end
+
+  # ------------------------------------------------------------------------
+  # A FOOTPRINT THAT DOES NOT FIT: a thing or person whose floor reaches past
+  # its room's, or two on the same floor, among the world's own rows and among
+  # each game's own copies. The footprint and the placement are the ENGINE'S
+  # (`footprint.rs`), so the check is too -- `Engine::footprint_findings`,
+  # asked through `Playthrough::RustEngine.footprint_findings`. Two codes,
+  # `footprint_out_of_bounds` and `footprints_overlap`, warnings and
+  # `manual`: no turn reads a footprint, so they say where the map would draw
+  # one thing over another and stop nothing. NOTHING IS ASKED OF A STORY
+  # WITH NOTHING STANDING ANYWHERE, as `#noticed_records` asks nothing of a
+  # story with nothing noticed: no spot, no footprint to check.
+  def footprints
+    return [] unless story_items.where.not(x: nil).exists? || story.characters.where.not(x: nil).exists?
+
+    Playthrough::RustEngine.footprint_findings(story).map do |found|
+      subject = found.fetch("subject")
+      model = { "items" => Item, "characters" => Character }.fetch(subject.fetch("table"))
+      finding(found.fetch("code").to_sym, found.fetch("severity").to_sym, found.fetch("message"),
+              found.fetch("remedy").to_sym, subject: model.find_by(id: subject.fetch("id")))
+    end
+  rescue Playthrough::RustEngine::EngineError => e
+    raise unless e.kind == "not_built"
+
+    []
   end
 
   # Missing or malformed recorded stance is reported, never filled in.

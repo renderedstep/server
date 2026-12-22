@@ -312,6 +312,11 @@ class Item < ApplicationRecord
   validate :in_exactly_one_place
   validate :a_template_is_a_template
   validate :inscription_requires_readable
+  # THE FLOOR ITS WORLD FILE SAYS IT TAKES UP, in whole paces, both or neither
+  # (`footprint: [width, depth]`); neither takes the engine's kits table's
+  # footprint for its piece, or one pace by one (the engine's `footprint.rs`).
+  validates :footprint_width, :footprint_depth, numericality: { only_integer: true, greater_than_or_equal_to: 1 }, allow_nil: true
+  validate :a_footprint_is_whole
   # WHERE IN THE ROOM IT IS LYING. Integers, both or neither, and only for
   # something on a floor -- see this class's header and `Location::Spot`. There
   # is no `greater_than` on either: a room may sit west of its parent's origin,
@@ -750,6 +755,10 @@ class Item < ApplicationRecord
   # `within` and a `how` together or neither. And the fixture named is one --
   # in the same room, in the same layer (a template lies on a template, one
   # game's copy on that game's copy), holding the way `how` says.
+  def a_footprint_is_whole
+    errors.add(:base, "carries one of footprint_width and footprint_depth and not the other") if footprint_width.nil? != footprint_depth.nil?
+  end
+
   def a_within_is_whole
     return errors.add(:base, "carries one of within_id and how and not the other") if within_id.present? != how.present?
     return if within_id.nil?

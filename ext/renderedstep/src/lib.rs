@@ -91,6 +91,10 @@ fn init(ruby: &Ruby) -> Result<(), RubyError> {
     module.define_module_function("lay_out_rooms", function!(lay_out_rooms, 3))?;
     module.define_module_function("lay_out_towns", function!(lay_out_towns, 3))?;
     module.define_module_function("own_box", function!(own_box, 3))?;
+    module.define_module_function("footprint_findings", function!(footprint_findings, 2))?;
+    module.define_module_function("place_unplaced", function!(place_unplaced, 3))?;
+    module.define_module_function("footprint", function!(footprint, 2))?;
+    module.define_module_function("place_in_the_world", function!(place_in_the_world, 5))?;
     module.define_module_function("start", function!(start, 3))?;
     module.define_module_function("put_off_ending", function!(put_off_ending, 2))?;
     Ok(())
@@ -552,6 +556,134 @@ fn lay_out_towns(database: String, story: i64, dry_run: bool) -> Result<String, 
             })).collect::<Vec<_>>() }),
             Err(error) => failed(&error),
         }
+    });
+    Ok(answer.to_string())
+}
+
+/// `RenderedStep.footprint_findings(database, story_id)`: what the doctor
+/// reports about footprints in a story's laid-out rooms
+/// (`Engine::footprint_findings`): one past its room's floor, or two on the
+/// same floor, in `noticed_findings`' shape. Reads only.
+fn footprint_findings(database: String, story: i64) -> Result<String, RubyError> {
+    let answer = without_gvl(|| {
+        let engine = match Engine::open(Path::new(&database)) {
+            Ok(engine) => engine,
+            Err(error) => return failed(&error),
+        };
+        match diagnostic_findings(&engine, story, renderedstep_engine::footprint::findings) {
+            Ok(findings) => findings_json(&findings),
+            Err(error) => failed(&error),
+        }
+    });
+    Ok(answer.to_string())
+}
+
+/// `RenderedStep.place_unplaced(database, story_id, dry_run)`: a spot, by
+/// footprint, for every world thing loose on a laid-out room's floor and
+/// every person in it that has none, and for each game's own copy of such a
+/// thing its world row's spot, in one transaction (`Engine::place_unplaced`),
+/// or with `dry_run` only said. Each room as its id, name and the spots its
+/// `items`, `people` and `copies` were given. Asks no model.
+fn place_unplaced(database: String, story: i64, dry_run: bool) -> Result<String, RubyError> {
+    let answer = without_gvl(|| {
+        let mut engine = match Engine::open(Path::new(&database)) {
+            Ok(engine) => engine,
+            Err(error) => return failed(&error),
+        };
+        let spots = |pairs: &[(i64, renderedstep_engine::boxes::Spot)]| {
+            pairs
+                .iter()
+                .map(|(id, spot)| json!({ "id": id, "x": spot.x, "y": spot.y }))
+                .collect::<Vec<_>>()
+        };
+        match engine.place_unplaced(story, dry_run) {
+            Ok(rooms) => json!({ "rooms": rooms.iter().map(|room| json!({
+                "location": room.location,
+                "name": room.name,
+                "items": spots(&room.items),
+                "people": spots(&room.people),
+                "copies": spots(&room.copies),
+            })).collect::<Vec<_>>() }),
+            Err(error) => failed(&error),
+        }
+    });
+    Ok(answer.to_string())
+}
+
+/// `RenderedStep.footprint(table, row)`: the floor a row takes up, as
+/// `{"width", "depth"}` in paces (`footprint::of_item`, or a person's one
+/// pace by one). `row` is the row's columns as JSON. Pure.
+fn footprint(table: String, row: String) -> Result<String, RubyError> {
+    let answer = without_gvl(|| {
+        let row: Map<String, Value> = match serde_json::from_str(&row) {
+            Ok(row) => row,
+            Err(error) => {
+                return json!({ "error": { "kind": "invalid", "message": error.to_string() } })
+            }
+        };
+        let footprint = if table == "items" {
+            renderedstep_engine::footprint::of_item(&row)
+        } else {
+            renderedstep_engine::footprint::PERSON
+        };
+        json!({ "width": footprint.width, "depth": footprint.depth })
+    });
+    Ok(answer.to_string())
+}
+
+/// `RenderedStep.place_in_the_world(story_id, room, table, row, standing)`:
+/// where `Location::Placement.in_the_world` puts a row in a room, by its
+/// footprint, clear of every other row the world stands there
+/// (`spot::fit`), as `{"x", "y"}`, both null for a room with no box. `room`
+/// and `row` are their columns as JSON, `standing` a JSON list of
+/// `{"table", "row"}` for what else stands in the room; a row with no spot
+/// takes no floor. Pure; opens no database.
+fn place_in_the_world(
+    story: i64,
+    room: String,
+    table: String,
+    row: String,
+    standing: String,
+) -> Result<String, RubyError> {
+    let answer = without_gvl(|| {
+        let parsed = (|| -> Result<_, String> {
+            let room: Map<String, Value> =
+                serde_json::from_str(&room).map_err(|e| e.to_string())?;
+            let row: Map<String, Value> = serde_json::from_str(&row).map_err(|e| e.to_string())?;
+            let standing: Vec<Value> =
+                serde_json::from_str(&standing).map_err(|e| e.to_string())?;
+            let region = renderedstep_engine::region::Region::of(&room)?;
+            Ok((row, standing, region))
+        })();
+        let (row, standing, region) = match parsed {
+            Ok(parsed) => parsed,
+            Err(message) => return json!({ "error": { "kind": "invalid", "message": message } }),
+        };
+        let Some(region) = region else {
+            return json!({ "x": null, "y": null });
+        };
+        let id = row.get("id").and_then(Value::as_i64).unwrap_or_default();
+        let (record, footprint) = if table == "items" {
+            (
+                renderedstep_engine::spot::Record::Item(id),
+                renderedstep_engine::footprint::of_item(&row),
+            )
+        } else {
+            (
+                renderedstep_engine::spot::Record::Character(id),
+                renderedstep_engine::footprint::PERSON,
+            )
+        };
+        let taken: Vec<_> = standing
+            .iter()
+            .filter_map(|other| {
+                let table = other.get("table")?.as_str()?;
+                let row = other.get("row")?.as_object()?;
+                renderedstep_engine::footprint::standing(table, row)
+            })
+            .collect();
+        let at = renderedstep_engine::spot::fit(story, &region, record, None, footprint, &taken);
+        json!({ "x": at.x, "y": at.y })
     });
     Ok(answer.to_string())
 }

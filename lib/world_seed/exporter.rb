@@ -733,6 +733,8 @@ class WorldSeed::Exporter
       # or false on the same rule.
       document["wear"] = item.wear if item.wear.present?
       document["worn"] = true if item.worn?
+      # THE FLOOR ITS FILE SAID IT TAKES UP, omitted when the file set none.
+      document["footprint"] = [ item.footprint_width, item.footprint_depth ] if item.footprint_width && item.footprint_depth
       # WHERE IN THE ROOM IT IS LYING, on the same terms as a character's pair
       # one method up. An item exported under a CHARACTER never has one -- a
       # thing in a pair of hands is in no room to be placed in

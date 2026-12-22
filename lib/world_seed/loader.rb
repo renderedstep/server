@@ -935,9 +935,16 @@ class WorldSeed::Loader
       # every checked-in world is (`Location::Spot`).
       fixture = attributes["holds"].present?
       within = attributes["within"].presence && room_item(place[:location], attributes["within"])
+      # AND THE FLOOR THE FILE SAYS IT TAKES UP, `footprint: [width, depth]`
+      # in paces, written in both directions on the same rule: an absent key
+      # is none, which takes the engine's kits table's footprint for its
+      # piece, or one pace by one (`Item#footprint`).
+      width, depth = attributes["footprint"]
       item.assign_attributes(
-        attributes.except("within")
+        attributes.except("within", "footprint")
                   .merge("name" => name,
+                         "footprint_width" => width,
+                         "footprint_depth" => depth,
                          "bulk" => fixture ? Item::IMMOVABLE : attributes["bulk"].presence || Item::HANDY,
                          "tier" => fixture ? Item::FIXTURE : Item::PORTABLE,
                          "holds" => attributes["holds"].presence,
@@ -1298,6 +1305,7 @@ class WorldSeed::Loader
     validate_inscriptions!
     validate_bulks!
     validate_fixtures!
+    validate_footprints!
     validate_fragilities!
     validate_materials!
     validate_surfaces!
@@ -2717,6 +2725,36 @@ class WorldSeed::Loader
           raise InvalidWorld, "#{where}: #{items.map { |item| item.fetch("name").inspect }.join(" and ")} are all `worn: true` " \
                               "on the #{place}, and a body wears one thing on each place"
         end
+      end
+    end
+  end
+
+  # A FOOTPRINT IS TWO WHOLE PACES OR MORE, ON A THING STANDING ON A FLOOR.
+  # `footprint: [width, depth]` in paces, each at least one: a thing in a
+  # pair of hands or lying on or in a fixture takes no floor of its own.
+  def validate_footprints!
+    character_documents.each do |owner|
+      Array(owner["items"]).each do |item|
+        next unless item.key?("footprint")
+
+        raise InvalidWorld, "#{where}: item #{item.fetch("name").inspect} is in #{owner.fetch("fullname").inspect}'s " \
+                            "hands and carries `footprint:`; a thing in a pair of hands takes no floor"
+      end
+    end
+    location_documents.each do |room|
+      Array(room["items"]).each do |item|
+        next unless item.key?("footprint")
+
+        name = item.fetch("name").inspect
+        sides = item["footprint"]
+        unless sides.is_a?(Array) && sides.size == 2 && sides.all? { |side| side.is_a?(Integer) && side >= 1 }
+          raise InvalidWorld, "#{where}: item #{name} has `footprint: #{sides.inspect}`; a footprint is " \
+                              "`[width, depth]` in whole paces, each at least 1"
+        end
+        next if item["within"].blank?
+
+        raise InvalidWorld, "#{where}: item #{name} lies `within:` a fixture and carries `footprint:`; " \
+                            "a thing on or in a fixture takes no floor of its own"
       end
     end
   end

@@ -84,8 +84,31 @@ class Location::Placement
 
   # WHERE THE WORLD PUTS THIS ROW IN THIS ROOM. See the header for why the seed
   # is the row and nothing else.
+  #
+  # BY FOOTPRINT, and the rule is the engine's (`spot::fit`): the whole floor
+  # the row takes up (`Playthrough::RustEngine.footprint`: a person one pace
+  # by one, a thing what its world file set or the engine's kits table gives
+  # its piece) rolled onto the room's floor clear of everything else the
+  # world stands there (`.standing`), on the same generator as `.spot`. A
+  # thing of one pace by one in a room where nothing is in its way lands
+  # exactly where `.spot` puts it, so a process with no engine built falls
+  # back on `.spot` and agrees wherever nothing would overlap.
   def self.in_the_world(room, record)
-    spot(room, record)
+    kind_for(record)
+    return spot(room, record) if room&.box.nil? || Playthrough::RustEngine.extension.nil?
+
+    Playthrough::RustEngine.place_in_the_world(room, record, standing(room, except: record))
+  end
+
+  # EVERYTHING THE WORLD STANDS IN A ROOM, but `except`, that has a spot: its
+  # own things lying loose on the floor (no game's copy, nothing held, nothing
+  # on or in a fixture) and every person in it but the protagonist, whose spot
+  # is never kept -- the engine's `footprint::taken`.
+  def self.standing(room, except: nil)
+    placed = ->(scope) { scope.where.not(x: nil).where.not(y: nil).order(:id).to_a }
+    items = placed.call(Item.where(location_id: room.id, playthrough_id: nil, character_id: nil, within_id: nil))
+    people = placed.call(Character.where(location_id: room.id, is_protagonist: false))
+    (items + people).reject { |other| other.class.base_class == except.class.base_class && other.id == except.id }
   end
 
   # WHETHER THIS ROW STANDS WHERE THE WORLD ROLLED IT, in a room laid out
