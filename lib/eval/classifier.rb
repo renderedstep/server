@@ -56,6 +56,12 @@ module Eval::Classifier
   # `Eval::Classifier::CorpusTest` fails if a line's label contradicts the
   # closed set it was written against.
   CORPUS = Rails.root.join("test/fixtures/files/classifier_corpus.yml")
+  # A MOVE OUT OF A STREET'S LONG LIST OF WAYS OUT, a file of its own so the
+  # main corpus, and every set kept against its digest, is unmoved by it: the
+  # middle stretch of a designed town's street, twelve ways out, ten of them
+  # houses named on the street. `CORPUS=town` replays it.
+  TOWN_CORPUS = Rails.root.join("test/fixtures/files/classifier_town_corpus.yml")
+  CORPORA = { "main" => CORPUS, "town" => TOWN_CORPUS }.freeze
 
   # WHERE A CORPUS POSITION'S WORLD IS LOOKED FOR, seeded worlds first so every
   # position written before the second root keeps the file it always read. The
@@ -86,7 +92,12 @@ module Eval::Classifier
   # it here.
   INTENTS = Playthrough::IntentSchema::INTENTS.map(&:to_sym).freeze
 
-  def self.corpus = Corpus.load
+  def self.corpus(name = "main")
+    path = CORPORA.fetch(name.to_s) do
+      raise ArgumentError, "there is no classifier corpus called #{name.inspect}. There is: #{CORPORA.keys.join(", ")}"
+    end
+    Corpus.load(path)
+  end
 
   # A FINGERPRINT OF THE LINES A RUN MEASURED, stored on the set. Two bench sets
   # are only comparable if they scored the same corpus, and a corpus this size

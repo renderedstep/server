@@ -1,0 +1,881 @@
+---
+format: 2
+universe:
+  physics: Ordinary physics.
+  technology: Lanterns, iron keys and hand tools.
+  weapons: Short blades and cudgels.
+  geographies: A market village on a slope, with a square, one long row and a mill
+    at its foot.
+  civilizations: Millers, carters and their neighbours.
+  history: The row was laid out house by house from the square down to the mill.
+  economics: Coin and barter.
+  politics: A reeve keeps the peace.
+  religion: Nobody here keeps a shrine.
+  races:
+  - name: Townsfolk
+    description: Ordinary people of the village.
+story:
+  title: A Street Laid Out in Stretches
+  genre: town adventure
+  start_time: '2026-12-22T08:00:00Z'
+  preface: Hollin is a square and one long row of houses down to the mill yard.
+  summary: Ada walks into Hollin.
+opening_scene:
+  location: The Ford Road
+  characters:
+  - Ada
+  description: You stand on the road with the square of Hollin ahead.
+  summary: Ada arrives on the ford road.
+characters:
+- fullname: Ada
+  race: Townsfolk
+  stats:
+    level: 3
+    hit_die: 8
+    strength: 11
+    dexterity: 13
+    will: 12
+  nickname: Ada
+  age: 31
+  sex: female
+  is_protagonist: true
+  is_companion: false
+  backstory: She carries letters between the river villages.
+  personality: Brisk and curious.
+  appearance: A satchel and boots dark with river water.
+  likes: A dry bridge.
+  dislikes: Wrong directions.
+  fears: The river in spate.
+locations:
+- name: The Ford Road
+  detail_level: realized
+  opening: true
+  population: nobody
+  teaser: The road into Hollin.
+  description: A rutted road running east onto the square of Hollin.
+  lore: The carts come up it from the ford.
+- name: Hollin
+  detail_level: stub
+  width: 160
+  depth: 34
+  town:
+    streets: 4
+    square: true
+    plan:
+      strips:
+      - kind: square
+        x: 0
+        "y": 0
+        width: 20
+        depth: 34
+        name: the square
+      - kind: street
+        x: 20
+        "y": 14
+        width: 40
+        depth: 6
+        name: Mill Row, by the square
+        street: Mill Row
+      - kind: street
+        x: 60
+        "y": 14
+        width: 40
+        depth: 6
+        name: Mill Row, by the well
+        street: Mill Row
+      - kind: street
+        x: 100
+        "y": 14
+        width: 40
+        depth: 6
+        name: Mill Row, by the mill
+        street: Mill Row
+      - kind: courtyard
+        x: 140
+        "y": 0
+        width: 20
+        depth: 34
+        name: the mill yard
+      plots:
+      - strip: 1
+        side: north
+        x: 20
+        "y": 0
+        width: 8
+        depth: 14
+        door:
+        - 23
+        - 13
+        building: the first house on Mill Row
+        kind: house
+      - strip: 1
+        side: north
+        x: 28
+        "y": 0
+        width: 8
+        depth: 14
+        door:
+        - 31
+        - 13
+        building: the second house on Mill Row
+        kind: house
+      - strip: 1
+        side: north
+        x: 36
+        "y": 0
+        width: 8
+        depth: 14
+        door:
+        - 39
+        - 13
+        building: the third house on Mill Row
+        kind: house
+      - strip: 1
+        side: north
+        x: 44
+        "y": 0
+        width: 8
+        depth: 14
+        door:
+        - 47
+        - 13
+        building: the fourth house on Mill Row
+        kind: house
+      - strip: 1
+        side: north
+        x: 52
+        "y": 0
+        width: 8
+        depth: 14
+        door:
+        - 55
+        - 13
+        building: the fifth house on Mill Row
+        kind: house
+      - strip: 1
+        side: south
+        x: 20
+        "y": 20
+        width: 8
+        depth: 14
+        door:
+        - 23
+        - 20
+        building: the sixth house on Mill Row
+        kind: house
+      - strip: 1
+        side: south
+        x: 28
+        "y": 20
+        width: 8
+        depth: 14
+        door:
+        - 31
+        - 20
+        building: the seventh house on Mill Row
+        kind: house
+      - strip: 1
+        side: south
+        x: 36
+        "y": 20
+        width: 8
+        depth: 14
+        door:
+        - 39
+        - 20
+        building: the eighth house on Mill Row
+        kind: house
+      - strip: 1
+        side: south
+        x: 44
+        "y": 20
+        width: 8
+        depth: 14
+        door:
+        - 47
+        - 20
+        building: the ninth house on Mill Row
+        kind: house
+      - strip: 1
+        side: south
+        x: 52
+        "y": 20
+        width: 8
+        depth: 14
+        door:
+        - 55
+        - 20
+        building: the tenth house on Mill Row
+        kind: house
+      - strip: 2
+        side: north
+        x: 60
+        "y": 0
+        width: 8
+        depth: 14
+        door:
+        - 63
+        - 13
+        building: the eleventh house on Mill Row
+        kind: house
+      - strip: 2
+        side: north
+        x: 68
+        "y": 0
+        width: 8
+        depth: 14
+        door:
+        - 71
+        - 13
+        building: the twelfth house on Mill Row
+        kind: house
+      - strip: 2
+        side: north
+        x: 76
+        "y": 0
+        width: 8
+        depth: 14
+        door:
+        - 79
+        - 13
+        building: the thirteenth house on Mill Row
+        kind: house
+      - strip: 2
+        side: north
+        x: 84
+        "y": 0
+        width: 8
+        depth: 14
+        door:
+        - 87
+        - 13
+        building: the fourteenth house on Mill Row
+        kind: house
+      - strip: 2
+        side: north
+        x: 92
+        "y": 0
+        width: 8
+        depth: 14
+        door:
+        - 95
+        - 13
+        building: the fifteenth house on Mill Row
+        kind: house
+      - strip: 2
+        side: south
+        x: 60
+        "y": 20
+        width: 8
+        depth: 14
+        door:
+        - 63
+        - 20
+        building: the sixteenth house on Mill Row
+        kind: house
+      - strip: 2
+        side: south
+        x: 68
+        "y": 20
+        width: 8
+        depth: 14
+        door:
+        - 71
+        - 20
+        building: the seventeenth house on Mill Row
+        kind: house
+      - strip: 2
+        side: south
+        x: 76
+        "y": 20
+        width: 8
+        depth: 14
+        door:
+        - 79
+        - 20
+        building: the eighteenth house on Mill Row
+        kind: house
+      - strip: 2
+        side: south
+        x: 84
+        "y": 20
+        width: 8
+        depth: 14
+        door:
+        - 87
+        - 20
+        building: the nineteenth house on Mill Row
+        kind: house
+      - strip: 2
+        side: south
+        x: 92
+        "y": 20
+        width: 8
+        depth: 14
+        door:
+        - 95
+        - 20
+        building: the twentieth house on Mill Row
+        kind: house
+      - strip: 3
+        side: north
+        x: 100
+        "y": 0
+        width: 8
+        depth: 14
+        door:
+        - 103
+        - 13
+        building: the twenty-first house on Mill Row
+        kind: house
+      - strip: 3
+        side: north
+        x: 108
+        "y": 0
+        width: 8
+        depth: 14
+        door:
+        - 111
+        - 13
+        building: the twenty-second house on Mill Row
+        kind: house
+      - strip: 3
+        side: north
+        x: 116
+        "y": 0
+        width: 8
+        depth: 14
+        door:
+        - 119
+        - 13
+        building: the twenty-third house on Mill Row
+        kind: house
+      - strip: 3
+        side: north
+        x: 124
+        "y": 0
+        width: 8
+        depth: 14
+        door:
+        - 127
+        - 13
+        building: the twenty-fourth house on Mill Row
+        kind: house
+      - strip: 3
+        side: north
+        x: 132
+        "y": 0
+        width: 8
+        depth: 14
+        door:
+        - 135
+        - 13
+        building: the twenty-fifth house on Mill Row
+        kind: house
+      - strip: 3
+        side: south
+        x: 100
+        "y": 20
+        width: 8
+        depth: 14
+        door:
+        - 103
+        - 20
+        building: the twenty-sixth house on Mill Row
+        kind: house
+      - strip: 3
+        side: south
+        x: 108
+        "y": 20
+        width: 8
+        depth: 14
+        door:
+        - 111
+        - 20
+        building: the twenty-seventh house on Mill Row
+        kind: house
+      - strip: 3
+        side: south
+        x: 116
+        "y": 20
+        width: 8
+        depth: 14
+        door:
+        - 119
+        - 20
+        building: the twenty-eighth house on Mill Row
+        kind: house
+      - strip: 3
+        side: south
+        x: 124
+        "y": 20
+        width: 8
+        depth: 14
+        door:
+        - 127
+        - 20
+        building: the twenty-ninth house on Mill Row
+        kind: house
+      - strip: 3
+        side: south
+        x: 132
+        "y": 20
+        width: 8
+        depth: 14
+        door:
+        - 135
+        - 20
+        building: the thirtieth house on Mill Row
+        kind: house
+  teaser: A square and one long row down to the mill.
+- name: the square
+  detail_level: stub
+  kind: square
+  parent: Hollin
+  x: 0
+  "y": 0
+  z: 0
+  width: 20
+  depth: 34
+  teaser: A square in Hollin, 20 by 34 paces.
+- name: Mill Row, by the square
+  detail_level: realized
+  population: nobody
+  kind: street
+  parent: Hollin
+  x: 20
+  "y": 14
+  z: 0
+  width: 40
+  depth: 6
+  teaser: A street in Hollin, 40 by 6 paces.
+  description: Narrow stone houses stand shoulder to shoulder along the cobbles, their doors painted the same faded green.
+  lore: The first houses of the row were built by the families who kept the square's market.
+- name: Mill Row, by the well
+  detail_level: realized
+  population: nobody
+  kind: street
+  parent: Hollin
+  x: 60
+  "y": 14
+  z: 0
+  width: 40
+  depth: 6
+  teaser: A street in Hollin, 40 by 6 paces.
+  description: A cobbled row of narrow stone houses, doors shut against the wind, with a well at its middle.
+  lore: The row was laid out house by house from the square down to the mill.
+- name: Mill Row, by the mill
+  detail_level: realized
+  population: nobody
+  kind: street
+  parent: Hollin
+  x: 100
+  "y": 14
+  z: 0
+  width: 40
+  depth: 6
+  teaser: A street in Hollin, 40 by 6 paces.
+  description: The row's last houses lean together where the cobbles give way to the mill's packed earth.
+  lore: Carts for the mill come down the row from the square.
+- name: the mill yard
+  detail_level: stub
+  kind: courtyard
+  parent: Hollin
+  x: 140
+  "y": 0
+  z: 0
+  width: 20
+  depth: 34
+  teaser: A courtyard in Hollin, 20 by 34 paces.
+- name: the first house on Mill Row
+  detail_level: stub
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the second house on Mill Row
+  detail_level: stub
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the third house on Mill Row
+  detail_level: stub
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the fourth house on Mill Row
+  detail_level: stub
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the fifth house on Mill Row
+  detail_level: stub
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the sixth house on Mill Row
+  detail_level: stub
+  danger: uneasy
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the seventh house on Mill Row
+  detail_level: stub
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the eighth house on Mill Row
+  detail_level: stub
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the ninth house on Mill Row
+  detail_level: stub
+  danger: uneasy
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the tenth house on Mill Row
+  detail_level: stub
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the eleventh house on Mill Row
+  detail_level: stub
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the twelfth house on Mill Row
+  detail_level: stub
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the thirteenth house on Mill Row
+  detail_level: stub
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the fourteenth house on Mill Row
+  detail_level: stub
+  danger: uneasy
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the fifteenth house on Mill Row
+  detail_level: stub
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the sixteenth house on Mill Row
+  detail_level: stub
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the seventeenth house on Mill Row
+  detail_level: stub
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the eighteenth house on Mill Row
+  detail_level: stub
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the nineteenth house on Mill Row
+  detail_level: stub
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the twentieth house on Mill Row
+  detail_level: stub
+  danger: uneasy
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the twenty-first house on Mill Row
+  detail_level: stub
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the twenty-second house on Mill Row
+  detail_level: stub
+  danger: uneasy
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the twenty-third house on Mill Row
+  detail_level: stub
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the twenty-fourth house on Mill Row
+  detail_level: stub
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the twenty-fifth house on Mill Row
+  detail_level: stub
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the twenty-sixth house on Mill Row
+  detail_level: stub
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the twenty-seventh house on Mill Row
+  detail_level: stub
+  danger: uneasy
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the twenty-eighth house on Mill Row
+  detail_level: stub
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the twenty-ninth house on Mill Row
+  detail_level: stub
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+- name: the thirtieth house on Mill Row
+  detail_level: stub
+  kind: house
+  parent: Hollin
+  width: 8
+  depth: 14
+  teaser: A house in Hollin.
+connections:
+- between:
+  - The Ford Road
+  - the square
+  distance: adjacent
+  travel_method: walking
+- between:
+  - the square
+  - Mill Row, by the square
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the square
+  - Mill Row, by the well
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the square
+  - the first house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the square
+  - the second house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the square
+  - the third house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the square
+  - the fourth house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the square
+  - the fifth house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the square
+  - the sixth house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the square
+  - the seventh house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the square
+  - the eighth house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the square
+  - the ninth house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the square
+  - the tenth house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the well
+  - Mill Row, by the mill
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the well
+  - the eleventh house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the well
+  - the twelfth house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the well
+  - the thirteenth house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the well
+  - the fourteenth house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the well
+  - the fifteenth house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the well
+  - the sixteenth house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the well
+  - the seventeenth house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the well
+  - the eighteenth house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the well
+  - the nineteenth house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the well
+  - the twentieth house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the mill
+  - the mill yard
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the mill
+  - the twenty-first house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the mill
+  - the twenty-second house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the mill
+  - the twenty-third house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the mill
+  - the twenty-fourth house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the mill
+  - the twenty-fifth house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the mill
+  - the twenty-sixth house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the mill
+  - the twenty-seventh house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the mill
+  - the twenty-eighth house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the mill
+  - the twenty-ninth house on Mill Row
+  distance: adjacent
+  travel_method: walking
+- between:
+  - Mill Row, by the mill
+  - the thirtieth house on Mill Row
+  distance: adjacent
+  travel_method: walking

@@ -1,0 +1,64 @@
+# THE TOWN CORPUS: a walk along a street of a town laid out from its designed
+# plan. `Eval::Prompt::Corpus`'s header is the format.
+#
+# Hollin (`lib/engine_sweep/worlds/a-street-laid-out-in-stretches.yml`) is a
+# square, one long street -- Mill Row, cut by its designer into three named
+# stretches -- and the mill yard at its east end, laid out before the file was
+# written. Each stretch has ten houses fronting it, five a side, and a way to
+# the ground at each of its ends: twelve ways out, the most a stretch of a
+# designed town is given. The engine tells the narrator each stretch out of
+# doors: its size, its town, where on Mill Row it lies and which way the row
+# runs and what it joins, and the side each house fronts it on. The three
+# stretches are written in the file, so a move between two of them is one
+# narration and no room writer.
+#
+# WHAT A CASE HERE CAN SHOW: prose that puts the square or the mill yard at the
+# wrong end of the row, turns the row to run north, or gives a stretch a way
+# out it does not have.
+---
+positions:
+- id: middle-of-the-row
+  story: A Street Laid Out in Stretches
+  room: Mill Row, by the well
+  why: >-
+    The middle stretch of Mill Row, with no person in it. Its plan tells it is
+    the middle of Mill Row, which runs east from the square to the mill yard.
+
+- id: east-end-of-the-row
+  story: A Street Laid Out in Stretches
+  room: Mill Row, by the mill
+  why: >-
+    The east end of the row, where it meets the mill yard. Its plan tells it is
+    the east end of Mill Row, which runs east from the square to the mill yard.
+
+cases:
+- id: look-along-the-middle
+  position: middle-of-the-row
+  typed: look around
+  act: examine
+  shape: town-look
+  why: >-
+    A look along the middle of the row: which way it runs, what lies at each
+    end, and the houses either side, all as the plan tells them.
+
+- id: walk-on-to-the-end
+  position: middle-of-the-row
+  typed: walk on east along the row
+  act: move
+  target: Mill Row, by the mill
+  shape: town-move
+  why: >-
+    An arrival at the east end of the row, from the middle: the arrival is told
+    the stretch it reaches is the east end of Mill Row, with the mill yard
+    beyond it and the square back the way the player came.
+
+- id: walk-back-to-the-middle
+  position: east-end-of-the-row
+  typed: go back up the row
+  act: move
+  target: Mill Row, by the well
+  shape: town-move
+  why: >-
+    An arrival at the middle of the row, walking back west from the mill end:
+    the stretch it reaches is the middle of Mill Row, with the square still
+    further on.

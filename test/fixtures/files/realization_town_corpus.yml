@@ -1,0 +1,50 @@
+# THE REALIZATION BENCH'S TOWN CASES: stretches of a street of a town laid out
+# from its designed plan, about to be written. The format is the main corpus's
+# (`realization_corpus.yml`, `Eval::Realization::Corpus`); this file is apart
+# so the main corpus, and every set kept against its digest, is unmoved by it.
+# `rake eval:realization CORPUS=town` buys it.
+#
+# Hollin (`lib/engine_sweep/worlds/a-street-laid-out-in-stretches.yml`) is a
+# square, one long street -- Mill Row, cut by its designer into three named
+# stretches -- and the mill yard at its east end. Each stretch has ten houses
+# fronting it, five a side, and a way to the ground at each of its ends:
+# twelve ways out, the town's, so no exits call is made. The room writer is
+# told the stretch out of doors by the engine's plan: its size, its town,
+# where on Mill Row it lies and which way the row runs and what it joins, and
+# the side each house fronts it on.
+---
+cases:
+- id: town-middle-stretch
+  story: A Street Laid Out in Stretches
+  room: Mill Row, by the well
+  kind: street
+  reached_from: Mill Row, by the square
+  also_reaches: ["Mill Row, by the mill", the eleventh house on Mill Row, the twelfth house on Mill Row,
+                 the thirteenth house on Mill Row, the fourteenth house on Mill Row, the fifteenth house on Mill Row,
+                 the sixteenth house on Mill Row, the seventeenth house on Mill Row, the eighteenth house on Mill Row,
+                 the nineteenth house on Mill Row, the twentieth house on Mill Row]
+  expects_new_ground: false
+  shape: town-street
+  why: >-
+    THE MIDDLE STRETCH OF A DESIGNED STREET: the middle of Mill Row, which runs
+    east from the square to the mill yard, with ten houses fronting it, five a
+    side, and a stretch of the row at each end. A description that puts the
+    square or the mill yard at the wrong end, or turns the row to run north,
+    has contradicted a fact it was handed.
+
+- id: town-end-stretch
+  story: A Street Laid Out in Stretches
+  room: Mill Row, by the mill
+  kind: street
+  reached_from: Mill Row, by the well
+  also_reaches: [the mill yard, the twenty-first house on Mill Row, the twenty-second house on Mill Row,
+                 the twenty-third house on Mill Row, the twenty-fourth house on Mill Row,
+                 the twenty-fifth house on Mill Row, the twenty-sixth house on Mill Row,
+                 the twenty-seventh house on Mill Row, the twenty-eighth house on Mill Row,
+                 the twenty-ninth house on Mill Row, the thirtieth house on Mill Row]
+  expects_new_ground: false
+  shape: town-street
+  why: >-
+    THE EAST END OF THE SAME STREET, where it meets the mill yard: the end a
+    stretch is told it is, and the one stretch whose far neighbour is not more
+    of the row.

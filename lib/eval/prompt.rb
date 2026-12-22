@@ -111,10 +111,15 @@ module Eval::Prompt
   # (the next room, through an open way) and nowhere where they do not. See
   # `Eval::Prompt::Shout`.
   SHOUT_CORPUS = Rails.root.join("test/fixtures/files/prompt_shout_corpus.yml")
+  # A LOOK ALONG A STREET OF A TOWN LAID OUT FROM ITS DESIGNED PLAN, an
+  # eleventh file: the engine tells a stretch out of doors -- the street it is
+  # of, which way that street runs and what it joins, and the houses fronting
+  # it -- and no other world has a town.
+  TOWN_CORPUS = Rails.root.join("test/fixtures/files/prompt_town_corpus.yml")
   CORPORA ={ "main" => CORPUS, "ending" => ENDING_CORPUS, "branches" => BRANCHES_CORPUS,
               "speech" => SPEECH_CORPUS, "parts" => PARTS_CORPUS, "reaction" => REACTION_CORPUS,
               "look" => LOOK_CORPUS, "kin" => KIN_CORPUS, "seen" => SEEN_CORPUS,
-              "shout" => SHOUT_CORPUS }.freeze
+              "shout" => SHOUT_CORPUS, "town" => TOWN_CORPUS }.freeze
 
   # WHERE A STAGED WORLD IS READ FROM, IN ORDER, and the second root is what
   # makes an ending case possible at all.
@@ -158,7 +163,12 @@ module Eval::Prompt
   # `The Rook Wood Gate` IS THE FOURTH AND THE PARTS CORPUS PLAYS IT ALONE: its
   # wood is the one place a kit grows a piece with parts on, an old tree with
   # two branches and bark.
-  STORIES = [ "The Unrecorded Hour", "The Salt Assizes", "The Iron Gate Descends", "The Rook Wood Gate" ].freeze
+  #
+  # `A Street Laid Out in Stretches` IS THE FIFTH AND THE TOWN CORPUS PLAYS IT
+  # ALONE: a town laid out from its designed plan, whose streets are told out
+  # of doors.
+  STORIES = [ "The Unrecorded Hour", "The Salt Assizes", "The Iron Gate Descends", "The Rook Wood Gate",
+              "A Street Laid Out in Stretches" ].freeze
 
   # AND THE HELD-OUT WORLD IS STILL HELD OUT HERE, reported apart and never
   # pooled -- `Eval::HELD_OUT`, the same convention `Eval::Board` keeps. It

@@ -58,6 +58,12 @@ module Eval::Realization
   # `why` saying what it is in the file for, and a hundred of those in JSON is a
   # file nobody audits.
   CORPUS = Rails.root.join("test/fixtures/files/realization_corpus.yml")
+  # THE STRETCHES OF A TOWN'S STREET, a file of their own so the main corpus
+  # -- and every set kept against its digest -- is unmoved by them. A town's
+  # ground is told out of doors by the engine's plan, which no room in the
+  # main corpus is (`Location::Plan#town_ground?`). `CORPUS=town` buys it.
+  TOWN_CORPUS = Rails.root.join("test/fixtures/files/realization_town_corpus.yml")
+  CORPORA = { "main" => CORPUS, "town" => TOWN_CORPUS }.freeze
 
   # Where a run's numbers land, beside `prompt.json` and `classifier.json`. Its
   # own file, because a set may legitimately hold any of them.
@@ -154,9 +160,16 @@ module Eval::Realization
   # fact (`Location::Plan`). That is a prompt shape nothing else in this corpus
   # can reach, and the check it exists to feed
   # (`size_the_records_do_not_hold`) is unjudgeable anywhere else.
+  #
+  # `A Street Laid Out in Stretches` IS THE ONE WORLD WITH A TOWN, laid out
+  # from its designed plan before the file was written, so its streets are
+  # rooms the file already holds. A town's ground is told out of doors by the
+  # engine's plan (`Location::Plan#town_ground?`): the street a stretch is
+  # of, which way that street runs and what it joins, and up to twelve
+  # doorways a stretch, ten of them houses. No other world reaches that prompt.
   STORIES = [
     "The Unrecorded Hour", "The Lunar Cartographer", "The Salt Assizes", "The Iron Gate Descends",
-    "The Quay House"
+    "The Quay House", "A Street Laid Out in Stretches"
   ].freeze
 
   # AND THE HELD-OUT WORLD IS STILL HELD OUT, reported apart and never pooled --
@@ -217,7 +230,12 @@ module Eval::Realization
   # trust ordering the rest of the repo prints in: what the records prove first.
   def self.checks = Eval::Realization::Scorer::CHECKS.keys
 
-  def self.corpus = Corpus.load
+  def self.corpus(name = "main")
+    path = CORPORA.fetch(name.to_s) do
+      raise ArgumentError, "there is no realization corpus called #{name.inspect}. There is: #{CORPORA.keys.join(", ")}"
+    end
+    Corpus.load(path)
+  end
 
   # A FINGERPRINT OF THE CASES A RUN MEASURED, stored on the set. Two sets are
   # only comparable if they built the same rooms out of the same worlds, and a
