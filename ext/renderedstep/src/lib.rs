@@ -524,7 +524,9 @@ fn lay_out_rooms(database: String, story: i64, dry_run: bool) -> Result<String, 
 /// (`Engine::lay_out_towns`), or with `dry_run` only said. Each town as its
 /// id, name, streets, lots, and each way in and anchored building with the
 /// street it now arrives on or fronts, null where no street had a doorway
-/// for it. Asks no model.
+/// for it; and `moved`, the rooms of a building laid out before its town's
+/// plan whose box moved when it was turned to its plot's frontage. Asks no
+/// model.
 fn lay_out_towns(database: String, story: i64, dry_run: bool) -> Result<String, RubyError> {
     let answer = without_gvl(|| {
         let mut engine = match Engine::open(Path::new(&database)) {
@@ -545,6 +547,7 @@ fn lay_out_towns(database: String, story: i64, dry_run: bool) -> Result<String, 
                 "ways_in": landed(&town.ways_in),
                 "anchors": landed(&town.anchors),
                 "lots": town.lots,
+                "moved": town.moved,
             })).collect::<Vec<_>>() }),
             Err(error) => failed(&error),
         }

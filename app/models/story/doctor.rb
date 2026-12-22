@@ -3343,12 +3343,66 @@ class Story::Doctor
   #                                   front more ways in and buildings than
   #                                   any layout of it can (`Town.most_frontages`)
   #   street_past_four_doorways       a street or square of a town leads more
-  #                                   ways out than the engine ever lays one
+  #                                   ways out than the engine ever lays one:
+  #                                   four, or a stretch of a planned town
+  #                                   `Town::DESIGNED_MAX_EXITS`
+  #
+  # AND A PLANNED TOWN (`Town#planned?`) HELD TO ITS PLAN, by the checks a
+  # file's plan is refused for (`Town::Plan`) and three that need the world:
+  #
+  #   strip_outside_the_town          a strip is outside the town's footprint
+  #   plot_on_no_strip                a plot fronts a strip the plan lacks
+  #   plot_outside_the_town           a plot is outside the town's footprint
+  #   plot_off_its_street             a plot does not share its frontage
+  #                                   wall with the strip it fronts
+  #   door_off_the_shared_edge        a plot's door cell is not on that edge
+  #   plots_overlap                   two plots overlap
+  #   town_count_off_its_plan         the town row's streets or square
+  #                                   disagree with the plan's strips
+  #   building_off_its_plot           a building's footprint is not its plot's
+  #   building_with_no_plot           a building the planned town stands on
+  #                                   its streets has no plot, so the engine
+  #                                   draws it a street and rolls its side
   def towns
     Town.where(location: story.locations).includes(:location).order(:id).flat_map do |town|
       place = town.location
-      town.laid_out? ? laid_out_town(town, place) : unlaid_town(town, place)
+      (town.laid_out? ? laid_out_town(town, place) : unlaid_town(town, place)) +
+        (town.planned? ? planned_town(town, place) : [])
     end
+  end
+
+  def planned_town(town, place)
+    plan = Town::Plan.of(town)
+    findings = (plan.problems + plan.count_problems(town)).map do |problem|
+      finding(problem.code, :warning, problem.message, :manual, subject: place)
+    end
+    town.plots.includes(:building).each do |plot|
+      building = plot.building
+      next if building.nil? || building.width.nil? || [ building.width, building.depth ] == [ plot.width, plot.depth ]
+
+      findings << finding(:building_off_its_plot, :warning,
+                          "#{building.name} is #{building.width}x#{building.depth} paces and its plot in #{place.name} " \
+                          "is #{plot.width}x#{plot.depth}; a building stands on its plot, so the two agree",
+                          :manual, subject: building)
+    end
+    plotted = town.plots.filter_map(&:building_id)
+    (town_buildings(town, place).reject { |building| plotted.include?(building.id) }).each do |building|
+      findings << finding(:building_with_no_plot, :warning,
+                          "#{building.name} is a building of #{place.name}, a planned town, and has no plot -- the " \
+                          "engine draws it a street with a doorway to spare and rolls the side it fronts it on",
+                          :manual, subject: building)
+    end
+    findings
+  end
+
+  # EVERY BUILDING A TOWN STANDS ON ITS STREETS: before it is laid out, the
+  # buildings a doorway joins the town place to and its own buildings; after,
+  # every building a doorway joins one of its streets to.
+  def town_buildings(town, place)
+    rooms = town.laid_out? ? town.streets_laid_out.to_a : [ place ]
+    joined = rooms.flat_map { |room| town_neighbours(room) }.filter_map { |neighbour| Town.building_of(neighbour) }
+    own = place.child_locations.order(:id).select { |child| Town.building?(child) }
+    (joined + own).uniq.sort_by(&:id)
   end
 
   def laid_out_town(town, place)
@@ -3363,7 +3417,7 @@ class Story::Doctor
                           :manual, subject: place)
     end
 
-    cap = Location::ExitsSchema::MAX_EXITS
+    cap = town.door_cap
     town.streets_laid_out.each do |street|
       count = LocationConnection.from_location(street).count
       next if count <= cap
@@ -3381,6 +3435,8 @@ class Story::Doctor
   # and every building of the town no such doorway already stands on a
   # street.
   def unlaid_town(town, place)
+    return [] if town.planned? # its plan says where each stands, and the doctor reads the plan
+
     neighbours = town_neighbours(place)
     fronted = neighbours.filter_map { |neighbour| Town.building_of(neighbour) }
     buildings = place.child_locations.order(:id).select { |child| Town.building?(child) } - fronted

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_151334) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_053632) do
   create_table "artworks", force: :cascade do |t|
     t.string "subject_type", null: false
     t.integer "subject_id", null: false
@@ -689,6 +689,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_151334) do
     t.index ["token"], name: "index_playthroughs_on_token", unique: true
   end
 
+  create_table "plots", force: :cascade do |t|
+    t.integer "town_id", null: false
+    t.integer "position", null: false
+    t.integer "strip", null: false
+    t.string "side", null: false
+    t.integer "x", null: false
+    t.integer "y", null: false
+    t.integer "width", null: false
+    t.integer "depth", null: false
+    t.integer "door_x", null: false
+    t.integer "door_y", null: false
+    t.string "kind"
+    t.integer "building_id"
+    t.integer "street_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["building_id"], name: "index_plots_on_building_id", unique: true
+    t.index ["street_id"], name: "index_plots_on_street_id"
+    t.index ["town_id", "position"], name: "index_plots_on_town_id_and_position", unique: true
+  end
+
   create_table "quest_outcomes", force: :cascade do |t|
     t.integer "quest_id", null: false
     t.string "name", null: false
@@ -947,6 +968,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_151334) do
     t.index ["playthrough_id"], name: "index_system_one_receipts_on_playthrough_id"
   end
 
+  create_table "town_strips", force: :cascade do |t|
+    t.integer "town_id", null: false
+    t.integer "position", null: false
+    t.string "kind", null: false
+    t.integer "x", null: false
+    t.integer "y", null: false
+    t.integer "width", null: false
+    t.integer "depth", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["town_id", "position"], name: "index_town_strips_on_town_id_and_position", unique: true
+  end
+
   create_table "towns", force: :cascade do |t|
     t.integer "location_id", null: false
     t.integer "streets", null: false
@@ -1086,6 +1120,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_151334) do
   add_foreign_key "playthroughs", "players"
   add_foreign_key "playthroughs", "scenes", column: "current_scene_id"
   add_foreign_key "playthroughs", "stories"
+  add_foreign_key "plots", "locations", column: "building_id", on_delete: :nullify
+  add_foreign_key "plots", "locations", column: "street_id", on_delete: :nullify
+  add_foreign_key "plots", "towns", on_delete: :cascade
   add_foreign_key "quest_outcomes", "quests"
   add_foreign_key "quest_steps", "quests"
   add_foreign_key "quests", "quests", column: "parent_quest_id"
@@ -1098,6 +1135,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_151334) do
   add_foreign_key "stories", "universes"
   add_foreign_key "system_one_receipts", "players"
   add_foreign_key "system_one_receipts", "playthroughs"
+  add_foreign_key "town_strips", "towns", on_delete: :cascade
   add_foreign_key "towns", "locations", on_delete: :cascade
   add_foreign_key "world_events", "stories"
   add_foreign_key "world_events", "world_mechanics"

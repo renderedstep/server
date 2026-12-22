@@ -11,6 +11,18 @@
 # work is too: `Playthrough::RustEngine.lay_out_towns`, one transaction per
 # story, no model call.
 #
+# A PLANNED TOWN (`Town#planned?`) is laid out from its plan by the same
+# call: its strips cut into stretches, each building stood on its plot's
+# stretch, and each plot written back with its stretch and its lot. A
+# building of it laid out before the plan was loaded is turned to its
+# plot's frontage, which moves its rooms' boxes in its own plane; the
+# engine answers which rooms moved, and each thing and person the world
+# placed in one is placed again from the same seed
+# (`Location::Placement.in_the_world`), so nothing is left outside its room.
+# A game's own copy is placed again only when its spot fell outside the
+# moved box: where a game set a thing down is that game's, and is kept when
+# it can be.
+#
 # BEFORE THE ROOM LAYOUTS, because a town is the one room standing on its own
 # that `Update::Steps::LayOutRooms` must not give a box: once its streets are
 # laid out it is a place, and nothing is left for that step to read wrongly.
@@ -18,17 +30,45 @@
 # IDEMPOTENT: a town laid out has streets, so a second run finds nothing.
 class Update::Steps::LayOutTowns < Update::Step
   def self.key = :lay_out_towns
-  def self.reason = "lay out every town's streets, square and lots before any of it is written"
+  def self.reason = "lay out every town's streets, square and lots, or its designed plan, before any of it is written"
 
   def call
     lines = stories.filter_map do |story|
       towns = Playthrough::RustEngine.lay_out_towns(story, dry_run: dry_run?)
       next if towns.empty?
 
+      moved = towns.flat_map { |town| town.fetch("moved", []) }
+      replaced = dry_run? ? 0 : place_again(moved)
       "#{story.title}: #{dry_run? ? "would lay out" : "laid out"} " \
-        "#{towns.map { |town| "#{town.fetch("name")} (#{town.fetch("streets").size} streets, #{town.fetch("lots").size} lots)" }.join(", ")}"
+        "#{towns.map { |town| "#{town.fetch("name")} (#{town.fetch("streets").size} streets, #{town.fetch("lots").size} lots)" }.join(", ")}" \
+        "#{"; #{moved.size} room(s) turned to their frontage, #{replaced} spot(s) placed again" if moved.any?}"
     end
 
     report(changed: lines.any?, lines: lines)
+  end
+
+  private
+
+  # Every placed thing and person in the rooms that moved, placed again; how
+  # many.
+  def place_again(room_ids)
+    Location.where(id: room_ids).order(:id).sum do |room|
+      [ Item.where(location: room), Character.where(location: room) ].sum do |scope|
+        scope.where.not(x: nil).where.not(y: nil).order(:id).count do |record|
+          spot = record.respond_to?(:playthrough_id) && record.playthrough_id ? kept_or_world(room, record) : Location::Placement.in_the_world(room, record)
+          next false if spot == { x: record.x, y: record.y }
+
+          record.update_columns(spot)
+          true
+        end
+      end
+    end
+  end
+
+  # A game's copy keeps its spot while the room still holds it.
+  def kept_or_world(room, record)
+    return { x: record.x, y: record.y } if room.box.contains?(Location::Spot.new(x: record.x, y: record.y))
+
+    Location::Placement.in_the_world(room, record)
   end
 end

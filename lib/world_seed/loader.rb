@@ -502,8 +502,40 @@ class WorldSeed::Loader
         next
       end
 
-      (location.town || location.build_town).update!(streets: town["streets"], square: town["square"] == true)
+      row = location.town || location.build_town
+      row.update!(streets: town_streets(town), square: town_square(town))
+      load_plan!(row, town["plan"], locations)
     end
+  end
+
+  # A TOWN'S DESIGNED PLAN, rewritten whole from the file -- until the town is
+  # laid out. Then its strips are its streets and its plots carry the stretch
+  # each fronts and the lot dealt onto it, which the engine wrote once, so a
+  # re-seed leaves the plan as it was laid out (VISION principle 7), as it
+  # leaves the streets; `rake game:doctor` reads the rows against each other.
+  # A town the file gives no plan has none. A laid-out town with no plan rows
+  # yet -- a fresh load of an export, whose streets the file carries -- is
+  # given the file's, so the export loads back as the plan it was.
+  def load_plan!(town, plan, locations)
+    return if town.laid_out? && town.strips.exists?
+
+    town.plots.delete_all
+    town.strips.delete_all
+    return if plan.nil?
+
+    by_key = locations.transform_keys { |name| WorldSeed.natural_key(name) }
+    rectangle = ->(row) { row.slice("x", "y", "width", "depth") }
+    plan["strips"].each_with_index do |strip, index|
+      town.strips.create!(rectangle.call(strip).merge(position: index, kind: strip["kind"]))
+    end
+    Array(plan["plots"]).each_with_index do |plot, index|
+      building = plot["building"].presence&.then { |name| by_key.fetch(WorldSeed.natural_key(name)) }
+      town.plots.create!(rectangle.call(plot).merge(position: index, strip: plot["strip"], side: plot["side"],
+                                                    door_x: plot.dig("door", 0), door_y: plot.dig("door", 1),
+                                                    kind: plot["kind"], building: building))
+    end
+    town.strips.reset
+    town.plots.reset
   end
 
   # A ROOM THE FILE LEAVES STANDING ON ITS OWN IS LAID OUT BY THE RULE A
@@ -1821,7 +1853,11 @@ class WorldSeed::Loader
   # (a footprint, which the engine stands on a street) or one of its streets
   # (a box, as an exported laid-out town carries); anything else the engine
   # would never stand anywhere, and is refused.
-  TOWN_KEYS = %w[streets square].freeze
+  #
+  # A DESIGNED PLAN (`plan:`) is the town's strips and plots, in its own
+  # plane (`Town::Plan`, `#validate_plan!`). With one, `streets` and
+  # `square` may be left out, and are the plan's; given, they must agree.
+  TOWN_KEYS = %w[streets square plan].freeze
 
   def validate_towns!
     towns = location_documents.select { |attributes| attributes.key?("town") }
@@ -1834,13 +1870,25 @@ class WorldSeed::Loader
       unknown = town.keys - TOWN_KEYS
       raise InvalidWorld, "#{where}: location #{name}'s `town:` has #{unknown.join(", ")}; there is: #{TOWN_KEYS.join(", ")}" if unknown.any?
 
-      streets = town["streets"]
+      validate_plan!(attributes) if town.key?("plan")
+      streets = town_streets(town)
       unless streets.is_a?(Integer) && streets.between?(0, Town::MOST_STREETS)
         raise InvalidWorld, "#{where}: location #{name} has `town: streets: #{streets.inspect}`; a town is a whole number " \
                             "of streets from 0 to #{Town::MOST_STREETS}"
       end
       unless [ nil, true, false ].include?(town["square"])
         raise InvalidWorld, "#{where}: location #{name} has `town: square: #{town["square"].inspect}`; it is true or false"
+      end
+      if town.key?("plan")
+        plan = plan_of(attributes)
+        if town["streets"] && town["streets"] != plan.streets
+          raise InvalidWorld, "#{where}: location #{name} has `town: streets: #{town["streets"]}` and a plan of " \
+                              "#{plan.streets} street(s); a planned town's count is its plan's, so leave it out or match it"
+        end
+        if town.key?("square") && (town["square"] == true) != plan.square?
+          raise InvalidWorld, "#{where}: location #{name} has `town: square: #{town["square"]}` and a plan whose first " \
+                              "strip #{plan.square? ? "is" : "is not"} a square; leave it out or match it"
+        end
       end
 
       raise InvalidWorld, "#{where}: location #{name} is a town and a floor; a place is laid out as one or the other" if attributes.key?("floor")
@@ -1866,6 +1914,130 @@ class WorldSeed::Loader
                           "is a town, and no footprint; a location in a town is a building of it (width and depth), " \
                           "which the engine stands on a street, or one of its streets (a box)"
     end
+  end
+
+  # A TOWN'S STREET COUNT: the file's, or a planned town's plan's.
+  def town_streets(town)
+    return town["streets"] if town.key?("streets") || !town.key?("plan")
+
+    Array(town.dig("plan", "strips")).count { |strip| strip.is_a?(Hash) && strip["kind"] != Town::SQUARE }
+  end
+
+  # WHETHER A TOWN HAS A SQUARE: the file's, or a planned town's plan's.
+  def town_square(town)
+    return town["square"] == true if town.key?("square") || !town.key?("plan")
+
+    Array(town.dig("plan", "strips")).first.then { |strip| strip.is_a?(Hash) && strip["kind"] == Town::SQUARE }
+  end
+
+  PLAN_KEYS = %w[strips plots].freeze
+  STRIP_KEYS = %w[kind x y width depth].freeze
+  PLOT_KEYS = %w[strip side x y width depth door building kind].freeze
+
+  # A TOWN'S PLAN BLOCK THE ENGINE COULD NOT LAY OUT AS THE FILE SAYS: the
+  # shape of every strip and plot, each plot's building a building of this
+  # town the file declares, and then every check `Town::Plan` holds a stored
+  # plan to -- the same rule, asked before a row exists.
+  def validate_plan!(attributes)
+    name = attributes.fetch("name").inspect
+    plan = attributes.dig("town", "plan")
+    unless plan.is_a?(Hash) && (plan.keys - PLAN_KEYS).empty? && plan["strips"].is_a?(Array) && plan["strips"].any?
+      raise InvalidWorld, "#{where}: location #{name}'s `town: plan:` must be a map of #{PLAN_KEYS.join(" and ")}, " \
+                          "with at least one strip, got #{plan.inspect}"
+    end
+    unless plan["plots"].nil? || plan["plots"].is_a?(Array)
+      raise InvalidWorld, "#{where}: location #{name}'s `town: plan: plots:` must be a list, got #{plan["plots"].inspect}"
+    end
+
+    plan["strips"].each_with_index { |strip, index| validate_strip!(name, strip, index) }
+    Array(plan["plots"]).each_with_index { |plot, index| validate_plot!(attributes, plot, index) }
+    problem = plan_of(attributes).problems.first
+    raise InvalidWorld, "#{where}: #{problem.message}" if problem
+  end
+
+  def validate_strip!(name, strip, index)
+    where_strip = "location #{name}'s `town: plan:` strip #{index}"
+    raise InvalidWorld, "#{where}: #{where_strip} must be a map of #{STRIP_KEYS.join(", ")}" unless strip.is_a?(Hash)
+
+    unknown = strip.keys - STRIP_KEYS
+    raise InvalidWorld, "#{where}: #{where_strip} has #{unknown.join(", ")}; there is: #{STRIP_KEYS.join(", ")}" if unknown.any?
+    unless Location::Kind::KINDS.include?(strip["kind"])
+      raise InvalidWorld, "#{where}: #{where_strip} has `kind: #{strip["kind"].inspect}`; a strip is a kind of " \
+                          "location/kind.yml (#{Town::STREET}, #{Town::SQUARE}, ...)"
+    end
+    validate_rectangle!(where_strip, strip)
+  end
+
+  def validate_plot!(attributes, plot, index)
+    name = attributes.fetch("name").inspect
+    where_plot = "location #{name}'s `town: plan:` plot #{index}"
+    raise InvalidWorld, "#{where}: #{where_plot} must be a map of #{PLOT_KEYS.join(", ")}" unless plot.is_a?(Hash)
+
+    unknown = plot.keys - PLOT_KEYS
+    raise InvalidWorld, "#{where}: #{where_plot} has #{unknown.join(", ")}; there is: #{PLOT_KEYS.join(", ")}" if unknown.any?
+    unless plot["strip"].is_a?(Integer)
+      raise InvalidWorld, "#{where}: #{where_plot} has `strip: #{plot["strip"].inspect}`; it is the index of a strip of the plan"
+    end
+    unless Location::Box::WALLS.include?(plot["side"])
+      raise InvalidWorld, "#{where}: #{where_plot} has `side: #{plot["side"].inspect}`; it is one of " \
+                          "#{Location::Box::WALLS.join(", ")}, the side of its strip it stands on"
+    end
+    validate_rectangle!(where_plot, plot)
+    door = plot["door"]
+    unless door.is_a?(Array) && door.size == 2 && door.all?(Integer)
+      raise InvalidWorld, "#{where}: #{where_plot} has `door: #{door.inspect}`; it is [x, y], the cell its door opens from"
+    end
+    unless plot["kind"].nil? || Location::Kind::BUILDINGS.include?(plot["kind"])
+      raise InvalidWorld, "#{where}: #{where_plot} has `kind: #{plot["kind"].inspect}`; a plot's kind is a building " \
+                          "of location/kind.yml (#{Location::Kind::BUILDINGS.first(3).join(", ")}, ...)"
+    end
+    building = plot["building"]
+    return if building.nil? || plan_building?(attributes, building)
+
+    raise InvalidWorld, "#{where}: #{where_plot} has `building: #{building.inspect}`, which is not a building of " \
+                        "#{name} this file declares (a footprint whose `parent` is the town, or that a connection joins to it)"
+  end
+
+  def validate_rectangle!(label, rectangle)
+    whole = rectangle.values_at("x", "y").all?(Integer) && rectangle.values_at("width", "depth").all? { |side| side.is_a?(Integer) && side.positive? }
+    return if whole
+
+    raise InvalidWorld, "#{where}: #{label} needs whole-pace x and y and a positive width and depth, got " \
+                        "#{rectangle.slice("x", "y", "width", "depth").inspect}"
+  end
+
+  # WHETHER `building` NAMES A BUILDING OF THE TOWN `attributes`: a location
+  # of this file with a footprint that is the town's (`parent`) or that a
+  # connection joins to it -- the buildings the engine stands on its streets.
+  def plan_building?(attributes, building)
+    town = WorldSeed.natural_key(attributes.fetch("name"))
+    key = WorldSeed.natural_key(building)
+    document = location_documents.find { |candidate| WorldSeed.natural_key(candidate.fetch("name")) == key }
+    return false if document.nil? || Location::Box.shape(document) != :footprint
+    return true if document["parent"].present? && WorldSeed.natural_key(document["parent"]) == town
+
+    connection_documents.any? do |connection|
+      next false unless connection.is_a?(Hash)
+
+      ends = Array(connection["between"]).map { |end_name| WorldSeed.natural_key(end_name.to_s) }
+      ends.include?(town) && ends.include?(key)
+    end
+  end
+
+  # A FILE'S PLAN AS UNSAVED ROWS, for `Town::Plan` to hold to the rules a
+  # stored plan is held to.
+  def plan_of(attributes)
+    plan = attributes.dig("town", "plan")
+    town = Town.new
+    rectangle = ->(row) { row.slice("x", "y", "width", "depth") }
+    plan["strips"].each_with_index { |strip, index| town.strips.build(rectangle.call(strip).merge(position: index, kind: strip["kind"])) }
+    Array(plan["plots"]).each_with_index do |plot, index|
+      town.plots.build(rectangle.call(plot).merge(position: index, strip: plot["strip"], side: plot["side"],
+                                                  door_x: plot.dig("door", 0), door_y: plot.dig("door", 1),
+                                                  kind: plot["kind"]))
+    end
+    footprint = [ attributes["width"], attributes["depth"] ] if attributes["width"] && attributes["depth"]
+    Town::Plan.new(name: attributes.fetch("name"), strips: town.strips.to_a, plots: town.plots.to_a, footprint: footprint)
   end
 
   # WHETHER `attributes` IS A BUILDING OF A TOWN THIS FILE DECLARES: a footprint

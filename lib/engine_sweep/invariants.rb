@@ -17,7 +17,9 @@
 #                        The Supply Closet a second way out, after the closet's
 #                        own prose had said it had none.
 #   exit_cap             no room leads more ways out than
-#                        `Location::ExitsSchema::MAX_EXITS`. `Make the exit cap
+#                        `Location::ExitsSchema::MAX_EXITS`, or a stretch of a
+#                        planned town `Town::DESIGNED_MAX_EXITS`
+#                        (`Town.door_cap_of`). `Make the exit cap
 #                        a cap on the room, not on one answer` (9c55969) was a
 #                        room that came back with five.
 #   items_accounted      every item is in one place -- held by somebody or lying
@@ -358,11 +360,11 @@ class EngineSweep::Invariants
   end
 
   def exit_cap
-    over = story.locations.includes(:connected_locations).select { |room| room.exits.size > Location::ExitsSchema::MAX_EXITS }
+    over = story.locations.includes(:connected_locations).select { |room| room.exits.size > Town.door_cap_of(room) }
     return nil if over.empty?
 
     broken("exit_cap",
-           over.map { |room| "#{room.name} leads #{room.exits.size} ways out, and the cap is #{Location::ExitsSchema::MAX_EXITS}" }.join("; "))
+           over.map { |room| "#{room.name} leads #{room.exits.size} ways out, and the cap is #{Town.door_cap_of(room)}" }.join("; "))
   end
 
   # An item is reachable through the person holding it, the room it is lying in
