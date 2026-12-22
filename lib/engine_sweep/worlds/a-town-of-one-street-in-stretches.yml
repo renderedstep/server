@@ -1,0 +1,91 @@
+# A town whose designer cut one street into named stretches, and gave each
+# the street it is a stretch of.
+#
+# Wickham is a stub with a `town: plan:` block of three strips, every one
+# named (`TownStrip#name`):
+#
+#   the green                a square at the west end, with a shop plot on
+#                            its south side
+#   Mill Lane, by the green  the west half of Mill Lane, 40 paces, with two
+#                            house plots on its north side
+#   Mill Lane, by the ford   the east half, 40 paces, with a house plot on its
+#                            north side and a workshop plot on its south
+#
+# Both stretches carry `street: Mill Lane` (`TownStrip#street`), so their
+# lots are named on Mill Lane and counted along the whole street in the
+# order the plan lists its plots: the first and second houses on the west
+# stretch, the third on the east. The green has no street and is its own;
+# its one shop is "the shop on the green". Nothing of the town is written:
+# the engine lays it out on the turn the player first walks in
+# (`a-lot-is-named-on-its-street.yml`).
+#
+# Every number is paces in the town's own plane, x east and y south.
+format: 2
+universe:
+  physics: Ordinary physics.
+  technology: Lanterns, iron keys and hand tools.
+  weapons: Short blades and cudgels.
+  geographies: A village on a river, with a ford and a mill lane.
+  civilizations: Millers, carters and their neighbours.
+  history: The lane was laid down to the ford before the village had a name.
+  economics: Coin and barter.
+  politics: A reeve keeps the peace.
+  religion: Nobody here keeps a shrine.
+  races:
+  - name: Townsfolk
+    description: Ordinary people of the village.
+story:
+  title: A Town of One Street in Stretches
+  genre: town adventure
+  start_time: '2026-12-22T08:00:00Z'
+  preface: Wickham is a green and one long lane down to the ford.
+  summary: Ada walks into Wickham.
+opening_scene:
+  location: The Ford Road
+  characters: [Ada]
+  description: You stand on the ford road with the green of Wickham ahead.
+  summary: Ada arrives on the ford road.
+characters:
+- fullname: Ada
+  nickname: Ada
+  race: Townsfolk
+  age: 31
+  sex: female
+  is_protagonist: true
+  is_companion: false
+  backstory: She carries letters between the river villages.
+  personality: Brisk and curious.
+  appearance: A satchel and boots dark with river water.
+  likes: A dry bridge.
+  dislikes: Wrong directions.
+  fears: The river in spate.
+  stats: {level: 3, hit_die: 8, strength: 11, dexterity: 13, will: 12}
+locations:
+- name: The Ford Road
+  detail_level: realized
+  opening: true
+  population: nobody
+  description: A rutted road running east onto the green of Wickham.
+  teaser: The road into Wickham.
+  lore: The carts come up it from the ford.
+- name: Wickham
+  detail_level: stub
+  teaser: A green and one long lane down to the ford.
+  width: 100
+  depth: 28
+  town:
+    plan:
+      strips:
+      - {kind: square, x: 0, y: 0, width: 20, depth: 20, name: the green}
+      - {kind: street, x: 20, y: 7, width: 40, depth: 6, name: 'Mill Lane, by the green', street: Mill Lane}
+      - {kind: street, x: 60, y: 7, width: 40, depth: 6, name: 'Mill Lane, by the ford', street: Mill Lane}
+      plots:
+      - {strip: 0, side: south, x: 4, y: 20, width: 8, depth: 8, door: [7, 20], kind: shop}
+      - {strip: 1, side: north, x: 26, y: 0, width: 8, depth: 7, door: [29, 6], kind: house}
+      - {strip: 1, side: north, x: 44, y: 0, width: 8, depth: 7, door: [47, 6], kind: house}
+      - {strip: 2, side: north, x: 70, y: 0, width: 8, depth: 7, door: [73, 6], kind: house}
+      - {strip: 2, side: south, x: 80, y: 13, width: 8, depth: 7, door: [83, 13], kind: workshop}
+connections:
+- between: [The Ford Road, Wickham]
+  distance: adjacent
+  travel_method: walking

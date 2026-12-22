@@ -882,6 +882,32 @@ class WorldSeed::LoaderTest < ActiveSupport::TestCase
     assert_nil Story.find_by(title: "A Town of Named Strips")
   end
 
+  # A STRIP'S STREET: written on its row, shared by the strips that are
+  # stretches of it, and words a lot's name can end in.
+  test "loads a strip's street, shared by the stretches of one street" do
+    story = WorldSeed::Loader.new(street_world).load!
+    town = story.locations.find_by!(name: "Wickham").town
+
+    assert_equal [ nil, "Mill Lane", "Mill Lane" ], town.strips.map(&:street)
+  end
+
+  test "rejects a street a lot's name could not end in" do
+    {
+      "  " => /strip 1 has `street: "  "`/,
+      "Mill Lane, west" => /strip 1 has `street: "Mill Lane, west"`.*no comma/,
+      "Wickham Lane" => /strip 1 has `street: "Wickham Lane"`.*does not hold "Wickham"/,
+      "x" * (Location::RoomName::LIMIT - 20) => /strip 1 has `street: "x+"`/,
+      7 => /strip 1 has `street: 7`/
+    }.each do |street, message|
+      world = street_world
+      world["locations"].find { |row| row["name"] == "Wickham" }["town"]["plan"]["strips"][1]["street"] = street
+
+      error = assert_raises(WorldSeed::Loader::InvalidWorld) { WorldSeed::Loader.new(world).load! }
+      assert_match message, error.message
+    end
+    assert_nil Story.find_by(title: "A Town of One Street in Stretches")
+  end
+
   test "a planned town's count is its plan's: one given must agree" do
     world = planned_world
     world["locations"].find { |row| row["name"] == "Ashby" }["town"]["streets"] = 4
@@ -2563,6 +2589,7 @@ class WorldSeed::LoaderTest < ActiveSupport::TestCase
   def stocked_world = WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-stocked-floor.yml").read)
   def town_world = WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-town-of-three-streets.yml").read)
   def planned_world = WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-planned-town.yml").read)
+  def street_world = WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-town-of-one-street-in-stretches.yml").read)
   def named_world = WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-town-of-named-strips.yml").read)
 
   # Built fresh on every call so a test can edit it without touching another's.

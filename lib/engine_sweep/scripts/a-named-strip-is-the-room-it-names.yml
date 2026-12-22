@@ -10,7 +10,8 @@
 #
 # WHAT THIS WALK PINS: the arrival on the square under its plan's name, with
 # no naming line in its prompt (a named room is not a placeholder, so no
-# model names it); the row as one room, told its two lots on the north side;
+# model names it); the row as one room, told its two lots on the north side,
+# which are named on the row it fronts (`a-lot-is-named-on-its-street.yml`);
 # the mill yard walked into from the square with no model call, as the
 # realized room it was, Hobb standing in it; the town place no longer one of
 # the yard's ways out; and the mill on its plot fronting the yard. The
@@ -80,8 +81,8 @@ steps:
     location: the long row (realized)
     exits:
     - the market square (realized)
-    - the first house (stub)
-    - the second house (stub)
+    - the first house on the long row (stub)
+    - the second house on the long row (stub)
     elapsed_minutes: 1
     changed: true
     refused: false

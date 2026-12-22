@@ -1,0 +1,112 @@
+# A LOT ON A NAMED STRIP IS NAMED ON ITS STREET, COUNTED ALONG THE WHOLE STREET.
+#
+# Wickham is a stub whose plan cuts Mill Lane into two named stretches, each
+# carrying `street: Mill Lane`, beside a named green
+# (`a-town-of-one-street-in-stretches.yml`). Walking in lays it out with no
+# model, and every lot is named by the engine on the street it fronts.
+#
+# WHAT THIS WALK PINS: the green's one shop is "the shop on the green" (a
+# named strip with no street is its own); the west stretch's two houses are
+# the first and second on Mill Lane, and the east stretch's house is the
+# third -- the count runs along the street, not stretch by stretch, so no two
+# lots of Mill Lane share a name -- and its one workshop is "the workshop on
+# Mill Lane". Every prompt still tells a lot by its kind and the side it
+# fronts ("a house, which fronts it on the north side"), never by the name
+# the engine dealt it. A lot of a strip with neither a name nor a street, and
+# every lot of a town laid out from its count, keeps the town's count
+# (`a-planned-town-laid-out-from-its-plan.yml`, `a-town-laid-out-from-its-count.yml`).
+story: A Town of One Street in Stretches
+why: a lot on a named strip is named on the street the strip is a stretch of, counted along the whole street, and prompts still tell it by its kind
+steps:
+- id: onto-the-green
+  type: "/move Wickham"
+  why: the town is laid out from its plan; the green's one shop is named on the green, and its prompt tells it as a shop
+  browser:
+    token: onto-the-green
+    realizes: Wickham
+    replies:
+    - purpose: location
+      prompt_includes:
+      - 'teaser: A square in Wickham, 20 by 20 paces.'
+      - a shop, which fronts it on the south side
+      prompt_excludes:
+      - NAME THIS
+      - the shop on the green
+      content:
+        description: A trodden green with a pump at its middle and the lane running east.
+        lore: The green was common grazing before the lane was laid.
+        items: []
+        people: []
+    - purpose: arrival
+      unavailable: true
+  expect:
+    location: the green (realized)
+    exits:
+    - The Ford Road (realized)
+    - Mill Lane, by the green (stub)
+    - the shop on the green (stub)
+    elapsed_minutes: 1
+    changed: true
+    refused: false
+- id: down-the-lane
+  type: "/move Mill Lane, by the green"
+  why: the west stretch's two houses are the first and second on Mill Lane, and its prompt tells them by their kind
+  browser:
+    token: down-the-lane
+    realizes: Mill Lane, by the green
+    replies:
+    - purpose: location
+      prompt_includes:
+      - 'teaser: A street in Wickham, 40 by 6 paces.'
+      - a house, which fronts it on the north side; a house, which fronts it on the north side
+      prompt_excludes:
+      - NAME THIS
+      - house on Mill Lane
+      content:
+        description: A lane of whitewashed cottages running east from the green.
+        lore: The cottages were built for the mill's hands.
+        items: []
+        people: []
+    - purpose: arrival
+      unavailable: true
+  expect:
+    location: Mill Lane, by the green (realized)
+    exits:
+    - the green (realized)
+    - Mill Lane, by the ford (stub)
+    - the first house on Mill Lane (stub)
+    - the second house on Mill Lane (stub)
+    elapsed_minutes: 1
+    changed: true
+    refused: false
+- id: on-to-the-ford
+  type: "/move Mill Lane, by the ford"
+  why: the east stretch's house is the third on Mill Lane, counted on from the west stretch, and its one workshop is the workshop on Mill Lane
+  browser:
+    token: on-to-the-ford
+    realizes: Mill Lane, by the ford
+    replies:
+    - purpose: location
+      prompt_includes:
+      - 'teaser: A street in Wickham, 40 by 6 paces.'
+      - a house, which fronts it on the north side
+      - a workshop, which fronts it on the south side
+      prompt_excludes:
+      - NAME THIS
+      - on Mill Lane
+      content:
+        description: The lane runs on down to the ford between a cottage and a cooper's shed.
+        lore: The ford is shallow enough for a cart in summer.
+        items: []
+        people: []
+    - purpose: arrival
+      unavailable: true
+  expect:
+    location: Mill Lane, by the ford (realized)
+    exits:
+    - Mill Lane, by the green (realized)
+    - the third house on Mill Lane (stub)
+    - the workshop on Mill Lane (stub)
+    elapsed_minutes: 1
+    changed: true
+    refused: false
