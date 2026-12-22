@@ -426,6 +426,19 @@ class Story::Map
                        .sort_by { |plan| plan.place.id }
   end
 
+  # A PLANNED TOWN'S PLANE IS DRAWN AS A TOWN (`Story::Map::TownPlan`), and
+  # every other measured plan as a building's floor plan. The two lists
+  # partition `measured_plans`.
+  def town_plans
+    @town_plans ||= measured_plans.select { |plan| town_plane?(plan) }.map do |plan|
+      Story::Map::TownPlan.new(plan, town: plan.place.town, ways_out: ways_out_of(plan),
+                                     home_id: building_in(plan.place, story.opening_location)&.id,
+                                     here_id: building_in(plan.place, standing)&.id)
+    end
+  end
+
+  def floor_plans = measured_plans.reject { |plan| town_plane?(plan) }
+
   # A container may have measured rooms yet no position of its own (a house
   # in a town, for example). Listing it here admits that missing relationship
   # without throwing away the plan of its inside. Malformed/unreadable boxes
@@ -436,6 +449,39 @@ class Story::Map
   end
 
   private
+
+  def town_plane?(plan) = !plan.own_plane? && plan.place.is_a?(Location) && plan.place.town&.planned? || false
+
+  # THE BUILDING OF THIS TOWN THAT `location` IS, OR IS INSIDE, or nil: the
+  # child of the town a walk up its parents reaches. A street of the town is
+  # a child too, and is not a building, so it answers nil.
+  def building_in(place, location)
+    seen = []
+    while location && !seen.include?(location.id)
+      seen << location.id
+      return (location.placed? ? nil : location) if location.parent_location_id == place.id
+
+      location = locations_by_id[location.parent_location_id]
+    end
+    nil
+  end
+
+  # EVERY STAIR OUT OF A TOWN'S PLANE: from a room of the town to a place that
+  # is not a placed room of the same town, so it has no position on this
+  # plane. Marked where it leaves, linked to the far place's own entry -- its
+  # plan when it has one, or its line in the list of places with no position.
+  def ways_out_of(plan)
+    drawn = measured_plans.map { |other| other.place.id }
+    plan.storeys.select { |storey| storey.z.zero? }.flat_map(&:rooms).flat_map do |room|
+      stair_ends_from(room.node.location)
+        .reject { |far| far.parent_location_id == plan.place.id && far.placed? }
+        .map do |far|
+          Story::Map::TownPlan::WayOut.new(x: room.plan_box.x + (room.plan_box.width / 2.0), y: room.plan_box.y + (room.plan_box.depth / 2.0),
+                                           from: room.name, to: far.name,
+                                           anchor: drawn.include?(far.id) ? "plan-#{far.id}" : "place-#{far.id}")
+        end
+    end
+  end
 
   # Every place in the story, loaded once, in id order. Everything else on this
   # page is a walk over this array rather than a query, so the picture is one

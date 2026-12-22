@@ -35,8 +35,11 @@
   <% if @map.measured_plans.empty? %>
     <p class="absent">No rooms have drawable positions yet. The places and routes below are still known.</p>
   <% else %>
+    <% @map.town_plans.each do |plan| %>
+      <%= render "map/town_plan", plan: plan %>
+    <% end %>
     <div class="measured-plans">
-      <% @map.measured_plans.each do |interior| %>
+      <% @map.floor_plans.each do |interior| %>
         <%= render "map/floor_plan", interior: interior %>
       <% end %>
     </div>
@@ -74,7 +77,7 @@
     <% else %>
       <ul class="map-list unplaced">
         <% @map.unplaced_nodes.each do |node| %>
-          <li>
+          <li id="place-<%= node.location.id %>">
             <strong><%= node.name %></strong>
             <span class="tag <%= node.location.detail_level %>"><%= node.location.detail_level %></span>
             <% if node.here %><span class="tag">● You are here</span><% end %>
