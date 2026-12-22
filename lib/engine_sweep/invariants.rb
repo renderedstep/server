@@ -16,6 +16,12 @@
 #                        was exactly this: walking into The Long Hallway gave
 #                        The Supply Closet a second way out, after the closet's
 #                        own prose had said it had none.
+#   towns_drawn_by_the_engine
+#                        a town its file gave only a count, once laid out,
+#                        keeps the plan the engine drew it, its strips are its
+#                        rooms under their names, none passes its door cap,
+#                        and every doorway is one the plan gives: no model was
+#                        asked for any of its layout.
 #   exit_cap             no room leads more ways out than
 #                        `Location::ExitsSchema::MAX_EXITS`, or a stretch of a
 #                        planned town `Town::DESIGNED_MAX_EXITS`
@@ -328,7 +334,7 @@ class EngineSweep::Invariants
   def check
     [ doors_unchanged, exit_cap, items_accounted, world_items_unmoved, cast_unmoved, stat_blocks_unmoved,
       hostility_unmoved, hazards_unmoved, geometry_unmoved, positions_in_bounds, room_names_unique,
-      place_names_unique,
+      place_names_unique, towns_drawn_by_the_engine,
       desires_unmoved, volitions_moved_what_they_named, speech_moved_nothing,
       quest_unmoved, due_endings_hold, nothing_was_written ].flatten.compact
   end
@@ -877,6 +883,72 @@ class EngineSweep::Invariants
            clashing.map { |group|
              "#{group.size} locations are one place: #{group.map { |room| "##{room.id} #{room.name.inspect}" }.join(", ")}"
            }.join("; "))
+  end
+
+  # A TOWN ITS FILE GAVE ONLY A COUNT IS DRAWN BY THE ENGINE, AND NOTHING
+  # ELSE DECIDES ITS LAYOUT.
+  #
+  # Once laid out, such a town holds the plan the engine drew it
+  # (`town_generator.rs`, kept as its `town_strips` and `plots` rows, VISION
+  # principle 7), and the plan is the whole of its layout:
+  #
+  #   each room of the town with a box is one of its strips, under the
+  #   strip's name -- the engine named it, and no answer renamed it;
+  #
+  #   no strip leads more ways out than the town's door cap
+  #   (`Town#door_cap`), the doors its plots give it included;
+  #
+  #   every doorway out of a strip is one the plan gives: to a strip it
+  #   shares a wall with, to the building on a plot that fronts it, or to a
+  #   way in from outside the town. A strip given a way out by any model's
+  #   answer -- an exits call, a named neighbour -- would lead somewhere none
+  #   of those three is, so this is the statement that no model was asked
+  #   for any of its layout.
+  #
+  # A town the file gave a plan of its own is the designed reader's, held by
+  # the doctor's plan checks (`Town::Plan`); a town not laid out yet asserts
+  # nothing.
+  def towns_drawn_by_the_engine
+    drawn = Array(seed["locations"]).select { |row| row["town"].is_a?(Hash) && !row["town"].key?("plan") }.map { |row| row["name"] }
+    problems = Town.where(location: story.locations.where(name: drawn)).includes(:location).flat_map do |town|
+      next [] unless town.laid_out?
+
+      drawn_town_problems(town)
+    end
+    return nil if problems.empty?
+
+    broken("towns_drawn_by_the_engine", problems.join("; "))
+  end
+
+  def drawn_town_problems(town)
+    place = town.location
+    strips = town.strips.to_a
+    return [ "#{place.name} is laid out and keeps no plan" ] if strips.empty?
+
+    rooms = town.streets_laid_out.to_a
+    by_box = rooms.index_by { |room| room.box.to_h }
+    problems = strips.filter_map do |strip|
+      room = by_box[strip.box.to_h]
+      next "#{place.name}'s strip #{strip.position} is no room of it" if room.nil?
+      next "#{room.name} is not its strip's name, #{strip.name.inspect}" if strip.name.present? && room.name != strip.name
+
+      nil
+    end
+    problems << "#{place.name} has #{rooms.size} street(s) and its plan #{strips.size} strip(s)" if rooms.size != strips.size
+    plotted = town.plots.to_a
+    rooms.each do |room|
+      if room.exits.size > town.door_cap
+        problems << "#{room.name} leads #{room.exits.size} ways out, past #{place.name}'s cap of #{town.door_cap}"
+      end
+      room.exits.each do |to|
+        next if rooms.include?(to) && room.box.shares_a_wall?(to.box)
+        next if plotted.any? { |plot| plot.street_id == room.id && plot.building_id == Town.building_of(to)&.id }
+        next if to.parent_location_id != place.id && Town.building_of(to).nil?
+
+        problems << "#{room.name} leads to #{to.name}, which the plan gives it no way to"
+      end
+    end
+    problems
   end
 
   def nothing_was_written

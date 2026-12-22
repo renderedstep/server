@@ -1450,4 +1450,34 @@ class EngineSweepOnAScratchCopyTest < ActiveSupport::TestCase
     assert_equal 2, story.locations.where.not(parent_location_id: nil).count
     assert_empty EngineSweep::Invariants.new(story, seed: seed).check
   end
+
+  # A TOWN ITS FILE GAVE ONLY A COUNT IS LAID OUT FROM THE PLAN THE ENGINE
+  # DREW IT, AND THAT PLAN IS ALL OF ITS LAYOUT (`towns_drawn_by_the_engine`).
+  # Laid out on the engine, Thornwick holds its drawn plan and the invariant
+  # is quiet; a doorway no strip, plot or way in gives -- what an exits call
+  # answered by a model would write -- and a strip renamed are each caught.
+  test "a drawn town holds its plan, and a doorway or a name the plan did not give is caught" do
+    seed = WorldSeed.parse(File.read(EngineSweep::WORLDS.join("a-town-of-three-streets.yml")))
+    story = WorldSeed::Loader.new(seed.deep_dup).load!
+    Playthrough::RustEngine.lay_out_towns(story)
+    town = story.locations.find_by(name: "Thornwick").town
+    drawn = ->(checked) { checked.check.select { |row| row.invariant == "towns_drawn_by_the_engine" } }
+
+    assert_predicate town, :planned?, "the drawn plan is kept as the town's rows"
+    assert_equal town.streets_laid_out.count, town.strips.count
+    assert_empty drawn.call(EngineSweep::Invariants.new(story, seed: seed))
+
+    first, last = town.streets_laid_out.first, town.streets_laid_out.last
+    named = last.name
+    stray = Location.create!(story: story, name: "The Stray Shed", detail_level: "stub", kind: "warehouse",
+                             parent_location: town.location, width: 6, depth: 6)
+    [ [ first, stray ], [ stray, first ] ].each do |from, to|
+      LocationConnection.create!(location: from, connected_location: to, distance: "adjacent", travel_method: "walking")
+    end
+    last.update_columns(name: "the tanners' row")
+    caught = drawn.call(EngineSweep::Invariants.new(story, seed: seed)).sole.to_s
+
+    assert_match(/#{first.name} leads to The Stray Shed, which the plan gives it no way to/, caught)
+    assert_match(/the tanners' row is not its strip's name, #{Regexp.escape(named.inspect)}/, caught)
+  end
 end
