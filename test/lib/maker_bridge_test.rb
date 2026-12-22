@@ -285,7 +285,7 @@ class MakerBridgeTest < ActiveSupport::TestCase
       @letterbox = @root.join("letterbox").tap(&:mkpath)
       @spool = @root.join("spool").tap(&:mkpath)
       @relay = @root.join("pocket-relay")
-      @relay.write("#!/bin/sh\ncat >/dev/null\nexit 3\n")
+      @relay.write("#!/bin/sh\necho \"$*\" >> #{@root}/relay.args\ncat >/dev/null\nexit 3\n")
       @relay.chmod(0o755)
       @had = ENV.key?(Playthrough::MakerLine::Letterbox::VARIABLE)
       @previous = ENV[Playthrough::MakerLine::Letterbox::VARIABLE]
@@ -344,6 +344,20 @@ class MakerBridgeTest < ActiveSupport::TestCase
       b.tick
 
       assert_equal [ "done", "A narrow window over the stove." ], [ line.reload.reply_kind, line.reply_quote ]
+    end
+
+    test "a press is sent, answered by the worker task's press reply file, and drawn under the owner's choice" do
+      line = Playthrough::MakerLine.accept!(@game, "// a window over the stove", "t-3")
+      line.answer!(kind: "done", words: "The kitchen has a window.", quote: "A narrow window.")
+      line.press!("undo")
+      b = bridge
+      b.tick
+      assert_includes @root.join("relay.args").read, "marked-line-#{line.id}-press"
+      @letterbox.join("maker-line-#{line.id}.press.reply.json").write(JSON.generate({ "words" => "Undone: the kitchen has no window again." }))
+
+      b.tick
+
+      assert_equal "Undone: the kitchen has no window again.", line.reload.press_reply
     end
   end
 end
