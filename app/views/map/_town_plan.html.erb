@@ -1,0 +1,115 @@
+<%# A PLANNED TOWN, DRAWN AS A TOWN. Story::Map::TownPlan computes every
+    coordinate, in paces; this emits markup. Two label sets, one per width
+    (TownPlan's header); the stylesheet shows the one for the page's width.
+    Only records are drawn: strips, the rooms laid out on them, plots with
+    their door cells, and stairs out of the plane as links. %>
+<% type = Story::Map::TownPlan::TYPE %>
+<article class="town-plan" id="plan-<%= plan.interior.place.id %>">
+  <h3><%= plan.name %></h3>
+  <p class="town-sub">the town plan, from the game's records &mdash; north is up</p>
+  <div class="town-sheet">
+    <svg class="town-drawing" viewBox="0 0 <%= plan.width %> <%= plan.height %>" role="img"
+         aria-label="town plan of <%= plan.name %>" xmlns="http://www.w3.org/2000/svg">
+      <rect class="town-paper" x="0" y="0" width="<%= plan.width %>" height="<%= plan.height %>" />
+
+      <% plan.grounds.each do |ground| %>
+        <rect class="town-ground town-<%= ground.kind.parameterize %>" x="<%= ground.x %>" y="<%= ground.y %>" width="<%= ground.width %>" height="<%= ground.height %>">
+          <title><%= ground.reading %></title>
+        </rect>
+      <% end %>
+      <% plan.stretches.each do |stretch| %>
+        <rect class="town-stretch<%= " here" if stretch.here? %>" x="<%= stretch.x %>" y="<%= stretch.y %>" width="<%= stretch.width %>" height="<%= stretch.height %>">
+          <title><%= stretch.reading %></title>
+        </rect>
+      <% end %>
+      <% plan.grounds.select { |ground| ground.kind == "courtyard" }.each do |ground| %>
+        <rect class="town-wall" x="<%= ground.x %>" y="<%= ground.y %>" width="<%= ground.width %>" height="<%= ground.height %>" />
+      <% end %>
+
+      <% plan.buildings.each do |building| %>
+        <rect class="town-building<%= " named" if building.named %><%= " home" if building.home %><%= " here" if building.here %><%= " unlaid" unless building.laid_out? %>"
+              x="<%= building.x %>" y="<%= building.y %>" width="<%= building.width %>" height="<%= building.height %>">
+          <title><%= building.reading %></title>
+        </rect>
+        <rect class="town-door" x="<%= building.door_x %>" y="<%= building.door_y %>" width="1" height="1">
+          <title>door of <%= building.label %></title>
+        </rect>
+      <% end %>
+
+      <% plan.frontages.each do |frontage| %>
+        <line class="town-frontage" x1="<%= frontage.x1 / Story::Map::PACE.to_f %>" y1="<%= frontage.y1 / Story::Map::PACE.to_f %>"
+              x2="<%= frontage.x2 / Story::Map::PACE.to_f %>" y2="<%= frontage.y2 / Story::Map::PACE.to_f %>">
+          <title><%= frontage.reading %></title>
+        </line>
+      <% end %>
+
+      <% plan.ways_out.each do |way| %>
+        <a href="#<%= way.anchor %>">
+          <g class="town-stair" transform="translate(<%= way.x %> <%= way.y %>)">
+            <rect x="-3" y="-3" width="6" height="6" />
+            <line x1="-3" y1="-1.5" x2="3" y2="-1.5" /><line x1="-3" y1="0" x2="3" y2="0" /><line x1="-3" y1="1.5" x2="3" y2="1.5" />
+            <title><%= way.reading %></title>
+          </g>
+        </a>
+      <% end %>
+
+      <% stretch_here = plan.stretches.find(&:here?) %>
+      <% if stretch_here %>
+        <circle class="town-party" cx="<%= stretch_here.x + (stretch_here.width / 2.0) %>" cy="<%= stretch_here.y + (stretch_here.height / 2.0) %>" r="3">
+          <title>You are here: <%= stretch_here.room.name %></title>
+        </circle>
+      <% end %>
+
+      <% type.each_key do |width| %>
+        <g class="town-labels town-labels-<%= width %>" aria-hidden="true">
+          <% plan.labels(width).each do |label| %>
+            <% if label.leader %>
+              <line class="town-leader" x1="<%= label.leader[0] %>" y1="<%= label.leader[1] %>" x2="<%= label.leader[2] %>" y2="<%= label.leader[3] %>" />
+            <% end %>
+            <% text = capture do %>
+              <% if label.vertical %>
+                <text class="town-label <%= label.style %>" x="<%= label.cx %>" y="<%= label.cy %>" font-size="<%= label.size %>"
+                      text-anchor="middle" dominant-baseline="central" transform="rotate(-90 <%= label.cx %> <%= label.cy %>)"><%= label.lines.first %></text>
+              <% else %>
+                <text class="town-label <%= label.style %>" font-size="<%= label.size %>" text-anchor="middle">
+                  <% label.lines.each_with_index do |line, index| %><tspan x="<%= label.cx %>" y="<%= label.baseline(index) %>"><%= line %></tspan><% end %>
+                  <% if label.note %><tspan class="town-note"x="<%= label.cx %>" y="<%= label.note_baseline %>" font-size="<%= label.note_size %>"><%= label.note %></tspan><% end %>
+                </text>
+              <% end %>
+            <% end %>
+            <% if label.href %><a href="<%= label.href %>"><%= text %></a><% else %><%= text %><% end %>
+          <% end %>
+        </g>
+      <% end %>
+    </svg>
+    <div class="town-foot">
+      <div class="town-scale" aria-label="scale">
+        <% [ [ plan.metres_bar, "metres" ], [ plan.paces_bar, "paces" ] ].each do |bar, unit| %>
+          <div class="town-scale-row">
+            <span class="town-scale-bar" style="width: <%= bar[:percent].round(3) %>%"></span>
+            <span><%= bar[:value] %> <%= unit %></span>
+          </div>
+        <% end %>
+        <p>one pace is <%= Location::Box::METRES_PER_PACE %> m</p>
+      </div>
+      <ul class="town-key">
+        <li><span class="swatch named"></span>a building the world names</li>
+        <li><span class="swatch home"></span>where the game begins</li>
+        <li><span class="swatch lot"></span>a lot the plan deals</li>
+        <li><span class="swatch street"></span>a street, square or yard</li>
+        <li><span class="swatch door"></span>a door</li>
+        <li><span class="swatch stair"></span>stairs to a place drawn elsewhere</li>
+        <li><span class="town-key-names"><b>Upright</b> a place's name; <i>italic</i> a street the plan names</span></li>
+      </ul>
+    </div>
+  </div>
+  <details class="town-records">
+    <summary>Every room and plot on this plan (<%= plan.stretches.size %> rooms, <%= plan.buildings.size %> plots)</summary>
+    <ul>
+      <% plan.stretches.each do |stretch| %><li><%= stretch.reading %></li><% end %>
+      <% plan.ways_out.each do |way| %><li><%= link_to way.reading, "##{way.anchor}" %></li><% end %>
+      <% plan.buildings.each do |building| %><li><%= building.reading %></li><% end %>
+      <% plan.frontages.each do |frontage| %><li><%= frontage.reading %></li><% end %>
+    </ul>
+  </details>
+</article>
