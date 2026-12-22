@@ -507,6 +507,59 @@ class RustEngineExtensionTest < ActiveSupport::TestCase
     end
   end
 
+  # A HELD ROOM A NAMED STRIP IS, moved into the town by the same step: its
+  # words kept, its doorway to the town place gone, the world's person in it
+  # placed again by the engine, and a game's own copy its new box no longer
+  # holds placed again here.
+  test "the town step moves a held room a strip names into the town, and places again what stands in it" do
+    Dir.mktmpdir do |directory|
+      file = File.join(directory, "named.sqlite3")
+      EngineSweep::Parity.copy_database!(file)
+      EngineSweep::Parity::InProcess.new(:rust).on_file(file) do
+        story = WorldSeed::Loader.new(WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-town-of-named-strips.yml").read)).load!
+        yard = story.locations.find_by!(name: "The Mill Yard")
+        words = yard.description
+        playthrough = create(:playthrough, story: story)
+        sack = create(:item, location: yard, character: nil, playthrough: playthrough, name: "sack of flour", x: 2, y: 2)
+
+        line = Update::Steps::LayOutTowns.new.call.lines.sole
+        assert_match(/Brindle \(3 streets, 2 lots\); 1 held room\(s\) moved into their town, 1 spot\(s\) placed again\z/, line)
+
+        town = story.locations.find_by!(name: "Brindle")
+        yard.reload
+        assert_equal [ town, 0, 20, 20, 14, "courtyard", words ], [ yard.parent_location, yard.x, yard.y, yard.width, yard.depth, yard.kind, yard.description ]
+        assert_equal [ "The Mill Yard", "the long row", "the market square" ], town.town.streets_laid_out.map(&:name).sort
+        assert_not_includes yard.connected_locations, town
+        hobb = story.characters.find_by!(fullname: "Hobb")
+        assert_equal Location::Placement.in_the_world(yard, hobb), { x: hobb.x, y: hobb.y }
+        assert yard.box.contains?(Location::Spot.new(x: sack.reload.x, y: sack.y)), "the game's sack stands in the yard's new box"
+      end
+    end
+  end
+
+  # A LAID-OUT PLANNED TOWN'S EXPORT LOADS BACK. A building the town took by
+  # a connection is joined, once laid out, to the street its plot fronts and
+  # not to the town, and the file says so; it is still the town's building.
+  test "a laid-out planned town whose building it took by a connection loads back from its own export" do
+    Dir.mktmpdir do |directory|
+      file = File.join(directory, "planned-export.sqlite3")
+      EngineSweep::Parity.copy_database!(file)
+      EngineSweep::Parity::InProcess.new(:rust).on_file(file) do
+        world = WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-planned-town.yml").read)
+        world["locations"].find { |row| row["name"] == "The Chapel" }.delete("parent")
+        world["connections"] << { "between" => [ "The Chapel", "Ashby" ], "distance" => "adjacent", "travel_method" => "walking" }
+        story = WorldSeed::Loader.new(world).load!
+        Update::Steps::LayOutTowns.new.call
+
+        document = WorldSeed::Exporter.new(Story.find(story.id)).document
+        assert_not(document["connections"].any? { |row| row["between"].sort == [ "Ashby", "The Chapel" ] })
+        document["story"]["title"] = "A Planned Town Again"
+        again = WorldSeed::Loader.new(WorldSeed.parse(WorldSeed.dump(document))).load!
+        assert_equal "The Chapel", again.locations.find_by!(name: "Ashby").town.plots.last.building.name
+      end
+    end
+  end
+
   # THE MAP DRAWS A PLANNED TOWN FROM ITS ROWS: the plan before anything is
   # laid out, and its stretches inside its strips after; each plotted
   # building on its plot, not as a frontage bar.

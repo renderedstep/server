@@ -23,6 +23,14 @@
 # moved box: where a game set a thing down is that game's, and is kept when
 # it can be.
 #
+# A ROOM THE WORLD HOLDS THAT A NAMED STRIP IS (`TownStrip#name`) is moved
+# into the town's plane by the same call, its words kept, and the engine
+# answers it apart (`adopted`). Its box is a new one in a new frame; the
+# engine has already placed the world's things and people in it again, on
+# the same seed, since a turn that lays the town out must leave nothing
+# outside a room either; so here only a game's own copy its new box no longer
+# holds is placed again, as for a turned building's room.
+#
 # BEFORE THE ROOM LAYOUTS, because a town is the one room standing on its own
 # that `Update::Steps::LayOutRooms` must not give a box: once its streets are
 # laid out it is a place, and nothing is left for that step to read wrongly.
@@ -38,10 +46,13 @@ class Update::Steps::LayOutTowns < Update::Step
       next if towns.empty?
 
       moved = towns.flat_map { |town| town.fetch("moved", []) }
-      replaced = dry_run? ? 0 : place_again(moved)
+      adopted = towns.flat_map { |town| town.fetch("adopted", []) }
+      replaced = dry_run? ? 0 : place_again(moved + adopted)
+      rooms = [ ("#{adopted.size} held room(s) moved into their town" if adopted.any?),
+                ("#{moved.size} room(s) turned to their frontage" if moved.any?) ].compact
       "#{story.title}: #{dry_run? ? "would lay out" : "laid out"} " \
         "#{towns.map { |town| "#{town.fetch("name")} (#{town.fetch("streets").size} streets, #{town.fetch("lots").size} lots)" }.join(", ")}" \
-        "#{"; #{moved.size} room(s) turned to their frontage, #{replaced} spot(s) placed again" if moved.any?}"
+        "#{"; #{rooms.join("; ")}, #{replaced} spot(s) placed again" if rooms.any?}"
     end
 
     report(changed: lines.any?, lines: lines)

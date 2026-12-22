@@ -1,0 +1,107 @@
+# A NAMED STRIP IS ONE ROOM UNDER ITS NAME, AND A HELD ROOM IT NAMES IS THAT ROOM.
+#
+# Brindle is a stub whose plan names all three of its strips
+# (`a-town-of-named-strips.yml`). Walking in lays it out with no model: the
+# square and the row are new rooms under the plan's names, the row whole
+# though it is longer than the engine cuts an unnamed strip, and the mill yard
+# is the room the world already held -- moved into the town's plane, its
+# words kept, its doorway to the town place dropped, and Hobb placed again
+# inside its new box.
+#
+# WHAT THIS WALK PINS: the arrival on the square under its plan's name, with
+# no naming line in its prompt (a named room is not a placeholder, so no
+# model names it); the row as one room, told its two lots on the north side;
+# the mill yard walked into from the square with no model call, as the
+# realized room it was, Hobb standing in it; the town place no longer one of
+# the yard's ways out; and the mill on its plot fronting the yard. The
+# invariants hold every spot inside its room after every step, so Hobb left
+# at his old spot, outside the yard's new box, fails the walk. The generated
+# names and the stretches of an unnamed plan stay with
+# `a-planned-town-laid-out-from-its-plan.yml`.
+story: A Town of Named Strips
+why: a strip the plan names is one room under that name, and a strip named for a room the world holds is that room, moved into the town with its people placed again
+steps:
+- id: into-brindle
+  type: "/move Brindle"
+  why: the town is laid out from its plan and the square written under the plan's name; nothing asks a model to name it
+  browser:
+    token: into-brindle
+    realizes: Brindle
+    replies:
+    - purpose: location
+      prompt_includes:
+      - 'teaser: A square in Brindle, 20 by 20 paces.'
+      - to the east, the long row
+      - to the south, The Mill Yard
+      - a way out to The Low Road, which is outside Brindle. Those are every way out of this square.
+      prompt_excludes:
+      - NAME THIS
+      - wall
+      - storey
+      content:
+        description: A square of beaten earth with a weighing beam at its middle and the row running east.
+        lore: The grain is weighed here before it goes to the mill.
+        items: []
+        people: []
+    - purpose: arrival
+      unavailable: true
+  expect:
+    location: the market square (realized)
+    exits:
+    - The Low Road (realized)
+    - the long row (stub)
+    - The Mill Yard (realized)
+    elapsed_minutes: 1
+    changed: true
+    refused: false
+- id: along-the-row
+  type: "/move the long row"
+  why: the row is one room under its name, longer than the engine cuts an unnamed strip, and told both lots on its north side
+  browser:
+    token: along-the-row
+    realizes: the long row
+    replies:
+    - purpose: location
+      prompt_includes:
+      - 'teaser: A street in Brindle, 60 by 6 paces.'
+      - 'Its ways out: a house, which fronts it on the north side; a house, which fronts it on the north side; to the west, the market square. Those are every way out of this street.'
+      prompt_excludes:
+      - NAME THIS
+      - wall
+      - storey
+      content:
+        description: A long row of plastered houses running east from the square to the river meadow.
+        lore: The row was built when the mill took on a second wheel.
+        items: []
+        people: []
+    - purpose: arrival
+      unavailable: true
+  expect:
+    location: the long row (realized)
+    exits:
+    - the market square (realized)
+    - the first house (stub)
+    - the second house (stub)
+    elapsed_minutes: 1
+    changed: true
+    refused: false
+- id: back-to-the-square
+  type: "/move the market square"
+  why: the row joins the square it runs from
+  expect:
+    location: the market square (realized)
+    changed: true
+    refused: false
+- id: into-the-mill-yard
+  type: "/move The Mill Yard"
+  why: the held room is the yard strip, joined to the square it touches; it is already written, so no model is asked, and Hobb stands in it inside its new box
+  expect:
+    location: The Mill Yard (realized)
+    exits:
+    - the market square (realized)
+    - The Mill (stub)
+    exits_exclude:
+    - Brindle
+    present: [Hobb]
+    changed: true
+    refused: false

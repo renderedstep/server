@@ -849,6 +849,39 @@ class WorldSeed::LoaderTest < ActiveSupport::TestCase
     assert_nil Story.find_by(title: "A Planned Town")
   end
 
+  # A NAMED STRIP: the name is written on its row, and may be the name of a
+  # room the file holds standing on its own, which the layout moves into the
+  # town -- never a building, a town, a floor or another place's room.
+  test "loads a strip's name, and one naming a room standing on its own" do
+    story = WorldSeed::Loader.new(named_world).load!
+    town = story.locations.find_by!(name: "Brindle").town
+
+    assert_equal [ "the market square", "the long row", "The Mill Yard" ], town.strips.map(&:name)
+    assert_nil story.locations.find_by!(name: "The Mill Yard").parent_location, "the layout moves it, not the load"
+  end
+
+  test "rejects a strip name that is no room's" do
+    {
+      ->(world, plan) { plan["strips"][1]["name"] = "  " } => /strip 1 has `name: "  "`/,
+      ->(world, plan) { plan["strips"][1]["name"] = "x" * Location::RoomName::LIMIT } => /strip 1 has `name: "x+"`/,
+      ->(world, plan) { plan["strips"][1]["name"] = "The Mill" } => /strip 1 is named "The Mill".*not a building, a town or a floor/,
+      ->(world, plan) { plan["strips"][1]["name"] = "Brindle" } => /strip 1 is named "Brindle".*not a building, a town or a floor/,
+      ->(world, plan) do
+        world["locations"] << { "name" => "The Granary", "detail_level" => "stub", "kind" => "barn", "width" => 10, "depth" => 10 }
+        world["locations"] << { "name" => "the loft", "detail_level" => "stub", "parent" => "The Granary" }
+        plan["strips"][1]["name"] = "the loft"
+      end => /strip 1 is named "the loft".*not a building, a town or a floor/,
+      ->(world, plan) { plan["strips"][1]["name"] = "The Market Square" } => /strips 0 and 1 are both named/
+    }.each do |edit, message|
+      world = named_world
+      edit.call(world, world["locations"].find { |row| row["name"] == "Brindle" }["town"]["plan"])
+
+      error = assert_raises(WorldSeed::Loader::InvalidWorld) { WorldSeed::Loader.new(world).load! }
+      assert_match message, error.message
+    end
+    assert_nil Story.find_by(title: "A Town of Named Strips")
+  end
+
   test "a planned town's count is its plan's: one given must agree" do
     world = planned_world
     world["locations"].find { |row| row["name"] == "Ashby" }["town"]["streets"] = 4
@@ -2530,6 +2563,7 @@ class WorldSeed::LoaderTest < ActiveSupport::TestCase
   def stocked_world = WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-stocked-floor.yml").read)
   def town_world = WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-town-of-three-streets.yml").read)
   def planned_world = WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-planned-town.yml").read)
+  def named_world = WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-town-of-named-strips.yml").read)
 
   # Built fresh on every call so a test can edit it without touching another's.
   def document

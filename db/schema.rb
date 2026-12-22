@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_053632) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_064049) do
   create_table "artworks", force: :cascade do |t|
     t.string "subject_type", null: false
     t.integer "subject_id", null: false
@@ -978,6 +978,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_053632) do
     t.integer "depth", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "name"
     t.index ["town_id", "position"], name: "index_town_strips_on_town_id_and_position", unique: true
   end
 

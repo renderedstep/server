@@ -29,6 +29,15 @@ class Town::PlanTest < ActiveSupport::TestCase
                     door_off_the_shared_edge plots_overlap].sort, codes.sort
   end
 
+  test "two strips under one name are named, since a name is one room" do
+    @town.strips.find_by!(position: 0).update!(name: "the market square")
+    @town.strips.find_by!(position: 1).update!(name: "The Market Square")
+
+    assert_equal [ :strip_named_twice ], codes
+    @town.strips.find_by!(position: 1).update!(name: "the long row")
+    assert_empty codes
+  end
+
   test "a row whose count is not its plan's is named" do
     @town.update!(streets: 4)
 

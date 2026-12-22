@@ -1,0 +1,129 @@
+# A town whose designer named its strips, and named one for a room the world
+# already holds.
+#
+# Brindle is a stub with a `town: plan:` block of three strips, every one
+# named (`TownStrip#name`):
+#
+#   the market square  a square at the north-west corner
+#   the long row       a street running east from it, 60 paces long -- longer
+#                      than the engine's `town::LONGEST_STRETCH`, which would
+#                      cut an unnamed strip into two stretches; a named one is
+#                      one room under its name
+#   The Mill Yard      a courtyard south of the square, named for the room the
+#                      world holds standing on its own: realized, with its
+#                      own box at the origin of its own plane (20 by 14
+#                      paces) and Hobb the miller standing in it at x 3, y 4
+#
+# The mill yard is joined to Brindle by a connection, as a room beside a town
+# is before the town is laid out. Two plots on the row name a kind and are
+# dealt lots; the mill on the yard's east side is a building the world seeds.
+# Nothing of the town is written: the engine lays it out on the turn the
+# player first walks in (`a-named-strip-is-the-room-it-names.yml`).
+#
+# Every number is paces in the town's own plane, x east and y south.
+format: 2
+universe:
+  physics: Ordinary physics.
+  technology: Lanterns, iron keys and hand tools.
+  weapons: Short blades and cudgels.
+  geographies: A small market town on a river, with a mill.
+  civilizations: Millers and their neighbours.
+  history: The mill was here before the town.
+  economics: Coin and barter.
+  politics: A reeve keeps the peace.
+  religion: Nobody here keeps a shrine.
+  races:
+  - name: Townsfolk
+    description: Ordinary people of the town.
+story:
+  title: A Town of Named Strips
+  genre: town adventure
+  start_time: '2026-12-22T08:00:00Z'
+  preface: Brindle is a market square, a long row and the mill yard.
+  summary: Corin walks into Brindle.
+opening_scene:
+  location: The Low Road
+  characters: [Corin]
+  description: You stand on the low road with the roofs of Brindle ahead.
+  summary: Corin arrives on the low road.
+characters:
+- fullname: Corin
+  nickname: Corin
+  race: Townsfolk
+  age: 24
+  sex: male
+  is_protagonist: true
+  is_companion: false
+  backstory: He has come to Brindle with a cart of grain for the mill.
+  personality: Cheerful and impatient.
+  appearance: A dusty smock and a carter's whip.
+  likes: A fair weight.
+  dislikes: Waiting.
+  fears: The millrace.
+  stats: {level: 3, hit_die: 8, strength: 12, dexterity: 12, will: 12}
+- fullname: Hobb
+  nickname: Hobb
+  race: Townsfolk
+  location: The Mill Yard
+  x: 3
+  y: 4
+  age: 58
+  sex: male
+  is_protagonist: false
+  is_companion: false
+  backstory: The miller, who has ground Brindle's grain since he was a boy.
+  personality: Slow and exact.
+  appearance: A floury apron and a ledger under one arm.
+  likes: A full hopper.
+  dislikes: Wet sacks.
+  fears: A dry summer.
+  stats: {level: 3, hit_die: 8, strength: 13, dexterity: 10, will: 11}
+locations:
+- name: The Low Road
+  detail_level: realized
+  opening: true
+  population: nobody
+  description: A rutted road running north into the square of Brindle.
+  teaser: The road into Brindle.
+  lore: The grain carts come up it in the autumn.
+- name: Brindle
+  detail_level: stub
+  teaser: A market square, a long row and the mill yard.
+  width: 80
+  depth: 34
+  town:
+    plan:
+      strips:
+      - {kind: square, x: 0, y: 0, width: 20, depth: 20, name: the market square}
+      - {kind: street, x: 20, y: 7, width: 60, depth: 6, name: the long row}
+      - {kind: courtyard, x: 0, y: 20, width: 20, depth: 14, name: The Mill Yard}
+      plots:
+      - {strip: 1, side: north, x: 30, y: 0, width: 8, depth: 7, door: [33, 6], kind: house}
+      - {strip: 1, side: north, x: 60, y: 0, width: 8, depth: 7, door: [63, 6], kind: house}
+      - {strip: 2, side: east, x: 20, y: 22, width: 10, depth: 10, door: [20, 26], building: The Mill}
+- name: The Mill Yard
+  detail_level: realized
+  population: nobody
+  x: 0
+  y: 0
+  z: 0
+  width: 20
+  depth: 14
+  description: A cobbled yard white with flour dust, sacks stacked against the mill wall.
+  teaser: The yard in front of the mill.
+  lore: Every cart in Brindle has stood in this yard.
+- name: The Mill
+  detail_level: stub
+  kind: mill
+  population: nobody
+  parent: Brindle
+  width: 10
+  depth: 10
+  teaser: A stone mill with a wheel turning in the race behind it.
+connections:
+- between: [The Low Road, Brindle]
+  distance: adjacent
+  travel_method: walking
+- between: [The Mill Yard, Brindle]
+  distance: adjacent
+  travel_method: walking

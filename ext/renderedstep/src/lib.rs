@@ -548,6 +548,7 @@ fn lay_out_towns(database: String, story: i64, dry_run: bool) -> Result<String, 
                 "anchors": landed(&town.anchors),
                 "lots": town.lots,
                 "moved": town.moved,
+                "adopted": town.adopted,
             })).collect::<Vec<_>>() }),
             Err(error) => failed(&error),
         }

@@ -14,6 +14,12 @@ class TownStripTest < ActiveSupport::TestCase
     assert_predicate build(:town_strip, town: strip.town, position: 1), :valid?
   end
 
+  test "a strip may carry a room's name, short enough to be one" do
+    assert_predicate build(:town_strip, name: "the market square"), :valid?
+    assert_not build(:town_strip, name: "x" * Location::RoomName::LIMIT).valid?
+    assert_nil build(:town_strip).name
+  end
+
   test "its box is its rectangle on the ground storey" do
     assert_equal Location::Box.new(x: 0, y: 0, z: 0, width: 20, depth: 20), build(:town_strip).box
   end

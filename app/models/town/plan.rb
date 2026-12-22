@@ -44,7 +44,7 @@ class Town::Plan
 
   # Every problem, in a fixed order: strips, then each plot, then pairs.
   def problems
-    strip_problems + plots.flat_map { |plot| plot_problems(plot) } + overlaps
+    strip_problems + names_twice + plots.flat_map { |plot| plot_problems(plot) } + overlaps
   end
 
   # The problems of the row against the plan it carries.
@@ -64,6 +64,17 @@ class Town::Plan
     strips.reject { |strip| strip.box.inside_footprint?(*footprint) }.map do |strip|
       Problem.new(:strip_outside_the_town,
                   "#{name}'s strip #{strip.position} (#{strip.box}) is outside its footprint of #{footprint.join("x")}")
+    end
+  end
+
+  # A name is one room (`TownStrip`), so two strips of one plan named alike
+  # would be two rooms the player cannot tell apart.
+  def names_twice
+    named = strips.select { |strip| strip.name.present? }
+    named.group_by { |strip| WorldSeed.natural_key(strip.name) }.values.select(&:many?).map do |alike|
+      Problem.new(:strip_named_twice,
+                  "#{name}'s strips #{alike.map(&:position).join(" and ")} are both named #{alike.first.name.inspect}; " \
+                  "a name is one room")
     end
   end
 

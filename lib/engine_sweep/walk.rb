@@ -320,7 +320,10 @@ class EngineSweep::Walk
     expected_room = @loaded.fetch("locations").find { |row| row.fetch("name") == written_as }
     rename_in_loaded!(written_as, room.name)
     expected_room["detail_level"] = room.detail_level
-    expected_room.merge!("width" => room.width, "depth" => room.depth) if room.town.present?
+    if room.town.present?
+      expected_room.merge!("width" => room.width, "depth" => room.depth)
+      record_adopted_rooms!(room, before)
+    end
     # EVERYBODY THE REALIZATION BROUGHT INTO THE STORY, wherever they stand:
     # the people its writing admitted stand in the room, and a person the arc
     # was waiting for is placed by `Quest::Deadline` in a room of its own.
@@ -334,6 +337,33 @@ class EngineSweep::Walk
     new_items = room.items.templates.where.not(id: before.fetch(:items)).map { |item| item.attributes.slice("name", "x", "y") }
     expected_room["items"] = Array(expected_room["items"]) + new_items
     record_born_rooms!(room.story, before)
+  end
+
+  # AND THE ROOMS THE WORLD HELD THAT THE TOWN'S NAMED STRIPS ARE. Laying a
+  # planned town out moves a room standing on its own that a strip names into
+  # the town's plane (`TownStrip#name`): its parent and its box become the
+  # strip's, and the engine places again whoever and whatever the world put
+  # in it. So each joins the reference as it now stands, with its people's
+  # and things' new spots. Only a room of the one declared town that stood on
+  # its own before the step may move this way; any other box or spot that
+  # moved is still the walk moving it.
+  def record_adopted_rooms!(town, before)
+    town.child_locations.where(id: before.fetch(:locations)).order(:id).each do |held|
+      expected = @loaded.fetch("locations").find { |row| row.fetch("name") == held.name }
+      next if expected.nil? || expected["parent"].present?
+
+      expected.merge!(held.attributes.slice(*Location::Box::COLUMNS)).merge!("parent" => town.name)
+      Array(@loaded["characters"]).each do |row|
+        next unless row["location"] == held.name
+
+        person = town.story.characters.find_by(fullname: row["fullname"])
+        row.merge!("x" => person.x, "y" => person.y) if person
+      end
+      Array(expected["items"]).each do |row|
+        item = held.items.templates.find_by(name: row["name"])
+        row.merge!("x" => item.x, "y" => item.y) if item
+      end
+    end
   end
 
   # A ROOM ITS WRITER NAMED, renamed wherever the reference names it: its own
