@@ -94,7 +94,7 @@ class Story::Map
   # HOW BIG A PACE IS DRAWN. `Location::Box`'s unit is the pace and the engine
   # owns what it means in metres (`Location::Box::METRES_PER_PACE`); this is the
   # only place it becomes a number of pixels.
-  PACE = 22
+  PACE = 11
 
   # A DOOR'S WIDTH ON A SHARED WALL, in paces, and it is drawn at the middle of
   # whatever the two rooms actually share. A door is not a modelled thing -- the

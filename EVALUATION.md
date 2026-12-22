@@ -1396,6 +1396,11 @@ README has its verdict, readings and receipts.
 | dialogue | `desires-dialogue-20260919` | `dialogue-2026-12-14-fidelity` |
 | bystander | `dialogue-bystander-2026-10-02` | `dialogue-bystander-2026-12-14-fidelity` |
 
+Since then a pace became 0.75 m and the metres a moment tells halved, which
+moved the ending and branches requests: their current baselines are
+`prompt-ending-pace-after` and `prompt-branches-pace-after`, each judged
+against the fidelity set above on the same model.
+
 **No check is worse but one, and that one is the check misfiring.** On main,
 `unrecorded_arrival` 0.000 -> 0.011 reads REAL. It is `other-stand-up`, whose
 prose closes "the door to the long hallway" while the player stays in the

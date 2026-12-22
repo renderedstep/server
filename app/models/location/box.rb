@@ -51,7 +51,7 @@
 # room is on -- while the parent's own `z` is read in the grandparent's. The two
 # are different frames and are never compared.
 #
-# INTEGERS, AND THE UNIT IS THE PACE -- one cell, roughly 1.5 m, which is the
+# INTEGERS, AND THE UNIT IS THE PACE -- one cell, roughly 0.75 m, which is the
 # one place in the app that number is written down and the conversion prose may
 # talk in metres by. Integer because OVERLAP MUST BE EXACT: floats invite drift,
 # and drift in geometry is a contradiction `Story::Audit` would have to chase
@@ -106,7 +106,7 @@ class Location::Box < Data.define(:x, :y, :z, :width, :depth)
   # `Location::Plan` is what finally says "six paces by four" to a model, in
   # paces and in metres off this one number. Written down once so that every
   # reader gets the same answer.
-  METRES_PER_PACE = 1.5
+  METRES_PER_PACE = 0.75
 
   # HOW SHORT A SHARED WALL MAY BE AND STILL HOLD A DOOR. One pace: a doorway is
   # a person wide, so two rooms meeting only at a corner share no wall at all.

@@ -1,0 +1,12 @@
+{
+  "calls": 232,
+  "warmup_realizations": 1,
+  "failures": 1,
+  "input_tokens": 207995,
+  "output_tokens": 106991,
+  "input_per_million": 1.5,
+  "output_per_million": 7.5,
+  "token_priced_usd": 1.114425,
+  "cap_usd": 2.2,
+  "note": "one realization failed with RubyLLM::ServiceUnavailableError; the readings record no tokens for the warm-up realization; the shared key's credits were not read around this run"
+}

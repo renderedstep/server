@@ -269,7 +269,7 @@ class Location::Interior
   # and it is here rather than on either of them because it belongs to neither:
   # a box does not know how fast anybody walks and a distance label does not
   # know what a pace is.
-  PACES_PER_MINUTE = 60
+  PACES_PER_MINUTE = 100
 
   # THE TWO WAYS YOU GET AROUND INSIDE A BUILDING, as keys into
   # `LocationConnection::TRAVEL_METHODS`. Named here so nothing in this file

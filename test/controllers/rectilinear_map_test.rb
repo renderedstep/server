@@ -20,8 +20,8 @@ class RectilinearMapTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "svg.map-plan polygon.room", 2
     assert_select "svg.map-plan rect.room", 1
-    assert_select 'polygon.room[points="0,0 176,0 176,66 88,66 88,176 0,176"]', 2
-    assert_select 'line.door[x1="88"][x2="88"][y1="99.0"][y2="143.0"]', 1
+    assert_select 'polygon.room[points="0,0 88,0 88,33 44,33 44,88 0,88"]', 2
+    assert_select 'line.door[x1="44"][x2="44"][y1="49.5"][y2="71.5"]', 1
     assert_select ".map-room-key span", text: "L-shaped, 44 square paces", count: 2
     assert_select ".map-way-key li", text: /occupied overlap, exact landing not recorded/, count: 2
     map = Story::Map.new(story)

@@ -292,7 +292,7 @@ class Playthrough::MomentTest < ActiveSupport::TestCase
 
     context = moment.narration_context
 
-    assert_includes context, "This room is 6 by 4 paces -- about 9 by 6 metres."
+    assert_includes context, "This room is 6 by 4 paces -- about 5 by 3 metres."
     assert_includes context, "It is on storey 0 of The Rusted Anchor, which is 12 by 8 paces across"
     assert_includes context, "a door in the east wall, to the snug"
   end

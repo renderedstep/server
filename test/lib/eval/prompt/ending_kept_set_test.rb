@@ -68,6 +68,11 @@ class Eval::Prompt::EndingKeptSetTest < ActiveSupport::TestCase
 
   FIDELITY_ARM = "mistralai/mistral-medium-3-5".freeze
 
+  # THE ENDING'S CURRENT BASELINE, bought on `FIDELITY_ARM` once a pace became
+  # 0.75 m and the metres the moment tells halved; its before side is
+  # `FIDELITY`.
+  PACE = "prompt-ending-pace-after".freeze
+
   test "both sides load off disk with their provenance in the file" do
     [ BEFORE, AFTER ].each do |name|
       result = kept(name)
@@ -385,7 +390,7 @@ class Eval::Prompt::EndingKeptSetTest < ActiveSupport::TestCase
   end
 
   test "the current ending baseline certifies its scaffold and retains variable preludes" do
-    result = kept(FIDELITY)
+    result = kept(PACE)
     corpus = Eval::Prompt.corpus("ending")
     current = Eval::Prompt::RequestVersion.offline(corpus)
     assert_equal Eval::Prompt.digest(corpus), result.corpus_digest
@@ -415,7 +420,7 @@ class Eval::Prompt::EndingKeptSetTest < ActiveSupport::TestCase
       assert_includes row.fetch("prompt"), row.fetch("prelude").fetch("description").split(/(?<=[.!?])\s/).first
       assert_equal %w[description summary], row.fetch("prelude").keys.sort
     end
-    [ H2_BEFORE, H2_AFTER, DRESSED, FIDELITY, CURRENT_BEFORE, CURRENT_AFTER ].each do |name|
+    [ H2_BEFORE, H2_AFTER, DRESSED, FIDELITY, PACE, CURRENT_BEFORE, CURRENT_AFTER ].each do |name|
       assert_includes Eval::MEASUREMENT_FILES, "db/eval/#{name}/prompt.json"
     end
     assert_includes Eval::MEASUREMENT_FILES, "db/eval/prompt-ending-2026-09-10/prompt.json",

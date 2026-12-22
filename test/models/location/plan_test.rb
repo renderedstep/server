@@ -52,7 +52,7 @@ class Location::PlanTest < ActiveSupport::TestCase
   test "it states the room's size in paces and in metres" do
     plan = plan_for(room("the taproom", x: 0, y: 0, width: 6, depth: 4))
 
-    assert_includes plan.to_prompt, "This room is 6 by 4 paces -- about 9 by 6 metres."
+    assert_includes plan.to_prompt, "This room is 6 by 4 paces -- about 5 by 3 metres."
   end
 
   # THE STOREY IS AN INDEX AND NOT A HEIGHT, and the frame it is read in is said
