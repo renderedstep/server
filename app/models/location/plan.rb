@@ -190,17 +190,36 @@ class Location::Plan
     @geometry_connections ||= LocationConnection.from_location(room).includes(:connected_location).to_a
   end
 
+  # A SHAPED ROOM, OR A STREET, SQUARE OR YARD OF A TOWN, is told by the
+  # engine's own plan. A town's ground is said out of doors (the engine's
+  # `plan::Plan::outdoor_*`): its size, its town, the street a stretch belongs
+  # to and how that street runs, and which side each building fronts it on.
+  # None of that is a wall or a storey, so the Ruby sentences below, which
+  # tell a room of a building, would tell a street the wrong thing; the room
+  # writer and the narrator read one text.
   def shaped_geometry?
-    !room.floor_shape_payload.nil? || geometry_connections.any? { |edge| !edge.connected_location.floor_shape_payload.nil? }
+    town_ground? || !room.floor_shape_payload.nil? ||
+      geometry_connections.any? { |edge| !edge.connected_location.floor_shape_payload.nil? }
   end
 
+  def town_ground? = place.town.present?
+
+  # THE ROWS THE ENGINE'S PLAN READS. For a town's ground, also each far
+  # end's own place (which building a doorway leads into), the town's strips
+  # (which street a stretch is of) and its plots (which side a building
+  # fronts it on).
   def shaped_plan
     @shaped_plan ||= begin
-      locations = [ room, place, *geometry_connections.map(&:connected_location) ].uniq(&:id)
+      neighbours = geometry_connections.map(&:connected_location)
+      outer = town_ground? ? neighbours.filter_map(&:parent_location) : []
+      locations = [ room, place, *neighbours, *outer ].uniq(&:id)
       # Validate explicitly before Plan; malformed shapes are never rectangles.
       locations.each { |location| location.floor_region unless location.floor_shape_payload.nil? }
+      town = place.town
       rows = { locations: locations.map(&:attributes), location_connections: geometry_connections.map(&:attributes),
-               towns: [ place.town ].compact.map(&:attributes) }
+               towns: [ town ].compact.map(&:attributes),
+               town_strips: town ? town.strips.map(&:attributes) : [],
+               plots: town ? town.plots.map(&:attributes) : [] }
       Playthrough::Requests.build(:floor_plan, rows: rows.to_json, location: room.id)
     end
   end

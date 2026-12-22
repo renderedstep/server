@@ -26,6 +26,12 @@ class Eval::Classifier::CorpusTest < ActiveSupport::TestCase
     FAILED
   end
 
+  test "every town line names something in reach on the street's long list" do
+    problems = EngineSweep.without_a_model { Eval::Classifier.corpus("town").problems }
+
+    assert_empty problems, "#{Eval::Classifier::TOWN_CORPUS} does not validate:\n#{problems.join("\n")}"
+  end
+
   test "the corpus is big enough and broad enough to be a measurement" do
     corpus = Eval::Classifier.corpus
 

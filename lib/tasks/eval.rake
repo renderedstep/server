@@ -361,8 +361,10 @@ namespace :eval do
     # change moves; `SAMPLE_CASES=n` takes the first n. The set's corpus digest
     # is over the cases it built, so a targeted set is compared only with a set
     # of the same cases.
+    # `CORPUS=town` builds the stretches of a town's street instead of the
+    # main corpus (`Eval::Realization::CORPORA`).
     def corpus
-      found = Eval::Realization.corpus
+      found = Eval::Realization.corpus(ENV["CORPUS"].presence || "main")
       if (named = ENV["CASES"].presence&.split(",")&.map(&:strip))
         unknown = named - found.cases.map(&:id)
         abort "No realization case called #{unknown.join(", ")}." if unknown.any?
@@ -728,8 +730,22 @@ namespace :eval do
       end
     end
 
+    # `CORPUS=town` replays a stretch of a town's street, with its twelve ways
+    # out, instead of the main corpus (`Eval::Classifier::CORPORA`).
+    # `SHAPES=a,b` replays only the lines of those shapes, for a targeted buy
+    # of the few a change moves. The set's corpus digest is over the lines it
+    # replayed, so a targeted set is compared only with a set of the same lines.
+    def corpus
+      found = Eval::Classifier.corpus(ENV["CORPUS"].presence || "main")
+      named = ENV["SHAPES"].presence&.split(",")&.map(&:strip) or return found
+      unknown = named - found.lines.map { |line| line.shape.to_s }
+      abort "No classifier line has the shape #{unknown.join(", ")}." if unknown.any?
+
+      found.subset { |line| named.include?(line.shape.to_s) }
+    end
+
     def run!
-      corpus = Eval::Classifier.corpus
+      corpus = self.corpus
       problems = corpus.problems
       abort "The corpus does not validate, so nothing measured against it would mean anything:\n  " \
             "#{problems.join("\n  ")}" if problems.any?

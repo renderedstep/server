@@ -15,6 +15,23 @@ class Eval::Realization::CorpusTest < ActiveSupport::TestCase
     assert_empty problems, "the realization corpus does not validate:\n  #{problems.join("\n  ")}"
   end
 
+  # THE TOWN CORPUS VALIDATES, AND ITS STRETCHES ARE TOLD OUT OF DOORS: the
+  # street each is of and which way that street runs, from the engine's plan.
+  test "the town corpus validates and each stretch is told where on its street it lies" do
+    corpus = Eval::Realization.corpus("town")
+    problems = corpus.problems
+
+    assert_empty problems, "the town realization corpus does not validate:\n  #{problems.join("\n  ")}"
+    Eval::Realization::Stage.open(corpus.cases) do |stages|
+      told = stages.transform_values { |standing| Location::Plan.for(standing.location).to_prompt }
+
+      assert_includes told.fetch("town-middle-stretch"),
+                      "It is the middle of Mill Row, which runs east from the square to the mill yard."
+      assert_includes told.fetch("town-end-stretch"),
+                      "It is the east end of Mill Row, which runs east from the square to the mill yard."
+    end
+  end
+
   test "every world the corpus names has a file, and the generated one is not a seeded world" do
     Eval::Realization.corpus.stories.each do |story|
       assert_not_nil Eval::Realization.world_file(story), story

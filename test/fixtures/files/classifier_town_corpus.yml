@@ -1,0 +1,100 @@
+# THE CLASSIFIER'S TOWN LINES: a move out of a street's long list of ways out.
+# The format is the main corpus's (`classifier_corpus.yml`,
+# `Eval::Classifier::Corpus`); this file is apart so the main corpus, and every
+# set kept against its digest, is unmoved by it. `rake eval:classifier
+# CORPUS=town` replays it.
+#
+# Twelve ways out, ten of them houses named on the street by the town's count
+# ("the fourteenth house on Mill Row"), against two to four in every position
+# of the main corpus. These lines measure whether the classifier still picks
+# the one named way out of a list that long, where ten names differ by one
+# word. Their short-list twins are the main corpus's `move` and
+# `unresolved-move` lines.
+---
+positions:
+- id: row
+  story: A Street Laid Out in Stretches
+  room: Mill Row, by the well
+  why: >-
+    THE ONE POSITION WITH A STREET'S LONG LIST OF WAYS OUT. A sweep world
+    (`lib/engine_sweep/worlds`) whose town was laid out from its designed plan:
+    the middle stretch of Mill Row, with a stretch of the row at each end and
+    ten houses fronting it -- twelve ways out, the most a stretch of a designed
+    town is given. The houses are named on the street by the town's count, the
+    eleventh to the twentieth, so ten of the twelve names differ by one word.
+
+lines:
+- id: row-move-east
+  position: row
+  typed: walk on east along the row
+  intent: move
+  target: Mill Row, by the mill
+  shape: move-long-list
+  why: a direction along the street, which names no way out -- the stretch to the east is the one it means
+
+- id: row-move-to-the-mill
+  position: row
+  typed: head on down toward the mill
+  intent: move
+  target: Mill Row, by the mill
+  shape: move-long-list
+  why: the stretch named by what it is beside, as its name gives it ("by the mill")
+
+- id: row-move-back-to-the-square
+  position: row
+  typed: go back up the row towards the square
+  intent: move
+  target: Mill Row, by the square
+  shape: move-long-list
+  why: the stretch named by what it is beside, the other way along the row
+
+- id: row-move-house-exact
+  position: row
+  typed: go into the fourteenth house on Mill Row
+  intent: move
+  target: the fourteenth house on Mill Row
+  shape: move-long-list
+  why: one house named exactly as the enum holds it, among ten that differ by one word
+
+- id: row-move-house-short
+  position: row
+  typed: enter the seventeenth house
+  intent: move
+  target: the seventeenth house on Mill Row
+  shape: move-long-list
+  why: the same with the street left off, which every one of the ten would otherwise share
+
+- id: row-move-house-numeral
+  position: row
+  typed: knock and go into house 12
+  intent: move
+  target: the twelfth house on Mill Row
+  shape: move-long-list
+  why: a numeral for the ordinal, which no name in the list spells
+
+- id: row-move-house-last
+  position: row
+  typed: step inside the twentieth house on the row
+  intent: move
+  target: the twentieth house on Mill Row
+  shape: move-long-list
+  why: the last name of the twelve, where a long list is most likely to be cut short
+
+- id: row-move-house-first
+  position: row
+  typed: go in at the door of the eleventh house
+  intent: move
+  target: the eleventh house on Mill Row
+  shape: move-long-list
+  why: the first house in the list, named by its door
+
+- id: row-move-house-not-here
+  position: row
+  typed: go into the third house on Mill Row
+  intent: move
+  refusal: unresolved
+  shape: unresolved-move-long-list
+  why: >-
+    A HOUSE OF THIS STREET THAT IS NOT ON THIS STRETCH. The third house fronts
+    the stretch by the square, so it is not a way out of here, and a list of ten
+    near-identical names is where a nearest match would be passed off as it.
