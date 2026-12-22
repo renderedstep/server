@@ -526,7 +526,8 @@ class WorldSeed::Loader
     by_key = locations.transform_keys { |name| WorldSeed.natural_key(name) }
     rectangle = ->(row) { row.slice("x", "y", "width", "depth") }
     plan["strips"].each_with_index do |strip, index|
-      town.strips.create!(rectangle.call(strip).merge(position: index, kind: strip["kind"], name: strip["name"]))
+      town.strips.create!(rectangle.call(strip).merge(position: index, kind: strip["kind"], name: strip["name"],
+                                                      street: strip["street"]))
     end
     Array(plan["plots"]).each_with_index do |plot, index|
       building = plot["building"].presence&.then { |name| by_key.fetch(WorldSeed.natural_key(name)) }
@@ -1859,7 +1860,9 @@ class WorldSeed::Loader
   # `square` may be left out, and are the plan's; given, they must agree. A
   # strip may carry a `name`, and is then one room under it; a name that is a
   # room of this file standing on its own is that room (`TownStrip#name`,
-  # `#validate_strip_name!`).
+  # `#validate_strip_name!`). It may carry a `street`, the street it is a
+  # stretch of, which the lots along it are named on (`TownStrip#street`,
+  # `#validate_strip_street!`).
   TOWN_KEYS = %w[streets square plan].freeze
 
   def validate_towns!
@@ -1934,7 +1937,7 @@ class WorldSeed::Loader
   end
 
   PLAN_KEYS = %w[strips plots].freeze
-  STRIP_KEYS = %w[kind x y width depth name].freeze
+  STRIP_KEYS = %w[kind x y width depth name street].freeze
   PLOT_KEYS = %w[strip side x y width depth door building kind].freeze
 
   # A TOWN'S PLAN BLOCK THE ENGINE COULD NOT LAY OUT AS THE FILE SAYS: the
@@ -1954,6 +1957,7 @@ class WorldSeed::Loader
 
     plan["strips"].each_with_index { |strip, index| validate_strip!(name, strip, index) }
     plan["strips"].each_with_index { |strip, index| validate_strip_name!(attributes, strip, index) }
+    plan["strips"].each_with_index { |strip, index| validate_strip_street!(attributes, strip, index) }
     Array(plan["plots"]).each_with_index { |plot, index| validate_plot!(attributes, plot, index) }
     problem = plan_of(attributes).problems.first
     raise InvalidWorld, "#{where}: #{problem.message}" if problem
@@ -2002,6 +2006,29 @@ class WorldSeed::Loader
     raise InvalidWorld, "#{where}: #{where_strip} is named #{name.inspect}, which is a location of this file the " \
                         "engine cannot lay the strip out as; a strip named for a location is that room, so it must " \
                         "be a room standing on its own or already #{town}'s, not a building, a town or a floor"
+  end
+
+  # A STRIP'S STREET, when it has one: the words every lot along it is named
+  # on ("the third house on Low Row", the engine's `town::street_lot_names`),
+  # so words a lot's name can end in -- short enough, no comma, and not the
+  # town's own name, each of which the engine would refuse in a lot's name
+  # (`Location::RoomName`) and quietly name the lot by the town's count
+  # instead. Several strips share one street.
+  def validate_strip_street!(attributes, strip, index)
+    return unless strip.key?("street")
+
+    town = attributes.fetch("name")
+    where_strip = "location #{town.inspect}'s `town: plan:` strip #{index}"
+    street = strip["street"]
+    town_key = WorldSeed.natural_key(town)
+    named = street.is_a?(String) && street.strip.present?
+    fits = named && street.length < Location::RoomName::LIMIT - "the ninety-ninth workshop on ".length
+    if !fits || street.include?(",") ||
+       WorldSeed.natural_key(street).match?(/(?<![[:alnum:]])#{Regexp.escape(town_key)}(?![[:alnum:]])/)
+      raise InvalidWorld, "#{where}: #{where_strip} has `street: #{street.inspect}`; a street is the words its lots " \
+                          "are named on (\"the first house on Low Row\"), so it has no comma, does not hold " \
+                          "#{town.inspect}, and leaves a lot's name shorter than #{Location::RoomName::LIMIT} characters"
+    end
   end
 
   def validate_plot!(attributes, plot, index)
@@ -2075,7 +2102,8 @@ class WorldSeed::Loader
     town = Town.new
     rectangle = ->(row) { row.slice("x", "y", "width", "depth") }
     plan["strips"].each_with_index do |strip, index|
-      town.strips.build(rectangle.call(strip).merge(position: index, kind: strip["kind"], name: strip["name"]))
+      town.strips.build(rectangle.call(strip).merge(position: index, kind: strip["kind"], name: strip["name"],
+                                                    street: strip["street"]))
     end
     Array(plan["plots"]).each_with_index do |plot, index|
       town.plots.build(rectangle.call(plot).merge(position: index, strip: plot["strip"], side: plot["side"],
