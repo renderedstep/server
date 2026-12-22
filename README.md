@@ -286,6 +286,10 @@ which is prose and at most one proposed direction drawn as *Make it so* beside
 beginning `//` is a direction. *Sit down* and *Stand up* post a line each, so
 whatever answers can hold its other work while you play.
 
+`bin/maker-bridge` is a reader for that letterbox that hands each line and press
+to Infinitary's assistant and draws its answers; `docs/maker-bridge.md` has the
+setup and `docs/maker-procedure.md` the procedure whoever answers follows.
+
 ### Use things and open passages
 
 Describe your attempt in ordinary text, or use a slash command to select it
