@@ -2563,15 +2563,18 @@ class Story::DoctorTest < ActiveSupport::TestCase
   test "a town asked to front more than any layout of it can is reported before it is laid out" do
     story = WorldSeed::Loader.new(WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-town-of-three-streets.yml").read)).load!
     town = story.locations.find_by!(name: "Thornwick")
-    assert_empty town_codes(story), "a road, two joined buildings and one of its own fit four rooms' ten frontages"
+    assert_empty town_codes(story), "a road, two joined buildings and one of its own fit four rooms' forty-two frontages"
 
     town.town.update!(streets: 0, square: false)
-    assert_empty town_codes(Story.find(story.id)), "the road, the shrine, the inn and the smithy fit one room's four"
+    assert_empty town_codes(Story.find(story.id)), "the road, the shrine, the inn and the smithy fit one room's twelve"
 
-    create(:location, :stub, story: story, name: "The Mill", parent_location: town, width: 8, depth: 8)
+    8.times { |index| create(:location, :stub, story: story, name: "The Mill #{index + 1}", parent_location: town, width: 8, depth: 8) }
+    assert_empty town_codes(Story.find(story.id)), "twelve fit one room's twelve"
+
+    create(:location, :stub, story: story, name: "The Mill 9", parent_location: town, width: 8, depth: 8)
     found = finding(Story.find(story.id), :town_with_more_than_it_can_front)
     assert_equal [ :warning, :manual, town ], [ found.severity, found.remedy, found.subject ]
-    assert_match(/Thornwick is a town of 1 room\(s\), which can front at most 4 ways in and buildings, and it is asked to front 5/,
+    assert_match(/Thornwick is a town of 1 room\(s\), which can front at most 12 ways in and buildings, and it is asked to front 13/,
                  found.message)
   end
 

@@ -35,6 +35,14 @@ class Story::Map::TownPlan
     narrow: { place: 12.0, street: 10.0, note: 8.0 }
   }.freeze
 
+  # THE TOWN `TYPE` IS SIZED FOR, in paces across: at 2 px a pace (a desk) or
+  # 0.7 (a phone), a town this wide fills the page. The page scales a smaller
+  # town up to fill the same width -- a town the engine draws is often under
+  # a hundred paces -- so its labels are scaled down by the same share, and
+  # on the screen they come out the size they would on a town this wide. A
+  # town as wide or wider (Pitmouth) keeps `TYPE` as it is.
+  TYPE_ACROSS = 500.0
+
   # HOW WIDE A CHARACTER IS, as a fraction of the size, for a serif face: an
   # estimate, which is all a server-side layout can have. Generous, so an
   # estimate that is short of the real width still clears its neighbour.
@@ -144,7 +152,13 @@ class Story::Map::TownPlan
   def footprint = interior.footprint
 
   # THE LABELS FOR ONE WIDTH, `:wide` or `:narrow`.
-  def labels(width) = @labels[width] ||= place_labels(TYPE.fetch(width), WRAP.fetch(width))
+  def labels(width) = @labels[width] ||= place_labels(type(width), WRAP.fetch(width))
+
+  # THE LABEL SIZES FOR ONE WIDTH, scaled to this town (`TYPE_ACROSS`).
+  def type(width)
+    share = [ self.width / TYPE_ACROSS, 1.0 ].min
+    TYPE.fetch(width).transform_values { |size| size * share }
+  end
 
   # --- the scale bar ------------------------------------------------------
 

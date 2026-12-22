@@ -1,32 +1,36 @@
 # A TOWN: A PLACE ITS WORLD GIVES A STREET COUNT AND, IF IT LIKES, A SQUARE,
 # laid out by the engine as a whole before a word of it is written (the
-# engine's `town.rs`). Its streets and its square are rooms with boxes in the
-# town's own plane, joined so every one is reachable from the first and none
-# passes `Location::ExitsSchema::MAX_EXITS` doorways. Every way into the town
-# lands on the first street with a doorway free; every building the world
-# joins to it, or makes a building of it (`parent:`), is stood on a street;
-# and every doorway left over is dealt a LOT, a building stub of a kind from
-# the engine's `data/location/town.yml`, laid out when somebody walks in.
+# engine's `town.rs`), always from a PLAN (`#planned?`): strips (`TownStrip`)
+# and plots (`Plot`) in the town's own plane. The one reader lays out every
+# plan alike: each strip nobody named cut into stretches no longer than
+# `LONGEST_STRETCH` and a named one laid out whole under its name, every
+# shared wall opened, up to `DESIGNED_MAX_EXITS` doorways a stretch, every
+# way into the town landing on the first strip with a doorway free, each
+# building stood on its plot's stretch, and a LOT -- a building stub of a
+# kind from the engine's `data/location/town.yml`, laid out when somebody
+# walks in -- dealt onto each plot that names no building.
+#
+# A DESIGNED PLAN is the world file's (`town: plan:`). A town with none is
+# given one: the engine DRAWS it from the count, the town's seed and the
+# real widths of `data/location/size.yml` (`town_generator.rs`) -- a square
+# or a high street, side streets and yards off it, plots along them, each
+# strip named by its side of the square -- and writes it to these same rows
+# before it reads it, so from then on the town is planned and the doctor,
+# the map and the exporter read it as they read a designed one. The count is
+# then the plan's: `streets` is its strips that are not a square, and
+# `square` whether its first strip is one (`Story::Doctor` reads the row
+# against the plan). A plan is coordinates, never behaviour.
 #
 # LAID OUT ONCE, and then left alone -- VISION principle 7. Either the world's
 # post-pull step lays it out (`Update::Steps::LayOutTowns`), or the engine
-# does on the turn somebody first walks into the town place; both write the
-# same rows from the same seed. The town place itself is never written and
-# never sent to a model: nothing describes it but its streets.
+# does on the turn somebody first walks into the town place; both draw the
+# same plan from the same seed. A town laid out before the engine drew plans
+# has rooms and no strips, and is never drawn or laid out again. The town
+# place itself is never written and never sent to a model: nothing describes
+# it but its streets.
 #
 # A WORLD SUPPLIES PARAMETERS, NEVER BEHAVIOUR (AGENTS.md). This row is the
-# two numbers the layout reads; what they lay out is the engine's.
-#
-# OR A DESIGNED PLAN (`#planned?`): strips (`TownStrip`) and plots (`Plot`)
-# in the town's own plane, which the engine lays out instead of a grid
-# drawn from the count (`town::lay_out_plan`): each strip nobody named cut
-# into stretches no longer than `LONGEST_STRETCH` and a named one laid out
-# whole under its name (`TownStrip`), every shared wall opened, up to
-# `DESIGNED_MAX_EXITS` doorways a stretch, each building stood on its plot's
-# stretch, and a lot dealt only onto a plot that names no building. The
-# count is then the plan's: `streets` is its strips that are not a square,
-# and `square` whether its first strip is one (`Story::Doctor` reads the
-# row against the plan). The plan is coordinates, never behaviour.
+# two numbers the drawing reads, or the plan the world drew itself.
 #
 # WHO WRITES IT: `WorldSeed::Loader`, from a location's `town:` key, and
 # nothing else. `WorldSeed::Exporter` writes the key back.
@@ -43,7 +47,8 @@ class Town < ApplicationRecord
 
   # THE MOST DOORWAYS A STRETCH OF A PLANNED TOWN IS GIVEN, the engine's
   # `town::DESIGNED_MAX_EXITS`: its plots' doors as well as its ways to the
-  # stretches around it. A town laid out from its count keeps
+  # stretches around it. A plan the engine draws is held to it too; only a
+  # town laid out before the engine drew plans keeps
   # `Location::ExitsSchema::MAX_EXITS`.
   DESIGNED_MAX_EXITS = 12
 
@@ -53,8 +58,8 @@ class Town < ApplicationRecord
   LONGEST_STRETCH = 40
 
   belongs_to :location, inverse_of: :town
-  # A DESIGNED PLAN, when the world file gives one (`town: plan:`): the town is
-  # then laid out from these rather than from its count (`#planned?`).
+  # ITS PLAN (`#planned?`): the world file's (`town: plan:`), or the one the
+  # engine drew from the count and kept here as it laid the town out.
   has_many :strips, -> { order(:position) }, class_name: "TownStrip", dependent: :delete_all, inverse_of: :town
   has_many :plots, -> { order(:position) }, dependent: :delete_all, inverse_of: :town
 
@@ -63,18 +68,20 @@ class Town < ApplicationRecord
   validates :square, inclusion: { in: [ true, false ] }
 
   # HOW MANY ROOMS A TOWN IS DRAWN WITH: its streets, at most `MOST_STREETS`,
-  # and its square; at least one. The engine's `town::room_count`, so a count
+  # and its square; at least one. The engine draws that many strips and names
+  # every one, so each is one room. The engine's `town::room_count`, so a count
   # outside the validation above (a row raw SQL wrote) is read as the engine
   # reads it.
   def self.room_count(streets, square:) = (streets.to_i.clamp(0, MOST_STREETS) + (square ? 1 : 0)).clamp(1, nil)
 
   # THE MOST DOORWAYS A TOWN OF `rooms` ROOMS CAN EVER GIVE ITS WAYS IN AND
-  # ITS BUILDINGS. Every room has `Location::ExitsSchema::MAX_EXITS`, and the
-  # rooms are joined by at least the `rooms - 1` doorways a serpentine needs,
-  # each of which takes one from each end; the engine's extra doors only take
-  # more. So no layout of the town fronts more than this, and a town asked to
-  # front more leaves some on the town place (`Story::Doctor`).
-  def self.most_frontages(rooms) = (rooms * Location::ExitsSchema::MAX_EXITS) - (2 * (rooms - 1))
+  # ITS BUILDINGS. The plan the engine draws gives every room
+  # `DESIGNED_MAX_EXITS`, and joins the rooms by at least the `rooms - 1`
+  # doorways that reach every one, each of which takes one from each end; a
+  # wall more shared only takes more. So no drawing of the town fronts more
+  # than this, and a town asked to front more leaves some on the town place
+  # (`Story::Doctor`).
+  def self.most_frontages(rooms) = (rooms * DESIGNED_MAX_EXITS) - (2 * (rooms - 1))
 
   # WHICH SIDE OF A TOWN'S STREET THE BUILDING `building_id` FRONTS IT ON: one
   # of `open`, the sides of the street no other street of the town opens onto,
