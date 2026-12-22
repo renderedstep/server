@@ -44,6 +44,14 @@
             </rect>
           <% end %>
 
+          <%# A planned town's plan, from its rows: each strip under the
+              stretches laid out in it, each plot with its door cell. %>
+          <% storey.strips.each do |strip| %>
+            <rect class="plan-strip plan-strip-<%= strip.kind.parameterize %>" x="<%= strip.x %>" y="<%= strip.y %>" width="<%= strip.width %>" height="<%= strip.height %>">
+              <title><%= strip.reading %></title>
+            </rect>
+          <% end %>
+
           <% storey.rooms.each do |room| %>
             <% if room.outline %>
             <polygon class="room<%= " stub" if room.stub? %><%= " here" if room.here? %><%= " dangerous" if room.dangerous? %><%= " hazardous" if room.hazardous? %>"
@@ -70,6 +78,19 @@
             <line class="door" x1="<%= door.x1 %>" y1="<%= door.y1 %>" x2="<%= door.x2 %>" y2="<%= door.y2 %>">
               <title><%= door.reading %></title>
             </line>
+          <% end %>
+
+          <% storey.plots.each do |plot| %>
+            <rect class="plan-plot<%= " named" if plot.name %>" x="<%= plot.x %>" y="<%= plot.y %>" width="<%= plot.width %>" height="<%= plot.height %>">
+              <title><%= plot.reading %></title>
+            </rect>
+            <rect class="plan-door" x="<%= plot.door_x %>" y="<%= plot.door_y %>" width="<%= Story::Map::PACE %>" height="<%= Story::Map::PACE %>">
+              <title>door of <%= plot.label %></title>
+            </rect>
+            <text class="plan-plot-name" x="<%= plot.x + (plot.width / 2.0) %>" y="<%= plot.y + (plot.height / 2.0) %>" text-anchor="middle">
+              <%= truncate(plot.label, length: 14) %>
+              <title><%= plot.reading %></title>
+            </text>
           <% end %>
 
           <% storey.frontages.each do |frontage| %>
@@ -110,11 +131,12 @@
             </li>
           <% end %>
         </ul>
-        <% if storey.doorways.any? || storey.stairs.any? || storey.frontages.any? %>
+        <% if storey.doorways.any? || storey.stairs.any? || storey.frontages.any? || storey.plots.any? %>
           <ul class="map-way-key" aria-label="Ways on storey <%= storey.z %>">
             <% storey.doorways.each do |door| %><li>Door: <%= door.reading %></li><% end %>
             <% storey.stairs.each do |stair| %><li><%= stair.reading %></li><% end %>
             <% storey.frontages.each do |frontage| %><li><%= frontage.reading %></li><% end %>
+            <% storey.plots.each do |plot| %><li><%= plot.reading %></li><% end %>
           </ul>
         <% end %>
       </section>

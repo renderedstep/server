@@ -266,8 +266,24 @@ class Story::Map
   # height -- 2.5D, so there is nothing vertical to draw.
   #
   # `frontages` is a town's (`Town`), and none for anything else.
-  Storey = Data.define(:z, :rooms, :doorways, :stairs, :frontages) do
-    def initialize(z:, rooms:, doorways:, stairs:, frontages: []) = super
+  Storey = Data.define(:z, :rooms, :doorways, :stairs, :frontages, :strips, :plots) do
+    def initialize(z:, rooms:, doorways:, stairs:, frontages: [], strips: [], plots: []) = super
+  end
+
+  # A STRIP OF A PLANNED TOWN'S PLAN (`TownStrip`): the street, square or yard
+  # as the plan drew it, whose stretches are the rooms drawn inside it. In
+  # pixels in the plane's drawing.
+  StripMark = Data.define(:position, :kind, :x, :y, :width, :height) do
+    def reading = "strip #{position}, a #{kind}"
+  end
+
+  # A PLOT OF A PLANNED TOWN'S PLAN (`Plot`): the ground a building stands on,
+  # its door cell, and the building's name, or its lot's kind before the town
+  # is laid out. In pixels in the plane's drawing. A plotted building is
+  # drawn here, where it stands, rather than as a frontage bar.
+  PlotMark = Data.define(:position, :name, :kind, :side, :x, :y, :width, :height, :door_x, :door_y) do
+    def label = name || kind || "a lot"
+    def reading = "#{label} stands on plot #{position}, #{side} of its street, its door at the marked cell"
   end
 
   # A BUILDING FRONTING A TOWN'S STREET, drawn as a bar on the side of the
@@ -609,6 +625,7 @@ class Story::Map
     storeys = rooms.group_by { |room| room.box.z }.sort_by { |z, _| -z }.map do |z, on_this_storey|
       build_storey(z, on_this_storey, origin_x, origin_y)
     end
+    storeys = with_the_plan(place.town, storeys, origin_x, origin_y) if place.town&.planned?
 
     Interior.new(place: place, footprint: footprint,
                  origin_x: origin_x, origin_y: origin_y,
@@ -642,17 +659,44 @@ class Story::Map
                frontages: frontages_on(drawn))
   end
 
+  # --- a planned town's plan ---------------------------------------------------
+
+  # A PLANNED TOWN'S GROUND STOREY WITH ITS PLAN ON IT: every strip and every
+  # plot, from the rows and nothing else, whether or not the town is laid
+  # out yet -- before it is, the plan is the whole drawing.
+  def with_the_plan(town, storeys, origin_x, origin_y)
+    ground = storeys.find { |storey| storey.z.zero? } || Storey.new(z: 0, rooms: [], doorways: [], stairs: [])
+    to_x = ->(paces) { (paces - origin_x) * PACE }
+    to_y = ->(paces) { (paces - origin_y) * PACE }
+    strips = town.strips.map do |strip|
+      StripMark.new(position: strip.position, kind: strip.kind, x: to_x.call(strip.x), y: to_y.call(strip.y),
+                    width: strip.width * PACE, height: strip.depth * PACE)
+    end
+    plots = town.plots.includes(:building).map do |plot|
+      PlotMark.new(position: plot.position, name: plot.building&.name, kind: plot.kind || plot.building&.kind,
+                   side: plot.side, x: to_x.call(plot.x), y: to_y.call(plot.y),
+                   width: plot.width * PACE, height: plot.depth * PACE,
+                   door_x: to_x.call(plot.door_x), door_y: to_y.call(plot.door_y))
+    end
+    planned = ground.with(strips: strips, plots: plots)
+    (storeys - [ ground ] + [ planned ]).sort_by { |storey| -storey.z }
+  end
+
   # --- a town's frontages -----------------------------------------------------
 
   # EVERY BUILDING FRONTING A STREET OF A TOWN ON THIS STOREY, each on the side
   # its street's writer is told it stands on. A street of a town is a placed
   # room whose parent has a `Town`; anything else fronts nothing.
+  #
+  # A BUILDING ON A PLOT is drawn on its plot instead (`#with_the_plan`).
   def frontages_on(rooms)
     rooms.flat_map do |room|
       street = room.node.location
-      next [] unless street.parent_location_id && locations_by_id[street.parent_location_id]&.town
+      town = street.parent_location_id && locations_by_id[street.parent_location_id]&.town
+      next [] unless town
 
-      fronted_from(street).group_by(&:last).flat_map do |side, pairs|
+      plotted = town.plots.filter_map(&:building_id)
+      fronted_from(street).reject { |building, _| plotted.include?(building.id) }.group_by(&:last).flat_map do |side, pairs|
         pairs.each_with_index.map { |(building, _), index| build_frontage(room, building, side, index, pairs.size) }
       end
     end

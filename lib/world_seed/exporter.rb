@@ -646,8 +646,14 @@ class WorldSeed::Exporter
       # as such, with the footprint the engine laid them out in, so a fresh
       # load is the same town already laid out: the engine lays out only a
       # town with no street (`Town#laid_out?`), and never this one again.
+      #
+      # A PLANNED TOWN IS WRITTEN WITH ITS PLAN, strip by strip and plot by
+      # plot in position order, each plot naming its building when it has one
+      # -- a lot the engine dealt onto it too, which the export carries as a
+      # row -- so the loader writes the same rows back (`#load_plan!`).
       if location.town
-        document["town"] = { "streets" => location.town.streets, "square" => (true if location.town.square) }.compact
+        document["town"] = { "streets" => location.town.streets, "square" => (true if location.town.square),
+                             "plan" => plan_document(location.town) }.compact
       end
       document["teaser"] = text(location.teaser)
       if location.realized?
@@ -685,6 +691,19 @@ class WorldSeed::Exporter
   # would export a room's chair three times -- once as the world's and once per
   # game that had walked in -- and re-loading the file would refuse the
   # duplicate names.
+  # A TOWN'S PLAN BLOCK, or nil for a town with none.
+  def plan_document(town)
+    return nil unless town.planned?
+
+    rectangle = ->(row) { { "x" => row.x, "y" => row.y, "width" => row.width, "depth" => row.depth } }
+    strips = town.strips.map { |strip| { "kind" => strip.kind }.merge(rectangle.call(strip)) }
+    plots = town.plots.includes(:building).map do |plot|
+      { "strip" => plot.strip, "side" => plot.side }.merge(rectangle.call(plot))
+        .merge("door" => [ plot.door_x, plot.door_y ], "building" => plot.building&.name, "kind" => plot.kind).compact
+    end
+    { "strips" => strips, "plots" => plots.presence }.compact
+  end
+
   def items_document(owner)
     owner.items.templates.order(:name).map do |item|
       document = { "name" => item.name, "description" => text(item.description) }
