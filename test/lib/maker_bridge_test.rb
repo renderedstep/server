@@ -149,6 +149,24 @@ class MakerBridgeTest < ActiveSupport::TestCase
     assert_equal "Because it only knows her as Annis.\n\nMore in Infinitary: A longer answer on names.", written["words"]
   end
 
+  test "the executable, run as its own process with no Rails, draws a chat answer whose relay record carries a card" do
+    post(70, channel: "chat", line: "hello")
+    rails = @root.join("rails.sh")
+    rails.write("#!/bin/sh\nexit 0\n")
+    rails.chmod(0o755)
+    env = { "MAKER_LETTERBOX_DIR" => @letterbox.to_s, "MAKER_BRIDGE_RAILS" => rails.to_s, "MAKER_BRIDGE_RELAY" => @relay.to_s,
+            "MAKER_BRIDGE_STATE" => @root.join("state").to_s, "POCKET_RELAY_SPOOL" => @spool.to_s }
+    run = -> { Open3.capture2e(env, RbConfig.ruby, Rails.root.join("bin/maker-bridge").to_s, "--once") }
+    run.call
+    spool_record(70, state: "replied", reply: { "words" => "Short answer.", "problem" => false },
+                     cards: [ { "id" => "c1", "title" => "Longer answer" } ])
+
+    out, status = run.call
+
+    assert status.success?, out
+    assert_equal "Short answer.\n\nMore in Infinitary: Longer answer.", JSON.parse(@letterbox.join("maker-line-70.reply.json").read)["words"]
+  end
+
   test "a chat message the relay gave up on is answered in the app's words, not left waiting" do
     post(21, channel: "chat", line: "hello")
     bridge.tick

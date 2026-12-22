@@ -36,6 +36,11 @@ require "time"
 # stand-up note itself, as the sit-down rule says, so a forgotten sit-down does
 # not hold work for ever.
 #
+# PLAIN RUBY ONLY. `bin/maker-bridge` runs as its own process and never loads
+# Rails, so nothing here may use ActiveSupport (`presence`, `blank?`, `1.hour`).
+# The tests that run inside Rails cannot see that; `test/lib/maker_bridge_test.rb`
+# also runs the executable.
+#
 # NOTHING FROM A LINE IS EVER PUT IN A SHELL: arguments are an array and the
 # words go on standard input.
 #
@@ -212,7 +217,10 @@ class MakerBridge
       return unless reply.is_a?(Hash) && reply["words"].is_a?(String) && !reply["words"].strip.empty?
       return "I could not answer that in Infinitary: #{reply['words'].strip}" if reply["problem"]
 
-      titles = Array(record["cards"]).filter_map { |card| card["title"].presence if card.is_a?(Hash) }
+      titles = Array(record["cards"]).filter_map do |card|
+        title = card["title"].to_s.strip if card.is_a?(Hash)
+        title unless title.nil? || title.empty?
+      end
       reply["words"].strip + (titles.empty? ? "" : "\n\nMore in Infinitary: #{titles.join('; ')}.")
     when "failed", "no_reply"
       "Infinitary did not answer this one (#{record['state'].tr('_', ' ')}). Ask again, or look in Infinitary."
@@ -261,8 +269,6 @@ class MakerBridge
   def read_json(path)
     document = JSON.parse(path.read)
     document if document.is_a?(Hash)
-  rescue Errno::ENOENT
-    nil # the relay writes its record after the file is handed over; not there yet is not an error
   rescue JSON::ParserError, SystemCallError => e
     log "#{path} unreadable: #{e.message}"
     nil

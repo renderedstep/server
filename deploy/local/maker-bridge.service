@@ -6,8 +6,6 @@
 #   cp deploy/local/maker-bridge.service ~/.config/systemd/user/
 #   systemctl --user daemon-reload
 #   systemctl --user enable --now maker-bridge
-#
-# Run as your own user: Infinitary's command refuses programs it started itself.
 
 [Unit]
 Description=Maker bridge (the Marked story's letterbox to Infinitary)
