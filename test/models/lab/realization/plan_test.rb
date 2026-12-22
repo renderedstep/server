@@ -15,9 +15,9 @@ class Lab::Realization::PlanTest < ActiveSupport::TestCase
         "floor_shape" => shape, "stairs_to" => [ 0 ] }
     ]
     storeys = Lab::Realization::Plan.for(sample.reading, name: "House").storeys.index_by(&:z)
-    assert_equal "0,0 176,0 176,66 88,66 88,176 0,176", storeys[0].rooms.first.outline
+    assert_equal "0,0 88,0 88,33 44,33 44,88 0,88", storeys[0].rooms.first.outline
     door = storeys[0].doorways.sole
-    assert_equal [ 88, 99.0, 88, 143.0 ], [ door.x1, door.y1, door.x2, door.y2 ]
+    assert_equal [ 44, 49.5, 44, 71.5 ], [ door.x1, door.y1, door.x2, door.y2 ]
     assert_equal [ true ], storeys[0].stairs.map(&:up)
     assert_equal [ false ], storeys[1].stairs.map(&:up)
     assert_match(/exact landing not recorded/, storeys[0].stairs.sole.reading)

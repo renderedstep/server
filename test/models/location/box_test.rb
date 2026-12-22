@@ -230,8 +230,8 @@ class Location::BoxTest < ActiveSupport::TestCase
   # THE ONE PLACE THE PACE BECOMES A LENGTH ANYBODY OUTSIDE THIS FILE SPEAKS,
   # and it is rounded because a pace is already an approximation of a stride.
   test "a room in metres is its paces at the one conversion the engine owns" do
-    assert_equal [ 9, 6 ], box(width: 6, depth: 4).metres
-    assert_equal [ 11, 5 ], box(width: 7, depth: 3).metres
+    assert_equal [ 5, 3 ], box(width: 6, depth: 4).metres
+    assert_equal [ 5, 2 ], box(width: 7, depth: 3).metres
   end
 
   # HALF-OPEN AGAIN: a room ending exactly on the far wall is inside the
@@ -286,7 +286,7 @@ class Location::BoxTest < ActiveSupport::TestCase
   # front of the narrator; this is the assertion that it is a number and not a
   # comment.
   test "a pace has a length in metres" do
-    assert_equal 1.5, Location::Box::METRES_PER_PACE
+    assert_equal 0.75, Location::Box::METRES_PER_PACE
   end
 
   test "the columns are the position and the extent, in the order a file reads them" do

@@ -26,7 +26,11 @@ class Eval::Realization::KeptSetTest < ActiveSupport::TestCase
   # spelling of the name would be a second answer to "what is the baseline".
   BASELINE = Eval::Realization::BASELINE
 
-  ARM = "mistralai/mistral-medium-3.1".freeze
+  ARM = "mistralai/mistral-medium-3-5".freeze
+
+  # The baseline before a pace became 0.75 m, bought on a model no longer
+  # served; the branch before side recorded its requests.
+  DRESSED = "realization-2026-10-29-dressed".freeze
 
   test "the checked-in baseline loads off disk with its provenance in the file" do
     result = kept
@@ -207,7 +211,7 @@ class Eval::Realization::KeptSetTest < ActiveSupport::TestCase
     assert_equal [ BRANCH_ARM ], before.answered_by
     assert_equal Eval::Noise::MIN_RUNS, before.reps
     assert_equal after.corpus_digest, before.corpus_digest, "a before side that built other rooms is not a before side"
-    assert_equal identity.call(BASELINE), identity.call(BRANCH_BEFORE), "the old words are the ones BASELINE sent"
+    assert_equal identity.call(DRESSED), identity.call(BRANCH_BEFORE), "the old words are the ones DRESSED sent"
     assert_not_equal identity.call(BRANCH_BASELINE), identity.call(BRANCH_BEFORE)
     assert_empty full_rows(BRANCH_BEFORE).filter_map { |row| row["error"] }
     assert_includes Eval::MEASUREMENT_FILES, "db/eval/#{BRANCH_BEFORE}/#{Eval::Realization::RESULTS}"
@@ -243,7 +247,7 @@ class Eval::Realization::KeptSetTest < ActiveSupport::TestCase
     assert_in_delta receipt.fetch("receipts").sum { |row| row.fetch("dollars") } +
                     receipt.fetch("previous_attempt").fetch("actual"), receipt.fetch("actual")
     assert_equal 1, receipt.fetch("receipts").count { |row| row.fetch("warmup") }
-    assert receipt.fetch("receipts").all? { |row| row.fetch("model") == ARM }
+    assert receipt.fetch("receipts").all? { |row| row.fetch("model") == "mistralai/mistral-medium-3.1" }
     retries = full_rows(BRANCH_PACKAGE).select { |row| row.dig("facts", "retry") }
     assert_equal Eval::Noise::MIN_RUNS, retries.size
     assert retries.all? { |row| row.fetch("answers").keys == [ "exits" ] && row.fetch("calls") == 1 }

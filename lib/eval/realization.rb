@@ -67,15 +67,20 @@ module Eval::Realization
   # while legacy prompt designation stays fixed; BranchRequests separately
   # checks the full requests, including restored history. KeptSetTest holds
   # both identities to HEAD. Historical sets remain unchanged before sides.
-  BASELINE = "realization-2026-10-29-dressed".freeze
+  # Bought again on the shipping model once a pace became 0.75 m and the
+  # interior rooms' metres halved; `realization-2026-10-29-dressed` is the
+  # set before it, on a model no longer served.
+  BASELINE = "realization-pace-after".freeze
 
   # The kept baseline for the staged ("branch") cases' full requests, which
   # `EngineVectors::KeptRequests` exports to the engine. Its own name because
   # the doorstep room's "Coming Into" block moved six of the seven and none of
   # the other 22, and because the model `BASELINE` was bought on is no longer
   # served: this set is those seven cases on the shipping model, and
-  # `BASELINE` stays the record of the 29 as they were measured.
-  BRANCH_BASELINE = "realization-branches-2026-12-20-coming-in".freeze
+  # `BASELINE` stays the record of the 29 as they were measured. Bought again
+  # when a pace became 0.75 m and the doorstep rooms' metres halved; its
+  # before side is `realization-branches-2026-12-20-coming-in`.
+  BRANCH_BASELINE = "realization-pace-branches-after".freeze
 
   # `BRANCH_BASELINE`'s before side on the same model: the same seven cases
   # with the requests as they were before the "Coming Into" block (the

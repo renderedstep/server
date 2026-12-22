@@ -1,0 +1,12 @@
+{
+  "calls": 28,
+  "warmup_realizations": 1,
+  "failures": 0,
+  "input_tokens": 14954,
+  "output_tokens": 15862,
+  "input_per_million": 1.5,
+  "output_per_million": 7.5,
+  "token_priced_usd": 0.141396,
+  "cap_usd": 2.2,
+  "note": "the readings record no tokens for the warm-up realization, so token_priced_usd leaves it out; the shared key's credits were not read around this run"
+}

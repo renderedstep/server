@@ -282,6 +282,9 @@ module Eval
     db/eval/prompt-ending-2026-12-14-fidelity/prompt.json
     db/eval/prompt-ending-2026-12-14-fidelity/receipts.json
     db/eval/prompt-ending-2026-12-14-fidelity/README.md
+    db/eval/prompt-ending-pace-after/prompt.json
+    db/eval/prompt-ending-pace-after/receipts.json
+    db/eval/prompt-ending-pace-after/README.md
     lib/eval/prompt/ending_version.rb
     lib/eval/prompt/request_version.rb
     lib/eval/realization/request_version.rb
@@ -384,6 +387,9 @@ module Eval
     db/eval/prompt-branches-2026-12-14-fidelity/prompt.json
     db/eval/prompt-branches-2026-12-14-fidelity/receipts.json
     db/eval/prompt-branches-2026-12-14-fidelity/README.md
+    db/eval/prompt-branches-pace-after/prompt.json
+    db/eval/prompt-branches-pace-after/receipts.json
+    db/eval/prompt-branches-pace-after/README.md
     lib/eval/realization.rb
     lib/eval/realization/admissions.rb
     lib/eval/realization/branches.rb
@@ -697,6 +703,16 @@ module Eval
     db/eval/realization-branches-2026-12-20-before/requests.json
     db/eval/realization-branches-2026-12-20-before/receipts.json
     db/eval/realization-branches-2026-12-20-before/README.md
+    db/eval/realization-pace-branches-after/realization.json
+    db/eval/realization-pace-branches-after/readings.json.gz
+    db/eval/realization-pace-branches-after/requests.json
+    db/eval/realization-pace-branches-after/receipts.json
+    db/eval/realization-pace-branches-after/README.md
+    db/eval/realization-pace-after/realization.json
+    db/eval/realization-pace-after/readings.json.gz
+    db/eval/realization-pace-after/requests.json
+    db/eval/realization-pace-after/receipts.json
+    db/eval/realization-pace-after/README.md
     db/eval/desires-dialogue-20260919/README.md
     db/eval/desires-dialogue-20260919/after-board.json
     db/eval/desires-dialogue-20260919/before-board.json

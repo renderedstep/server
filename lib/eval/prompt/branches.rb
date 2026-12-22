@@ -11,8 +11,10 @@ module Eval::Prompt::Branches
   # judged against `prompt-branches-body-after-2026-10-02` (which was bought
   # after the narrator's dead line learned who killed a body, against
   # `prompt-branches-body-before-2026-10-02`); `prompt-branches-2026-09-10` is
-  # the set before all of them, kept as history.
-  BASELINE = "prompt-branches-2026-12-14-fidelity".freeze
+  # the set before all of them, kept as history. Bought again, against
+  # `prompt-branches-2026-12-14-fidelity`, once a pace became 0.75 m and the
+  # metres the moment tells halved.
+  BASELINE = "prompt-branches-pace-after".freeze
 
   def self.capture(corpus = Eval::Prompt.corpus("branches"))
     corpus.cases.sort_by(&:id).group_by(&:shape).transform_values do |cases|
