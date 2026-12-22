@@ -19,8 +19,9 @@
 #
 # OR A DESIGNED PLAN (`#planned?`): strips (`TownStrip`) and plots (`Plot`)
 # in the town's own plane, which the engine lays out instead of a grid
-# drawn from the count (`town::lay_out_plan`): each strip cut into stretches
-# no longer than `LONGEST_STRETCH`, every shared wall opened, up to
+# drawn from the count (`town::lay_out_plan`): each strip nobody named cut
+# into stretches no longer than `LONGEST_STRETCH` and a named one laid out
+# whole under its name (`TownStrip`), every shared wall opened, up to
 # `DESIGNED_MAX_EXITS` doorways a stretch, each building stood on its plot's
 # stretch, and a lot dealt only onto a plot that names no building. The
 # count is then the plan's: `streets` is its strips that are not a square,
@@ -47,7 +48,8 @@ class Town < ApplicationRecord
   DESIGNED_MAX_EXITS = 12
 
   # THE LONGEST A STRETCH OF A PLANNED TOWN'S STRIP RUNS, in paces, the
-  # engine's `town::LONGEST_STRETCH`: a longer strip is cut end to end.
+  # engine's `town::LONGEST_STRETCH`: a longer strip nobody named is cut end
+  # to end. A named strip is one room however long it runs.
   LONGEST_STRETCH = 40
 
   belongs_to :location, inverse_of: :town

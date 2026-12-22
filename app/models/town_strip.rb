@@ -3,7 +3,15 @@
 # The engine lays each strip out as rooms of the town (`town::lay_out_plan`),
 # cutting one longer than its `town::LONGEST_STRETCH` into stretches end to
 # end, so a strip is the design and its stretches are the rooms; nothing
-# here is a room, and nothing a model is told reads it.
+# here is a room, and nothing a model is told reads it but its name.
+#
+# A NAMED STRIP IS ONE ROOM UNDER ITS NAME (`#name`), never cut: the designer
+# drew that room and named it, so the reader lays it out whole and the room
+# writer never renames it. A name that is a room the world already holds
+# standing on its own (the Pit-Head of a mining town) makes the strip that
+# room: the engine moves it into the town's plane with its words kept
+# (`turn::town::adoptable`) rather than making a second one. A name is one
+# room, so two strips of a plan never share one (`Town::Plan`).
 #
 # WHO WRITES IT: `WorldSeed::Loader`, from a town's `plan: strips:`, and
 # nothing else. `WorldSeed::Exporter` writes it back. A town with no strip
@@ -16,6 +24,7 @@ class TownStrip < ApplicationRecord
   validates :kind, inclusion: { in: Location::Kind::KINDS }
   validates :x, :y, numericality: { only_integer: true }
   validates :width, :depth, numericality: { only_integer: true, greater_than: 0 }
+  validates :name, length: { maximum: Location::RoomName::LIMIT - 1 }, allow_nil: true
 
   # ITS RECTANGLE, on the town's ground storey.
   def box = Location::Box.new(x: x, y: y, z: 0, width: width, depth: depth)

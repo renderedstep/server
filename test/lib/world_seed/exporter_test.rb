@@ -413,6 +413,17 @@ class WorldSeed::ExporterTest < ActiveSupport::TestCase
     assert_equal rows.call(story), rows.call(reloaded)
   end
 
+  test "a planned town's strip names round-trip, and a strip with none is written without one" do
+    world = WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-town-of-named-strips.yml").read)
+    world["locations"].find { |row| row["name"] == "Brindle" }["town"]["plan"]["strips"][1].delete("name")
+    story = WorldSeed::Loader.new(world).load!
+
+    strips = WorldSeed::Exporter.new(story).document["locations"].find { |row| row["name"] == "Brindle" }["town"]["plan"]["strips"]
+    assert_equal [ "the market square", nil, "The Mill Yard" ], strips.map { |strip| strip["name"] }
+    assert_not strips[1].key?("name")
+    assert_equal world["locations"].find { |row| row["name"] == "Brindle" }["town"]["plan"]["strips"], strips
+  end
+
   # WHO STANDS ON A FLOOR: its monster level, and its guards by full name, each
   # written as the file posted them -- `absent: true`, nowhere, with `stats` --
   # even once the layout has stood them in a room.

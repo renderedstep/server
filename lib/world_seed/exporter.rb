@@ -696,7 +696,7 @@ class WorldSeed::Exporter
     return nil unless town.planned?
 
     rectangle = ->(row) { { "x" => row.x, "y" => row.y, "width" => row.width, "depth" => row.depth } }
-    strips = town.strips.map { |strip| { "kind" => strip.kind }.merge(rectangle.call(strip)) }
+    strips = town.strips.map { |strip| { "kind" => strip.kind }.merge(rectangle.call(strip), "name" => strip.name).compact }
     plots = town.plots.includes(:building).map do |plot|
       { "strip" => plot.strip, "side" => plot.side }.merge(rectangle.call(plot))
         .merge("door" => [ plot.door_x, plot.door_y ], "building" => plot.building&.name, "kind" => plot.kind).compact
