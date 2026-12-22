@@ -60,6 +60,14 @@ class Update::RegistryTest < ActiveSupport::TestCase
     assert_operator index_of(Update::Steps::LayOutTowns), :<, index_of(Update::Steps::LayOutRooms)
   end
 
+  # A room the layouts give a box places its things there; the backfill
+  # places what a room boxed before them never placed, and the doctor's
+  # footprint checks read the placed world.
+  test "the spots are backfilled after the room layouts and before the repairs" do
+    assert_operator index_of(Update::Steps::LayOutRooms), :<, index_of(Update::Steps::PlaceUnplaced)
+    assert_operator index_of(Update::Steps::PlaceUnplaced), :<, index_of(Update::Steps::SafeRepairs)
+  end
+
   # The doctor's wear checks read the marked things.
   test "the wear marks run before the repairs" do
     assert_operator index_of(Update::Steps::MarkWearable), :<, index_of(Update::Steps::SafeRepairs)

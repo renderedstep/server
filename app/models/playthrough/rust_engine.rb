@@ -271,6 +271,65 @@ module Playthrough::RustEngine
     answer["findings"]
   end
 
+  # WHAT THE DOCTOR REPORTS ABOUT FOOTPRINTS (`Engine::footprint_findings`):
+  # a thing or person whose footprint reaches past its room's floor, and two
+  # on the same floor, among the world's rows and among each game's copies.
+  # Each a hash of `code`, `severity`, `message`, `remedy` and `subject`.
+  def self.footprint_findings(story)
+    raise unbuilt if extension.nil?
+
+    answer = JSON.parse(reading { |file| extension.footprint_findings(file, story.id) })
+    raise exception_for(answer["error"]) if answer["error"]
+
+    answer["findings"]
+  end
+
+  # EVERY WORLD THING AND PERSON A LAID-OUT ROOM HOLDS WITH NO SPOT, given one
+  # by footprint in one transaction on the engine's connection
+  # (`Engine::place_unplaced`), and each game's own copy of such a thing its
+  # world row's spot: each room a hash of its `location` id, `name`, and the
+  # `items`, `people` and `copies` placed, each `{ "id", "x", "y" }`. With
+  # `dry_run` it is read off a snapshot and nothing is written. Asks no
+  # model; a second run answers nothing. `Update::Steps::PlaceUnplaced` is
+  # the caller.
+  def self.place_unplaced(story, dry_run: false)
+    raise unbuilt if extension.nil?
+
+    json = dry_run ? reading { |file| extension.place_unplaced(file, story.id, true) } : extension.place_unplaced(database, story.id, false)
+    answer = JSON.parse(json)
+    raise exception_for(answer["error"]) if answer["error"]
+
+    answer["rooms"]
+  ensure
+    ActiveRecord::Base.connection.clear_query_cache
+  end
+
+  # THE FLOOR A ROW TAKES UP (`footprint::of_item`, a person one pace by
+  # one), as `[width, depth]` in paces. Pure.
+  def self.footprint(record)
+    raise unbuilt if extension.nil?
+
+    answer = JSON.parse(extension.footprint(record.class.table_name, record.attributes.to_json))
+    raise exception_for(answer["error"]) if answer["error"]
+
+    [ answer.fetch("width"), answer.fetch("depth") ]
+  end
+
+  # WHERE THE WORLD PUTS A ROW IN A ROOM BY ITS FOOTPRINT (`spot::fit`), clear
+  # of `standing`, the other rows the world stands there: `{ x:, y: }`, both
+  # nil for a room with no box. Pure; `Location::Placement.in_the_world` is
+  # the caller.
+  def self.place_in_the_world(room, record, standing)
+    raise unbuilt if extension.nil?
+
+    others = standing.map { |other| { "table" => other.class.table_name, "row" => other.attributes } }
+    answer = JSON.parse(extension.place_in_the_world(room.story_id, room.attributes.to_json, record.class.table_name,
+                                                     record.attributes.to_json, others.to_json))
+    raise exception_for(answer["error"]) if answer["error"]
+
+    { x: answer["x"], y: answer["y"] }
+  end
+
   # THE BOX OF A ROOM THAT STANDS ON ITS OWN (`layout::own_box`): at the
   # origin of its own plane, on storey 0, sized from its sort's band, as a
   # hash of the five `Location::Box::COLUMNS`. The size is the engine's rule,

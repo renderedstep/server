@@ -93,6 +93,11 @@ module Update
   #                                 until it is laid out; laid out first, it is
   #                                 a place, and the room layouts never give it
   #                                 a box of its own.
+  #   spots after room layouts,     a room given its box by the layouts has
+  #   before repairs                its things placed there; the backfill
+  #                                 places what a room boxed before them
+  #                                 never placed, and the doctor's footprint
+  #                                 checks read the placed world.
   #   wear marks before repairs     the doctor's wear checks read the marked
   #                                 things.
   #   doctor last                  it reports and never writes, so it is the
@@ -108,6 +113,7 @@ module Update
     Update::Steps::FoldOneRoomPlaces,
     Update::Steps::LayOutTowns,
     Update::Steps::LayOutRooms,
+    Update::Steps::PlaceUnplaced,
     Update::Steps::MarkWearable,
     Update::Steps::SafeRepairs,
     Update::Steps::PointerReader,

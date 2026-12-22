@@ -84,7 +84,10 @@ module EngineData
         "smash" => maybe({ "leaves" => String, "strength" => maybe(Integer), "dexterity" => maybe(Integer), "will" => maybe(Integer) }),
         "names" => [ String ]
       }),
-      "wear" => map(String)
+      "wear" => map(String),
+      # The floor each piece takes up past one pace by one, `[width, depth]`
+      # in paces; only the engine reads it (`footprint.rs`).
+      "footprints" => maybe(map([ Integer ]))
     },
     "item/wear" => { "places" => [ String ], "under" => map(String) },
     "location/generator" => { "nobody_here" => String, "system_prompt" => String, "parameters_instructions" => String },

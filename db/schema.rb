@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_115408) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_160000) do
   create_table "artworks", force: :cascade do |t|
     t.string "subject_type", null: false
     t.integer "subject_id", null: false
@@ -176,6 +176,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_115408) do
     t.string "wear"
     t.boolean "worn", default: false, null: false
     t.string "supply"
+    t.integer "footprint_width"
+    t.integer "footprint_depth"
     t.index ["character_id"], name: "index_items_on_character_id"
     t.index ["location_id", "character_id"], name: "index_items_on_location_id_and_character_id"
     t.index ["location_id"], name: "index_items_on_location_id"

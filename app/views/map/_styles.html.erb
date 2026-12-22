@@ -51,6 +51,16 @@
   .map-plan .plan-plot.named { fill: #ddd2bb; stroke-width: 1.5; }
   .map-plan .plan-door { fill: #926722; }
   .map-plan .plan-plot-name { fill: #3d3426; font-size: 9px; }
+  /* What stands in a room: a thing as the floor it takes up, a person as a
+     disc in their pace; basic until the plan's look is settled. */
+  .map-plan .marker rect { fill: #efe6d2; stroke: #8a7352; stroke-width: 0.8; }
+  .map-plan .marker-person circle { fill: #14756b; stroke: #fff; stroke-width: 0.8; }
+  .map-plan .marker text { fill: #3d3426; font: 3.2px system-ui, sans-serif; pointer-events: none; }
+  .map-plan .marker-person text { fill: #fff; font-size: 2.6px; }
+  .map-marker-key li.marker-person::before { content: "● "; color: #14756b; }
+  .map-room-label.furnished { place-items: start; padding: 2px 4px; }
+  .map-room-label.furnished .map-room-name { font-size: 11px; opacity: 0.75; }
+  .map-room-label.furnished .map-room-size { display: none; }
   /* Text is HTML over the SVG's room bounds: screen-pixel fonts, not scaled
      SVG units. Ordinary names wrap; only cramped rooms clamp to two lines.
      No JavaScript is needed, and pointer events still reach the SVG titles. */
