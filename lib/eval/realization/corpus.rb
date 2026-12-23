@@ -184,6 +184,10 @@ class Eval::Realization::Corpus
 
     def opening_room? = reached_from.blank?
     def expects_new_ground? = expects_new_ground == true
+
+    # WHETHER IT NAMES A ROOM BY ITS PLACE IN A TOWN THE ENGINE LAYS OUT
+    # (`Eval::TownRoom`), which is whether it is staged on a file.
+    def town? = Eval::TownRoom.any?([ room, reached_from, also_reaches, absent, unwritten ])
     def held_out? = Eval::Realization.held_out?(story)
 
     # THE INSIDE LABEL AS THE ONE THING IT MEANS, and `expects_inside` above is
@@ -383,6 +387,11 @@ class Eval::Realization::Corpus
   # danger to fall back on and needs no such key.
   def stub_problems(kase)
     found = []
+
+    if kase.typed? && Eval::TownRoom.reference?(kase.room)
+      found << "#{kase.id}: #{kase.room.inspect} names a room of a town by its place in the layout, which " \
+               "the engine lays out -- a case that carries its own stub (`teaser`) names a room no world has"
+    end
 
     if kase.typed?
       if kase.danger.blank?

@@ -1,0 +1,57 @@
+# THE REALIZATION BENCH'S GENERATED-TOWN CASES: the rooms of a town with no
+# designed plan, about to be written. The format is the main corpus's
+# (`realization_corpus.yml`, `Eval::Realization::Corpus`); this file is apart
+# so the main corpus, the town corpus and every set kept against their
+# digests are unmoved by it. `rake eval:realization CORPUS=generated` buys it.
+#
+# Thornwick (`lib/engine_sweep/worlds/a-town-of-three-streets.yml`) is a count
+# and nothing more -- three streets and a square, The North Road its way in,
+# The Shrine and The Inn joined to it and The Smithy a building of it -- and
+# the engine lays it out while the case is staged, so each room is named by
+# its place in the layout (`Eval::TownRoom`): `Thornwick#0` is where the ways
+# in arrive. The same case is then the same case whichever engine drew the
+# town -- the grid of "Thornwick room N" blocks the writer is asked to name,
+# or the drawn plan whose square and streets the engine names itself -- which
+# is what a before/after across that change needs. Each room keeps every way
+# out the layout gave it, so no exits call is made: what is measured is the
+# detail call handed the town's plan.
+#
+# THE NEIGHBOURS ARE ONES BOTH LAYOUTS SHARE: the road lands on the first
+# room, the second room opens off the first, and the third off the second.
+---
+cases:
+- id: generated-town-square
+  story: A Town of Three Streets
+  room: "Thornwick#0"
+  reached_from: The North Road
+  expects_new_ground: false
+  shape: generated-town
+  why: >-
+    WHERE THE ROAD COMES IN: the town's square, written first by whoever walks
+    in from The North Road. Its size, the town around it, the buildings that
+    front it and the side each fronts it on, and the streets leaving it are all
+    the layout's; a description that moves one of them, or names the square
+    when the engine already has, has contradicted a fact it was handed.
+
+- id: generated-town-first-street
+  story: A Town of Three Streets
+  room: "Thornwick#1"
+  reached_from: "Thornwick#0"
+  expects_new_ground: false
+  shape: generated-town
+  why: >-
+    THE FIRST STREET OFF THE SQUARE, walked into from it: a street with lots
+    along it and, on a drawn plan, a name and a sentence saying which way it
+    runs from the square. A description that turns it, or gives it a way out
+    the layout did not, has contradicted a fact it was handed.
+
+- id: generated-town-third-room
+  story: A Town of Three Streets
+  room: "Thornwick#2"
+  reached_from: "Thornwick#1"
+  expects_new_ground: false
+  shape: generated-town
+  why: >-
+    ONE ROOM FURTHER IN, off the first street: on the grid a block like the
+    others, and on a drawn plan whatever the town's seed made the first side
+    strip -- a yard or a side street. The sort and the size are the plan's.

@@ -116,10 +116,15 @@ module Eval::Prompt
   # of, which way that street runs and what it joins, and the houses fronting
   # it -- and no other world has a town.
   TOWN_CORPUS = Rails.root.join("test/fixtures/files/prompt_town_corpus.yml")
+  # A LOOK AROUND IN A TOWN WITH NO DESIGNED PLAN, a twelfth file: the engine
+  # lays the town out while the position is staged, so each position names its
+  # room by its place in the layout (`Eval::TownRoom`) and is the same position
+  # whichever engine drew the town.
+  GENERATED_TOWN_CORPUS = Rails.root.join("test/fixtures/files/prompt_generated_town_corpus.yml")
   CORPORA ={ "main" => CORPUS, "ending" => ENDING_CORPUS, "branches" => BRANCHES_CORPUS,
               "speech" => SPEECH_CORPUS, "parts" => PARTS_CORPUS, "reaction" => REACTION_CORPUS,
               "look" => LOOK_CORPUS, "kin" => KIN_CORPUS, "seen" => SEEN_CORPUS,
-              "shout" => SHOUT_CORPUS, "town" => TOWN_CORPUS }.freeze
+              "shout" => SHOUT_CORPUS, "town" => TOWN_CORPUS, "generated" => GENERATED_TOWN_CORPUS }.freeze
 
   # WHERE A STAGED WORLD IS READ FROM, IN ORDER, and the second root is what
   # makes an ending case possible at all.
@@ -167,8 +172,12 @@ module Eval::Prompt
   # `A Street Laid Out in Stretches` IS THE FIFTH AND THE TOWN CORPUS PLAYS IT
   # ALONE: a town laid out from its designed plan, whose streets are told out
   # of doors.
+  #
+  # `A Town of Three Streets` IS THE SIXTH AND THE GENERATED-TOWN CORPUS PLAYS
+  # IT ALONE: a town with no designed plan, which the engine lays out while the
+  # position is staged.
   STORIES = [ "The Unrecorded Hour", "The Salt Assizes", "The Iron Gate Descends", "The Rook Wood Gate",
-              "A Street Laid Out in Stretches" ].freeze
+              "A Street Laid Out in Stretches", "A Town of Three Streets" ].freeze
 
   # AND THE HELD-OUT WORLD IS STILL HELD OUT HERE, reported apart and never
   # pooled -- `Eval::HELD_OUT`, the same convention `Eval::Board` keeps. It

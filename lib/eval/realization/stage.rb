@@ -310,9 +310,32 @@ class Eval::Realization::Stage
   # the rollback here is a direct `unpin_connection!` that raises nothing -- so a
   # real exception still travels out of here with the transaction rolled back on
   # its way.
+  #
+  # A CASE THAT NAMES A TOWN ROOM (`Eval::TownRoom`) IS STAGED ON A FILE
+  # instead, and yields the same thing: the engine lays the town out on its own
+  # connection, which sees nothing this transaction has not committed. So
+  # every caller of this method stages such a case without knowing it is one.
   def self.open(cases, label: LABEL, &block)
+    return on_file(cases, label: label) { |stages, _file| block.call(stages) } if cases.any?(&:town?)
+
     Eval::Concurrency.rolled_back do
       block.call(cases.to_h { |kase| [ kase.id, new(kase, label: label).stand! ] })
+    end
+  end
+
+  # THE SAME CASES ON A SCRATCH COPY OF THIS DATABASE, committed and with the
+  # sweep's pinned ids, yielded with the copy's path and deleted when the block
+  # returns -- `Eval::Classifier::Stage.on_file`'s shape, for its reason: the
+  # engine sees only what is committed, and its dice are seeded off row ids.
+  # Every read and write inside the block goes to the copy.
+  def self.on_file(cases, label: LABEL)
+    Dir.mktmpdir("eval-stage") do |directory|
+      file = File.join(directory, "stage.sqlite3")
+      EngineSweep::Parity.copy_database!(file)
+      EngineSweep::Parity.on_database(file) do
+        EngineSweep::Walk.pin_ids!(error: Unstageable)
+        yield(cases.to_h { |kase| [ kase.id, new(kase, label: label).stand! ] }, file)
+      end
     end
   end
 
@@ -410,7 +433,7 @@ class Eval::Realization::Stage
   def unwrite!(story)
     kase.unwritten.each do |name|
       room = find_room!(story, name, "unwritten")
-      raise Unstageable, "#{kase.id}: #{name.inspect} is the room this case builds" if room.name == kase.room
+      raise Unstageable, "#{kase.id}: #{name.inspect} is the room this case builds" if room == Eval::TownRoom.find(story, kase.room)
 
       room.update!(description: nil, lore: nil, detail_level: :stub)
     end
@@ -431,7 +454,7 @@ class Eval::Realization::Stage
   # never wrote, hand `Location::Plan` a floor plan with a wall missing out of
   # it, and measure a prompt the app cannot build.
   def wind_back!(story)
-    existing = story.locations.find_by(name: kase.room)
+    existing = Eval::TownRoom.find(story, kase.room)
     if kase.typed?
       if existing
         raise Unstageable, "#{kase.id}: #{kase.story.inspect} already has a room called " \
@@ -543,8 +566,9 @@ class Eval::Realization::Stage
       LocationConnection.exists?(location: other, connected_location: room)
   end
 
+  # By its name, or by its place in a town the engine lays out (`Eval::TownRoom`).
   def find_room!(story, name, key)
-    room = story.locations.find_by(name: name)
+    room = Eval::TownRoom.find(story, name)
     raise Unstageable, "#{kase.id}: #{kase.story.inspect} has no room called #{name.inspect} (#{key})" if room.nil?
 
     room

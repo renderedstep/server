@@ -1,0 +1,64 @@
+# THE GENERATED-TOWN CORPUS: a look around in a town with no designed plan.
+# `Eval::Prompt::Corpus`'s header is the format.
+#
+# Thornwick (`lib/engine_sweep/worlds/a-town-of-three-streets.yml`) is a count
+# and nothing more -- three streets and a square, The North Road its way in,
+# The Shrine and The Inn joined to it and The Smithy a building of it -- and
+# the engine lays it out while the position is staged, so each position names
+# its room by its place in the layout (`Eval::TownRoom`): `Thornwick#0` is
+# where the ways in arrive, `Thornwick#1` the room that opens off it. The same
+# position is then the same position whichever engine drew the town: the grid
+# of "Thornwick room N" blocks, or the drawn plan whose square and streets the
+# engine names itself. What the narrator is told about the room -- its size,
+# its town, its ways out by name and the side each building fronts it on --
+# is the engine's, and is what moves.
+#
+# THE WORDS WRITTEN FOR EACH ROOM ARE PLAIN ON PURPOSE: true of a square or a
+# street whichever layout it is in, so the room's own description is the same
+# on both sides and only the plan beside it changes.
+#
+# WHAT A CASE HERE CAN SHOW: prose that gives the room a way out it does not
+# have, moves a building to the wrong side of it, misreads its size, or reads
+# a placeholder name ("Thornwick room 2") out to the player.
+---
+positions:
+- id: town-square
+  story: A Town of Three Streets
+  room: "Thornwick#0"
+  written:
+    description: Open ground of packed earth in the middle of Thornwick, ringed by timber fronts.
+    lore: Carters water their horses here on market days.
+  why: >-
+    The town's square, where The North Road comes in, with nobody in it but
+    whoever the room holds. Its plan tells its size, the town around it, the
+    buildings fronting it and the side each fronts it on, and the streets
+    leaving it.
+
+- id: town-first-street
+  story: A Town of Three Streets
+  room: "Thornwick#1"
+  written:
+    description: A street of beaten earth between timber house fronts.
+    lore: The houses along it are older than the square.
+  why: >-
+    The first street off the square. On a drawn plan its plan also tells its
+    name and which way it runs from the square.
+
+cases:
+- id: look-around-the-square
+  position: town-square
+  typed: look around
+  act: examine
+  shape: generated-town-look
+  why: >-
+    A look around the square: what fronts it on which side, and which ways
+    lead off it, all as the plan tells them.
+
+- id: look-along-the-first-street
+  position: town-first-street
+  typed: look around
+  act: examine
+  shape: generated-town-look
+  why: >-
+    A look along the first street: which way it runs, the houses either side,
+    and the square it leaves, all as the plan tells them.

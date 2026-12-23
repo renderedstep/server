@@ -32,6 +32,34 @@ class Eval::Realization::CorpusTest < ActiveSupport::TestCase
     end
   end
 
+  # THE GENERATED-TOWN CORPUS VALIDATES, AND ITS ROOMS ARE THE ENGINE'S: each
+  # case names a room by its place in a town nobody laid out, the stage lays
+  # the town out with the engine on a pinned scratch copy, and the room found
+  # is the strip of the plan the engine drew -- the same one every time.
+  test "the generated-town corpus validates and finds each room in the town the engine lays out" do
+    corpus = Eval::Realization.corpus("generated")
+    problems = corpus.problems
+
+    assert_empty problems, "the generated-town realization corpus does not validate:\n  #{problems.join("\n  ")}"
+    assert corpus.cases.all?(&:town?)
+    # One case a copy, as the bench stages them: a second world loaded into the
+    # same copy is issued later ids, and the engine draws its town from them.
+    staged = lambda do
+      corpus.cases.to_h do |kase|
+        Eval::Realization::Stage.open([ kase ]) do |stages|
+          standing = stages.fetch(kase.id)
+          [ kase.id, [ standing.location.name, Location::Plan.for(standing.location).to_prompt ] ]
+        end
+      end
+    end
+    first = staged.call
+
+    assert_equal first, staged.call, "the same town is drawn on every staging"
+    assert_equal({ "generated-town-square" => "the square", "generated-town-first-street" => "the east way",
+                   "generated-town-third-room" => "the east yard" }, first.transform_values(&:first))
+    assert_includes first.fetch("generated-town-first-street").last, "It is all of the east way, which runs east from the square."
+  end
+
   test "every world the corpus names has a file, and the generated one is not a seeded world" do
     Eval::Realization.corpus.stories.each do |story|
       assert_not_nil Eval::Realization.world_file(story), story

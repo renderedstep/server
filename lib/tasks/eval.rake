@@ -209,7 +209,7 @@ namespace :eval do
     abort error.message
   end
 
-  desc "Feed fixed facts to one turn and score the prose. REPS=4 MODELS=a,b SET=<name> CORPUS=main|ending|branches|speech|parts|reaction|look|kin|seen|shout SAMPLE=12 YES=1"
+  desc "Feed fixed facts to one turn and score the prose. REPS=4 MODELS=a,b SET=<name> CORPUS=main|ending|branches|speech|parts|reaction|look|kin|seen|shout|town|generated SAMPLE=12 YES=1"
   task prompt: :environment do
     PromptTasks.run!
   end
@@ -274,7 +274,7 @@ namespace :eval do
     abort error.message
   end
 
-  desc "Prompt message and schema request identities -- offline, no model call. CORPUS=main|ending|branches|speech|parts|reaction|look|kin|seen|shout"
+  desc "Prompt message and schema request identities -- offline, no model call. CORPUS=main|ending|branches|speech|parts|reaction|look|kin|seen|shout|town|generated"
   task prompt_digest: :environment do
     corpus = Eval::Prompt.corpus(PromptTasks.corpus_name)
     puts JSON.pretty_generate(Eval::Prompt::RequestVersion.offline(corpus).merge(corpus_digest: Eval::Prompt.digest(corpus)))
@@ -362,7 +362,8 @@ namespace :eval do
     # is over the cases it built, so a targeted set is compared only with a set
     # of the same cases.
     # `CORPUS=town` builds the stretches of a town's street instead of the
-    # main corpus (`Eval::Realization::CORPORA`).
+    # main corpus, and `CORPUS=generated` the rooms of a town the engine lays
+    # out while the case is staged (`Eval::Realization::CORPORA`).
     def corpus
       found = Eval::Realization.corpus(ENV["CORPUS"].presence || "main")
       if (named = ENV["CASES"].presence&.split(",")&.map(&:strip))

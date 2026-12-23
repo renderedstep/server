@@ -63,7 +63,12 @@ module Eval::Realization
   # ground is told out of doors by the engine's plan, which no room in the
   # main corpus is (`Location::Plan#town_ground?`). `CORPUS=town` buys it.
   TOWN_CORPUS = Rails.root.join("test/fixtures/files/realization_town_corpus.yml")
-  CORPORA = { "main" => CORPUS, "town" => TOWN_CORPUS }.freeze
+  # THE ROOMS OF A TOWN WITH NO DESIGNED PLAN, which the engine lays out while
+  # the case is staged, so each is named by its place in the layout
+  # (`Eval::TownRoom`) and one case is the same case whichever engine drew the
+  # town. `CORPUS=generated` buys it.
+  GENERATED_TOWN_CORPUS = Rails.root.join("test/fixtures/files/realization_generated_town_corpus.yml")
+  CORPORA = { "main" => CORPUS, "town" => TOWN_CORPUS, "generated" => GENERATED_TOWN_CORPUS }.freeze
 
   # Where a run's numbers land, beside `prompt.json` and `classifier.json`. Its
   # own file, because a set may legitimately hold any of them.
@@ -167,9 +172,13 @@ module Eval::Realization
   # engine's plan (`Location::Plan#town_ground?`): the street a stretch is
   # of, which way that street runs and what it joins, and up to twelve
   # doorways a stretch, ten of them houses. No other world reaches that prompt.
+  #
+  # `A Town of Three Streets` IS THE ONE WORLD WITH A TOWN NOBODY LAID OUT: a
+  # count and a square, which the engine lays out while the case is staged
+  # (`Eval::TownRoom`).
   STORIES = [
     "The Unrecorded Hour", "The Lunar Cartographer", "The Salt Assizes", "The Iron Gate Descends",
-    "The Quay House", "A Street Laid Out in Stretches"
+    "The Quay House", "A Street Laid Out in Stretches", "A Town of Three Streets"
   ].freeze
 
   # AND THE HELD-OUT WORLD IS STILL HELD OUT, reported apart and never pooled --
