@@ -33,10 +33,10 @@ class TownTest < ActiveSupport::TestCase
     assert_equal 4, build(:town).rooms
   end
 
-  test "the most frontages is every doorway less the two each serpentine join takes" do
-    assert_equal 4, Town.most_frontages(1)
-    assert_equal 6, Town.most_frontages(2)
-    assert_equal 10, Town.most_frontages(4)
+  test "the most frontages is every doorway of a drawn plan less the two each join between its rooms takes" do
+    assert_equal 12, Town.most_frontages(1)
+    assert_equal 22, Town.most_frontages(2)
+    assert_equal 42, Town.most_frontages(4)
   end
 
   test "a frontage side is drawn from the open sides, the same every time, and from all four with none open" do

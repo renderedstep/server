@@ -62,6 +62,25 @@ class Story::Map::TownPlanTest < ActiveSupport::TestCase
     end
   end
 
+  # A town the engine draws can be under a hundred paces across, and the page
+  # scales it up to the same width as Pitmouth's five hundred; type sized for
+  # Pitmouth would then swamp it.
+  test "labels are sized to the town, so a small town's come out the size of a large one's on the screen" do
+    story, kitchen = planned_town
+    story.define_singleton_method(:opening_location) { kitchen }
+    plan = Story::Map.new(story).town_plans.sole
+    share = plan.width / Story::Map::TownPlan::TYPE_ACROSS
+    assert_operator share, :<, 1
+
+    Story::Map::TownPlan::TYPE.each do |width, sizes|
+      assert_in_delta sizes[:place] * share, plan.type(width)[:place], 0.0001
+      assert_in_delta sizes[:place] * share, plan.labels(width).find { |label| label.lines == [ "The Marsh House" ] }.size, 0.0001
+    end
+
+    plan.define_singleton_method(:width) { 600 }
+    assert_equal Story::Map::TownPlan::TYPE[:narrow], plan.type(:narrow), "a town as wide as Pitmouth keeps the type as it is"
+  end
+
   test "the scale bars are round numbers of metres and paces" do
     story, = planned_town
     plan = Story::Map.new(story).town_plans.sole

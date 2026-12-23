@@ -89,6 +89,21 @@ class Eval::Prompt::CorpusTest < ActiveSupport::TestCase
     FAILED
   end
 
+  # A TOWN NOBODY LAID OUT, staged with the engine laying it out (`Eval::TownRoom`):
+  # the corpus validates, and the narrator is told the street the engine drew.
+  test "the generated-town corpus validates and its narrator is told the town the engine lays out" do
+    corpus = Eval::Prompt.corpus("generated")
+    problems = EngineSweep.without_a_model { corpus.problems }
+
+    assert_empty problems, "#{Eval::Prompt::GENERATED_TOWN_CORPUS} does not validate:\n#{problems.join("\n")}"
+    bench = Eval::Prompt::Bench.new(corpus: corpus, io: nil)
+    kase = corpus.cases.find { |candidate| candidate.id == "look-along-the-first-street" }
+    told = EngineSweep.without_a_model { Eval::Prompt::RequestVersion.capture(bench, corpus, kase) }.fetch(:user)
+
+    assert_includes told, "The player is in the east way: A street of beaten earth between timber house fronts."
+    assert_includes told, "It is all of the east way, which runs east from the square."
+  end
+
   test "the ending corpus is all ending cases and reaches both of the arc's endings" do
     corpus = Eval::Prompt.corpus("ending")
 

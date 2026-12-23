@@ -139,7 +139,18 @@ class Eval::Classifier::Stage
   # different prompt, on every database it was staged in. A bench whose
   # prompt the engine's dice can reach pins; the counters come back with the
   # rollback, or with the copy.
+  #
+  # A POSITION IN A TOWN ROOM (`Eval::TownRoom`) IS STAGED ON A FILE instead,
+  # pinned, and yields the same thing: the engine lays the town out on its own
+  # connection, which sees nothing this transaction has not committed, and
+  # draws it from the pinned ids.
   def self.open(positions, label: LABEL, retitle: false, roots: ROOTS, pinned: false, &block)
+    if positions.any? { |position| Eval::TownRoom.reference?(position.room) }
+      return on_file(positions, label: label, retitle: retitle, roots: roots, pinned: true) do |stages, _file|
+        block.call(stages)
+      end
+    end
+
     Eval::Concurrency.rolled_back do
       EngineSweep::Walk.pin_ids!(error: Unstageable) if pinned
       block.call(positions.to_h { |position|
@@ -161,6 +172,7 @@ class Eval::Classifier::Stage
   # (`EngineSweep::Parity.on_database`), so what the block reads back is what
   # the engine left.
   def self.on_file(positions, label: LABEL, retitle: false, roots: ROOTS, pinned: false)
+    pinned ||= positions.any? { |position| Eval::TownRoom.reference?(position.room) }
     Dir.mktmpdir("eval-stage") do |directory|
       file = File.join(directory, "stage.sqlite3")
       EngineSweep::Parity.copy_database!(file)
@@ -223,7 +235,7 @@ class Eval::Classifier::Stage
   # the room holds them.
   def write_the_room!(story)
     written = position.try(:written).presence or return
-    room = story.locations.find_by(name: position.room)
+    room = Eval::TownRoom.find(story, position.room)
     raise Unstageable, "#{position.id}: #{story.title.inspect} has no room called #{position.room.inspect}" if room.nil?
     raise Unstageable, "#{position.id}: #{position.room.inspect} is written already" unless room.stub?
 
@@ -240,7 +252,7 @@ class Eval::Classifier::Stage
       person = story.characters.find_by(fullname: fullname)
       raise Unstageable, "#{position.id}: #{story.title.inspect} has nobody called #{fullname.inspect}" if person.nil?
 
-      room = room_name && story.locations.find_by(name: room_name)
+      room = room_name && Eval::TownRoom.find(story, room_name)
       if room_name && room.nil?
         raise Unstageable, "#{position.id}: #{story.title.inspect} has no room called #{room_name.inspect}"
       end
@@ -280,7 +292,7 @@ class Eval::Classifier::Stage
   # and its guard is per template, so calling it here and again on the first
   # typed line does nothing the second time.
   def move_to_room!(playthrough, story)
-    room = story.locations.find_by(name: position.room)
+    room = Eval::TownRoom.find(story, position.room)
     raise Unstageable, "#{position.id}: #{story.title.inspect} has no room called #{position.room.inspect}" if room.nil?
 
     playthrough.update!(current_location: room)

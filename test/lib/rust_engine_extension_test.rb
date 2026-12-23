@@ -430,7 +430,12 @@ class RustEngineExtensionTest < ActiveSupport::TestCase
         assert_equal [ Town::SQUARE, Town::STREET, Town::STREET, Town::STREET ], streets.map(&:kind)
         assert_equal streets.first, Location::Interior.way_in(town.reload)
         assert_includes streets.first.exits.map(&:name), "The North Road"
-        assert_equal [ town.width, town.depth ], [ 40, 40 ]
+        assert town.town.planned?, "the plan the engine drew is kept"
+        assert_equal streets.map(&:name), town.town.strips.map(&:name), "one room a strip, under the strip's name"
+        streets.each do |street|
+          assert street.x + street.width <= town.width && street.y + street.depth <= town.depth,
+                 "#{street.name} stands inside the town's footprint, which the drawing keeps or outgrows"
+        end
 
         Update::Steps::LayOutRooms.new.call
         assert_nil town.reload.box, "a laid-out town is a place, never a room standing on its own"
@@ -441,11 +446,13 @@ class RustEngineExtensionTest < ActiveSupport::TestCase
   end
 
   # THE MAP DRAWS EACH BUILDING WHERE THE STREET'S WRITER IS TOLD IT STANDS.
-  # Laid out on the sweep's own ids (`EngineSweep::Walk.pin_ids!`), the side
-  # is the one the engine's request for the square says (the
-  # a-town-laid-out-before-it-is-written script: "The Shrine, which fronts it
-  # on the north side"), since both roll it on the story and the building.
-  test "the map draws a town's frontages on the sides its streets are told" do
+  # Laid out on the sweep's own ids (`EngineSweep::Walk.pin_ids!`), the town
+  # is drawn a plan and kept, and the map draws it as a town plan: each
+  # building on its plot, on the side of the square the engine's request for
+  # the square says (the a-town-laid-out-before-it-is-written script: "The
+  # Inn and The Shrine, which front it on the north side; The Smithy, which
+  # fronts it on the south side"), since both read the plot's side.
+  test "the map draws a drawn town's buildings on the sides its streets are told" do
     script = EngineSweep.scripts.find { |candidate| candidate.name == "a-town-laid-out-before-it-is-written" }
     Dir.mktmpdir do |directory|
       file = File.join(directory, "frontages.sqlite3")
@@ -456,17 +463,21 @@ class RustEngineExtensionTest < ActiveSupport::TestCase
         story = walk.send(:load_world!)
         Update::Steps::LayOutTowns.new.call
 
-        interior = Story::Map.new(story).interiors.find { |drawn| drawn.name == "Thornwick" }
-        storey = interior.storeys.sole
-        square = storey.frontages.select { |frontage| frontage.street == "Thornwick room 1" }
+        map = Story::Map.new(story)
+        plan = map.town_plans.sole
+        assert_equal "Thornwick", plan.name
+        assert_equal [ "the square", "the east way", "the east yard", "the east alley" ], plan.stretches.map { |stretch| stretch.room.name }
+        square = plan.grounds.first
+        assert_equal "the square", square.name
 
-        assert_equal [ 4, 4 ], [ storey.rooms.size, storey.doorways.size ], "the serpentine and the one extra door"
-        assert_equal [ [ "The Shrine", "north" ] ], square.map { |frontage| [ frontage.name, frontage.side ] }
-        assert_equal square.first.y1, square.first.y2, "a north frontage lies along the street's north edge"
-        assert_equal storey.rooms.first.y + Story::Map::FRONTAGE_BAR_INSET, square.first.y1, "just inside the square"
-        assert_includes storey.frontages.map(&:name), "The Smithy"
-        assert_includes storey.frontages.map(&:name), "the shop"
-        assert storey.frontages.all? { |frontage| Location::Box::WALLS.include?(frontage.side) }
+        sides = plan.buildings.select(&:named).to_h { |building| [ building.name, [ building.plot.strip, building.plot.side ] ] }
+        assert_equal({ "The Inn" => [ 0, "north" ], "The Shrine" => [ 0, "north" ], "The Smithy" => [ 0, "south" ] }, sides)
+        plan.buildings.select(&:named).each do |building|
+          edge = building.plot.side == "north" ? building.y + building.height : building.y
+          assert_equal(building.plot.side == "north" ? square.y : square.y + square.height, edge,
+                       "#{building.name} stands against the square's #{building.plot.side} edge")
+        end
+        assert_empty map.floor_plans.map { |drawn| drawn.place.name } & [ "Thornwick" ], "a drawn town is drawn as a town, never as a floor"
       end
     end
   end

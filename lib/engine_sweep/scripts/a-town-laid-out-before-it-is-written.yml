@@ -2,145 +2,157 @@
 #
 # Thornwick is a stub in its world file with a `town:` block (three streets
 # and a square) and no footprint. Walking into it sends no place call: the
-# engine lays its streets and square out as outdoor rooms in the town's
-# plane, moves the road onto the square, stands The Shrine, The Inn and The
-# Smithy each on a street, deals a lot onto every frontage left, and writes
-# the square the player arrives on. Each street is then written as it is
-# reached, with one call and no exits call, told its size, its town, which
-# way each street lies and which side each building fronts it on, and named
-# as a street of the town.
+# engine draws the town a plan (the engine's `town_generator.rs`) -- a high
+# street through the square, a side street or yard at its far end, each
+# strip of a width from the engine's size table and named by the side of
+# the town it lies on, and a plot for every building along them -- keeps it
+# as the town's `town_strips` and `plots` rows, and lays it out as it lays
+# out a designed plan: the road moved onto the square, The Shrine, The Inn
+# and The Smithy each stood on a plot of the square, and a lot dealt onto
+# every other plot. Each strip is then written as it is reached, with one
+# call and no exits call, told its size, its town, where it runs, which way
+# each strip around it lies and which side each building fronts it on, and
+# never asked its name: the engine gave it one.
 #
 # WHAT THIS WALK PINS IS THE ROWS AND THE REQUESTS. The engine's records for
 # it hold every row each step wrote and every request each step sent.
 story: A Town of Three Streets
-why: a town's map is laid out by the engine before any of it is written, and no street gets an exits call
+why: a town's map is drawn and laid out by the engine before any of it is written, and no strip of it gets an exits call or a naming call
 steps:
 - id: into-thornwick
   type: "/move Thornwick"
-  why: the town is laid out and the square written, told its shape out of doors
+  why: the town is drawn, kept and laid out, and the square written, told its shape out of doors and the buildings on its plots
   browser:
     token: into-thornwick
     realizes: Thornwick
     replies:
     - purpose: location
       prompt_includes:
-      - 'teaser: A square in Thornwick, 22 by 22 paces.'
-      - This square is 22 by 22 paces -- about 17 by 17 metres.
-      - It is part of Thornwick, which is 40 by 40 paces across.
-      - 'Its ways out: The Shrine, which fronts it on the north side; a street to the east; a street to the south; a way out to The North Road, which is outside Thornwick. Those are every way out of this square.'
-      - NAME THIS SQUARE. It is one square of Thornwick.
+      - 'teaser: A square in Thornwick, 26 by 28 paces.'
+      - This square is 26 by 28 paces -- about 20 by 21 metres.
+      - It is part of Thornwick, which is 66 by 57 paces across.
+      - 'Its ways out: The Inn, which fronts it on the north side; The Shrine, which fronts it on the north side; to the east, the east way; The Smithy, which fronts it on the south side; a house, which fronts it on the south side; a house, which fronts it on the south side; a way out to The North Road, which is outside Thornwick. Those are every way out of this square.'
       prompt_excludes:
+      - NAME THIS
       - wall
       - storey
       - one room inside
       content:
         description: A wide cobbled square with a well at its middle and the shrine's steps on its north side.
         lore: The town was laid out from this well.
-        name: the well square
         items: []
         people: []
     - purpose: arrival
       unavailable: true
   expect:
-    location: the well square (realized)
-    exits:
-    - The North Road (realized)
-    - The Shrine (stub)
-    - Thornwick room 2 (stub)
-    - Thornwick room 4 (stub)
-    here:
-    - bench
-    - cart
-    - lamp post
-    - tarpaulin
+    location: the square (realized)
     changed: true
     refused: false
-- id: along-the-first-street
-  type: "/move Thornwick room 2"
-  why: a street is written with one call, fronted by The Smithy and a lot, and named apart from the square
+- id: along-the-east-way
+  type: "/move the east way"
+  why: a street of the high street is written with one call, told where it runs and the houses and the workshop on its plots
   browser:
-    token: along-the-first-street
-    realizes: Thornwick room 2
+    token: along-the-east-way
+    realizes: the east way
     replies:
     - purpose: location
       prompt_includes:
-      - 'teaser: A street in Thornwick,'
-      - It is part of Thornwick, which is 40 by 40 paces across.
-      - The Smithy, which fronts it on the
-      - a shop, which fronts it on the
-      - to the west, the well square
-      - NAME THIS STREET. It is one street of Thornwick.
-      - 'Places in Thornwick that are already named, so do not reuse one: the well square'
+      - 'teaser: A street in Thornwick, 31 by 4 paces.'
+      - It is all of the east way, which runs east from the square.
+      - 'Its ways out: to the north, the east yard; a house, which fronts it on the north side; a house, which fronts it on the north side; to the south, the east alley; a house, which fronts it on the south side; a house, which fronts it on the south side; a workshop, which fronts it on the south side; to the west, the square. Those are every way out of this street.'
       prompt_excludes:
+      - NAME THIS
       - wall
       - storey
       content:
-        description: A narrow street of soot-dark fronts running off the square, a forge glowing at one door.
+        description: A narrow street of soot-dark fronts running east off the square.
         lore: The smiths took this street first.
-        name: the forge lane
         items: []
         people: []
     - purpose: arrival
       unavailable: true
   expect:
-    location: the forge lane (realized)
+    location: the east way (realized)
     changed: true
     refused: false
-- id: along-the-second-street
-  type: "/move Thornwick room 3"
-  why: the lots dealt onto a street are told as buildings fronting it
+- id: into-the-east-yard
+  type: "/move the east yard"
+  why: a yard is open ground of the town, a courtyard of the engine's size band, with a plot along its far side
   browser:
-    token: along-the-second-street
-    realizes: Thornwick room 3
+    token: into-the-east-yard
+    realizes: the east yard
     replies:
     - purpose: location
       prompt_includes:
-      - a house, which fronts it on the
-      - a smithy, which fronts it on the
+      - 'teaser: A courtyard in Thornwick, 12 by 10 paces.'
+      - 'Its ways out: a house, which fronts it on the north side; to the south, the east way. Those are every way out of this courtyard.'
       prompt_excludes:
+      - NAME THIS
       - wall
       - storey
       content:
-        description: A long street of tall narrow houses, washing strung between the upper windows.
+        description: A cobbled yard behind the street, a pump in one corner.
+        lore: The carters water their horses here.
+        items: []
+        people: []
+    - purpose: arrival
+      unavailable: true
+  expect:
+    location: the east yard (realized)
+    changed: true
+    refused: false
+- id: back-to-the-east-way
+  type: "/move the east way"
+  why: the yard leads back to the street it leaves
+  expect:
+    location: the east way (realized)
+    changed: true
+    refused: false
+- id: down-the-east-alley
+  type: "/move the east alley"
+  why: a side street is told it runs off the high street, and the lots on both its sides
+  browser:
+    token: down-the-east-alley
+    realizes: the east alley
+    replies:
+    - purpose: location
+      prompt_includes:
+      - 'teaser: A street in Thornwick, 6 by 31 paces.'
+      - It is all of the east alley, which runs south from the east way.
+      - a smithy, which fronts it on the east side
+      - a workshop, which fronts it on the west side
+      prompt_excludes:
+      - NAME THIS
+      - wall
+      - storey
+      content:
+        description: A long alley of tall narrow houses, washing strung between the upper windows.
         lore: The tanners lived here before the river moved.
-        name: the tanners' row
         items: []
         people: []
     - purpose: arrival
       unavailable: true
   expect:
-    location: the tanners' row (realized)
+    location: the east alley (realized)
     changed: true
     refused: false
-- id: along-the-third-street
-  type: "/move Thornwick room 4"
-  why: the inn the file joined to the town fronts this street
-  browser:
-    token: along-the-third-street
-    realizes: Thornwick room 4
-    replies:
-    - purpose: location
-      prompt_includes:
-      - The Inn, which fronts it on the
-      - the well square
-      prompt_excludes:
-      - wall
-      - storey
-      content:
-        description: A short street that bends back to the square, the inn's painted sign hanging over it.
-        lore: Drovers stop here on the way to market.
-        name: the inn street
-        items: []
-        people: []
-    - purpose: arrival
-      unavailable: true
+- id: up-to-the-east-way
+  type: "/move the east way"
+  why: the alley leads back to the street it leaves
   expect:
-    location: the inn street (realized)
+    location: the east way (realized)
+    changed: true
+    refused: false
+- id: round-to-the-square
+  type: "/move the square"
+  why: the high street leads back to the square
+  expect:
+    location: the square (realized)
     changed: true
     refused: false
 - id: into-the-inn
   type: "/move The Inn"
-  why: a building's door, moved onto its street, still leads in, and its rooms are told the indoor sentences
+  why: a building's door, moved onto its plot's frontage on the square, still leads in, and its rooms are told the indoor sentences
   browser:
     token: into-the-inn
     realizes: The Inn
@@ -169,17 +181,10 @@ steps:
     location: The Inn room 1 (realized)
     changed: true
     refused: false
-- id: back-onto-the-street
-  type: "/move the inn street"
-  why: the way out of the inn leads back to the street it fronts
+- id: back-onto-the-square
+  type: "/move the square"
+  why: the way out of the inn leads back to the square it fronts
   expect:
-    location: the inn street (realized)
-    changed: true
-    refused: false
-- id: round-to-the-square
-  type: "/move the well square"
-  why: the streets join back to the square
-  expect:
-    location: the well square (realized)
+    location: the square (realized)
     changed: true
     refused: false
