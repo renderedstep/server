@@ -10,11 +10,13 @@ module EngineVectors::World
   }.freeze
 
   # `races` is [[name, monstrous], ...] in the order they are written.
+  def self.title_for(id) = "Vectors #{id}"
+
   def self.story!(id, races: [ [ "Human", false ] ])
     universe = Universe.new(id: id, **UNIVERSE)
     races.each { |name, monstrous| universe.races.new(name: name, description: "The #{name}.", monstrous: monstrous) }
     universe.save!
-    Story.create!(id: id, universe: universe, title: "Vectors #{id}", genre: "fantasy", preface: "A preface.",
+    Story.create!(id: id, universe: universe, title: title_for(id), genre: "fantasy", preface: "A preface.",
                   summary: "A summary.", start_time: START)
   end
 

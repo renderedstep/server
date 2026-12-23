@@ -86,6 +86,17 @@ class Location::PopulationTest < ActiveSupport::TestCase
                  Location::Population.label_for(elsewhere, rng: rng(elsewhere))
   end
 
+  # AND TWO WORLDS WITH A ROOM OF ONE NAME ROLL APART: the story's title is in
+  # the seed, so every generated town's "the square" is not the same crowd.
+  test "a room of one name rolls apart in two worlds" do
+    here = create(:location, :population_unset, story: create(:story, title: "Harrowgate"), name: "The Square")
+    there = create(:location, :population_unset, story: create(:story, title: "Saltmere"), name: "The Square")
+    draws = ->(room) { rng = rng(room); 8.times.map { rng.rand(1_000_000) } }
+
+    assert_not_equal draws.(here), draws.(there)
+    assert_equal Zlib.crc32("Harrowgate"), Location::Population.story_key_for(here)
+  end
+
   # AND IT IS NOT `String#hash`, which `Roll`'s header refuses by name: that is
   # salted per process, so the same room would come out differently after a
   # restart. This pins the checksum against a value computed outside the app.

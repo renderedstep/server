@@ -81,9 +81,9 @@
 #                        before this migration.
 #
 # All four take the same path: `.label_for` rolls one out of `ROLLED`, and both
-# that roll and the count are seeded on the room's NAME -- so the answer is the
-# same in any process for ever, the same after a world is exported and
-# re-seeded, and no room is left without one. `.generator_for`'s comment and
+# that roll and the count are seeded on the room's NAME and its story's TITLE
+# -- so the answer is the same in any process for ever, the same after a world
+# is exported and re-seeded, and no room is left without one. `.generator_for`'s comment and
 # `Roll::POPULATION`'s have why it is the name and not the row, and what it
 # bought.
 #
@@ -149,8 +149,12 @@ module Location::Population
   # rule, and the generator is seeded on the ROOM'S NAME. That is the whole of
   # what makes this reproducible, and it is worth spelling out because it is the
   # only roll in the app not keyed on a row: see `.generator_for`.
-  def self.count_for(location)
-    rng = generator_for(location)
+  #
+  # `story_key:` is for a bench that must keep the count its stored baseline
+  # was recorded with (`Eval::Realization::Stage::RECORDED_STORY_KEY`); the
+  # game never passes it.
+  def self.count_for(location, story_key: story_key_for(location))
+    rng = generator_for(location, story_key: story_key)
 
     draw(label_for(location, rng: rng), rng: rng)
   end
@@ -202,14 +206,22 @@ module Location::Population
   # realization's. HOW MANY people is the room's; WHO each of them is
   # (`Character::Registry#slots`) is still drawn per room id, unchanged by this.
   #
-  # TWO WORLDS WITH A ROOM OF ONE NAME DRAW THE SAME NUMBER, and that is
-  # deliberate rather than overlooked: `story: 0` is this file saying the roll
-  # does not belong to a world, the way a stat block's `playthrough: 0` says it
-  # does not belong to a game. Putting the story id in would undo the property
-  # above, because a re-seeded world is a new story row.
-  def self.generator_for(location)
-    Roll.generator(story: 0, sequence: key_for(location), kind: Roll::POPULATION)
+  # TWO WORLDS WITH A ROOM OF ONE NAME DRAW APART, because the story axis is
+  # the CRC32 of the story's TITLE. A generated town's streets take names from
+  # a fixed list ("the square", "the east alley"), so on the name alone every
+  # town's square would hold the same crowd in every game. The title and not
+  # the story id, for the property above: a re-seeded world is a new story row
+  # under the same title, and `Eval::Realization::Stage` renames its staged
+  # copy back to the world's title before anything is drawn. Two games of one
+  # world share their rooms' counts as they share the rooms. A room with no
+  # story checksums the empty title to 0, which is the seed this roll had
+  # before it took the story in. The engine's `population.rs` is the same rule.
+  def self.generator_for(location, story_key: story_key_for(location))
+    Roll.generator(story: story_key, sequence: key_for(location), kind: Roll::POPULATION)
   end
+
+  # THE ROOM'S STORY AS AN INTEGER: the CRC32 of its title, 0 when it has none.
+  def self.story_key_for(location) = Zlib.crc32(location.story&.title.to_s)
 
   # THE ROOM'S NAME AS AN INTEGER, through the same natural key the loader
   # matches a re-seeded room on -- so a room the file renamed only in its

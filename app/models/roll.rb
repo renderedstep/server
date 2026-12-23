@@ -111,8 +111,9 @@ module Roll
   # among the rolls in this app -- that is the place's NAME rather than its row:
   # a word is a fact about somewhere, a re-seeded world is the same somewhere,
   # and a row id is re-issued every time a world is loaded. So the seed is a
-  # checksum of the natural key and nothing else, which is `WorldSeed`'s own
-  # doctrine about what identifies a place.
+  # checksum of the natural key, which is `WorldSeed`'s own doctrine about what
+  # identifies a place, on the story axis of a checksum of the story's title
+  # (`Location::Population.generator_for` has why).
   #
   # `Zlib.crc32` AND NOT `String#hash`, for the reason this file's header gives
   # in full: `String#hash` is salted per process, so seeding from it would make
