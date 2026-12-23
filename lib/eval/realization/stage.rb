@@ -384,6 +384,11 @@ class Eval::Realization::Stage
   # measures because the game's roll did. So each staged room's head count is
   # rolled on this key (the caps still clamp it), and the corpus does not
   # depend on the game's roll. A new baseline may drop it.
+  #
+  # A TOWN CASE DROPS IT (`Case#town?`): its rooms are named by the engine
+  # from a fixed list, so on the name-only roll every town's "the square"
+  # holds the same crowd -- the bias the title was taken in to remove. Its
+  # baselines were bought after the change, and roll as the game does.
   RECORDED_STORY_KEY = 0
 
   def stand!
@@ -393,7 +398,7 @@ class Eval::Realization::Stage
     stub = wind_back!(story)
 
     standing = Standing.new(kase: kase, story: story, location: stub, generator: Location::Generator.new(stub))
-    standing.cast_registry.pin_story_key!(RECORDED_STORY_KEY)
+    standing.cast_registry.pin_story_key!(RECORDED_STORY_KEY) unless kase.town?
     Eval::Realization::Branches.new(standing).stage! unless kase.staging.empty?
     # AND FURNISHED, as the realization about to be measured would furnish it
     # before asking anything (`Location::Generator#furnish!`), so a prompt stated
