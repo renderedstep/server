@@ -4,6 +4,15 @@
 # buying world generation. The protagonist is never omitted to force cast_list's
 # unreachable empty-array fallback: an empty opening means no OTHER people.
 class Eval::Arrival::Stage
+  # HOW MANY PEOPLE EACH OPENING IS STAGED WITH, pinned to the count its stored
+  # baseline was recorded with rather than rolled. The roll
+  # (`Location::Population.count_for`) is a rule of the game and moves when the
+  # game changes it -- seeding it on the story's title moved "Quiet Landing"
+  # from three people to none -- and a stored case that is about a resident
+  # cast must not quietly become one with nobody in it. An opening this table
+  # does not name is refused, so a new one states its count too.
+  OPENING_CAST = { "opening_empty" => 0, "opening_cast" => 3 }.freeze
+
   attr_reader :kase, :story, :room, :origin, :player, :resident, :game, :generator
 
   def self.open(kase)
@@ -35,7 +44,7 @@ class Eval::Arrival::Stage
       lore: "This counting house kept the harbour's manifests.")
     @player = person(920001, "Iri Calder", "Iri", protagonist: true)
     if kase["opening"]
-      count = Location::Population.count_for(room)
+      count = OPENING_CAST.fetch(kase.fetch("id")) { raise ArgumentError, "#{kase.fetch("id")}: an opening with no pinned cast count" }
       count.times { |index| person(920002 + index, index.zero? ? "Maren Vosk" : "Clerk #{index}", "Clerk#{index}") }
       room.update!(description: "Water laps at the lowest stair beside a desk.") if count.zero?
       @generator = Scene::Generator.new(room, opening: true)

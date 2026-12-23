@@ -32,7 +32,8 @@ module EngineVectors::Cast
   def self.rooms
     RACES.each_with_index.flat_map do |races, r|
       Location::DANGERS.keys.product((1..20).to_a).map do |danger, n|
-        input = { "story_id" => 4_000 + 100 * r + n, "races" => races, "location_id" => 40_000 + 13 * n,
+        story_id = 4_000 + 100 * r + n
+        input = { "story_id" => story_id, "story_title" => EngineVectors::World.title_for(story_id), "races" => races, "location_id" => 40_000 + 13 * n,
                   "name" => "The Yard #{n}", "danger" => danger, "population" => Location::Population::LABELS[n % 3] }
         EngineVectors.case_for("room #{r} #{danger} #{n}", input, EngineVectors.rolled_back { slots(input) })
       end

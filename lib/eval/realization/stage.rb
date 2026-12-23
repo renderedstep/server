@@ -354,6 +354,15 @@ class Eval::Realization::Stage
     @label = label
   end
 
+  # THE POPULATION ROLL'S STORY AXIS THE STORED BASELINE WAS RECORDED UNDER:
+  # 0, the name-only roll from before `Location::Population` took the story's
+  # title in. Seeding on the title moved the stored case "The Long Hallway"
+  # from one person to nobody, and a stored case must not change what it
+  # measures because the game's roll did. So each staged room's head count is
+  # rolled on this key (the caps still clamp it), and the corpus does not
+  # depend on the game's roll. A new baseline may drop it.
+  RECORDED_STORY_KEY = 0
+
   def stand!
     story = load_world!
     remove_the_absent!(story)
@@ -361,6 +370,7 @@ class Eval::Realization::Stage
     stub = wind_back!(story)
 
     standing = Standing.new(kase: kase, story: story, location: stub, generator: Location::Generator.new(stub))
+    standing.cast_registry.pin_story_key!(RECORDED_STORY_KEY)
     Eval::Realization::Branches.new(standing).stage! unless kase.staging.empty?
     # AND FURNISHED, as the realization about to be measured would furnish it
     # before asking anything (`Location::Generator#furnish!`), so a prompt stated

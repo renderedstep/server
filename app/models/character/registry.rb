@@ -314,6 +314,15 @@ class Character::Registry
   # allowed to.
   def allowance = slots.size
 
+  # THE POPULATION ROLL'S STORY AXIS, fixed by a bench before anything is
+  # drawn (`Eval::Realization::Stage#stand!`), so a stored case keeps the head
+  # count its baseline was recorded with. The caps still clamp it, and the
+  # game never calls this.
+  def pin_story_key!(key)
+    @story_key = key
+    self
+  end
+
   # WHO THE RECORDS PLACE HERE. The closed set, read through the one scope, so
   # a caller of this class never has to know how presence is stored.
   def present
@@ -347,8 +356,14 @@ class Character::Registry
   # world at `MAX_PER_STORY` gets rooms with nobody in them rather than failing.
   # That is also the whole of *a seeded room's own cast wins* -- nothing here
   # removes anybody, it only stops asking for more.
+  def population_count
+    return Location::Population.count_for(location) if @story_key.nil?
+
+    Location::Population.count_for(location, story_key: @story_key)
+  end
+
   def drawn
-    [ Location::Population.count_for(location), room_for_people, world_for_people ].min
+    [ population_count, room_for_people, world_for_people ].min
   end
 
   # ONE OF THE TWO POOLS, and a pool that is empty falls back to the whole race
