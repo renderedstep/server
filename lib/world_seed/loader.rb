@@ -259,6 +259,7 @@ class WorldSeed::Loader
     # Written on every load, so a file that stops naming a gravity takes it off.
     universe.gravity = universe_document["gravity"].presence
     universe.carrying = universe_document["carrying"].presence
+    universe.technology_level = universe_document["technology_level"].presence
 
     races = universe_document.fetch("races").map do |attributes|
       race = universe.races.detect { |candidate| candidate.name == attributes.fetch("name") } ||
@@ -1311,6 +1312,7 @@ class WorldSeed::Loader
     validate_surfaces!
     validate_gravity!
     validate_carrying!
+    validate_technology_level!
     validate_physical_parameters!
     validate_dangers!
     validate_populations!
@@ -2864,6 +2866,13 @@ class WorldSeed::Loader
     return if carrying.blank? || Universe::CARRYINGS.include?(carrying)
 
     raise InvalidWorld, "#{where}: the universe has `carrying: #{carrying.inspect}`; there is: #{Universe::CARRYINGS.join(", ")}"
+  end
+
+  def validate_technology_level!
+    level = universe_document["technology_level"]
+    return if level.blank? || Universe::TECHNOLOGY_LEVELS.include?(level)
+
+    raise InvalidWorld, "#{where}: the universe has `technology_level: #{level.inspect}`; there is: #{Universe::TECHNOLOGY_LEVELS.join(", ")}"
   end
 
   # A mechanic that cannot run is the worst kind of seed-file typo: the world

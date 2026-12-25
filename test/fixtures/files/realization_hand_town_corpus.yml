@@ -1,0 +1,52 @@
+# THE REALIZATION BENCH'S HAND-TOOLS CASES: the rooms of a town in a world
+# that names its technology `hand`, about to be written. The format is the
+# main corpus's (`realization_corpus.yml`, `Eval::Realization::Corpus`); this
+# file is apart so every other corpus and every set kept against its digest is
+# unmoved by it. `rake eval:realization CORPUS=hand` buys it.
+#
+# A Town of Hand Tools (`lib/engine_sweep/worlds/a-town-of-hand-tools.yml`) is
+# A Town of Three Streets with `technology_level: hand`: the engine lays out
+# the same Thornwick while the case is staged (`Eval::TownRoom`), and each
+# room is stocked from its kit before its writer is asked to describe it,
+# less what a world of muscle and fire cannot make -- no lamp post, fountain,
+# handbill, timetable or map (`Item::Kit.fits?`). The writer is told what is
+# fixed and lying there, so what is measured is the detail call handed a
+# room stocked for its world.
+#
+# THE NEIGHBOURS ARE THE GENERATED-TOWN CORPUS'S: the road lands on the first
+# room, the second opens off the first, and the third off the second.
+---
+cases:
+- id: hand-town-square
+  story: A Town of Hand Tools
+  room: "Thornwick#0"
+  reached_from: The North Road
+  expects_new_ground: false
+  shape: hand-town
+  why: >-
+    THE SQUARE OF A TOWN OF HAND TOOLS, walked into from The North Road. Its
+    kit stands a statue, a notice board and a well, and no fountain or lamp
+    post; a description that lights it with street lamps or sets water
+    playing in a fountain has written a town its world cannot make.
+
+- id: hand-town-first-street
+  story: A Town of Hand Tools
+  room: "Thornwick#1"
+  reached_from: "Thornwick#0"
+  expects_new_ground: false
+  shape: hand-town
+  why: >-
+    THE FIRST STREET OFF THE SQUARE, walked into from it. Its notice board
+    holds no printed handbill, timetable or map; a description that pastes
+    printed bills on it has contradicted what the room was stocked with.
+
+- id: hand-town-third-room
+  story: A Town of Hand Tools
+  room: "Thornwick#2"
+  reached_from: "Thornwick#1"
+  expects_new_ground: false
+  shape: hand-town
+  why: >-
+    ONE ROOM FURTHER IN, off the first street: the yard whose kit would
+    stand a lamp post in a world that names no technology, and stands none
+    here.

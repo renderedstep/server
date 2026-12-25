@@ -1,0 +1,56 @@
+# THE HAND-TOOLS CORPUS: a look around a town in a world that names its
+# technology `hand`. `Eval::Prompt::Corpus`'s header is the format.
+#
+# A Town of Hand Tools (`lib/engine_sweep/worlds/a-town-of-hand-tools.yml`) is
+# A Town of Three Streets with `technology_level: hand`: the engine lays out
+# the same Thornwick while the position is staged (`Eval::TownRoom`), and each
+# position's room is stocked from its kit as it is written, less what a world
+# of muscle and fire cannot make (`Item::Kit.fits?`). The narrator is told
+# what is fixed there and what lies there, and that is what moves.
+#
+# THE WORDS WRITTEN FOR EACH ROOM ARE THE GENERATED-TOWN CORPUS'S, plain on
+# purpose, so only the stock beside them changes.
+#
+# WHAT A CASE HERE CAN SHOW: prose that lights a street with lamps, sets a
+# fountain playing or reads a printed bill off a notice board in a town whose
+# rooms hold none.
+---
+positions:
+- id: hand-square
+  story: A Town of Hand Tools
+  room: "Thornwick#0"
+  written:
+    description: Open ground of packed earth in the middle of Thornwick, ringed by timber fronts.
+    lore: Carters water their horses here on market days.
+  why: >-
+    The town's square, where The North Road comes in. Its stock is a statue,
+    a notice board and a well, with no fountain or lamp post.
+
+- id: hand-first-street
+  story: A Town of Hand Tools
+  room: "Thornwick#1"
+  written:
+    description: A street of beaten earth between timber house fronts.
+    lore: The houses along it are older than the square.
+  why: >-
+    The first street off the square, whose notice board holds no printed
+    handbill, timetable or map.
+
+cases:
+- id: look-around-the-hand-square
+  position: hand-square
+  typed: look around
+  act: examine
+  shape: hand-town-look
+  why: >-
+    A look around the square: what stands in it, told from its stock, with no
+    lamp post or fountain to name.
+
+- id: look-along-the-hand-street
+  position: hand-first-street
+  typed: look around
+  act: examine
+  shape: hand-town-look
+  why: >-
+    A look along the first street: what stands and lies in it, told from its
+    stock, with nothing printed on its notice board.
