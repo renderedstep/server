@@ -58,6 +58,14 @@ class Universe < ApplicationRecord
   # limits what anybody holds.
   CARRYINGS = %w[limited].freeze
 
+  # HOW FAR THE WORLD'S MAKING HAS COME, as the engine stocks a room from its
+  # kit: the closed `technologies` list of its `data/item/kits.yml`, lowest
+  # first. A kit leaves out what a world below a thing's need cannot make --
+  # no lamp post, fountain, handbill, timetable or map in a world of hand
+  # tools (`Item::Kit.fits?`). Nil is a world that names none, stocked from the
+  # whole table as every world always was. A parameter only: no model reads it.
+  TECHNOLOGY_LEVELS = EngineData.fetch("item/kits").fetch("technologies").freeze
+
   has_many :stories, dependent: :destroy
   has_many :races, dependent: :destroy
 
@@ -73,6 +81,7 @@ class Universe < ApplicationRecord
   validates :races, presence: true
   validates :gravity, inclusion: { in: GRAVITIES }, allow_nil: true
   validates :carrying, inclusion: { in: CARRYINGS }, allow_nil: true
+  validates :technology_level, inclusion: { in: TECHNOLOGY_LEVELS }, allow_nil: true
 
   # One "Name -- description" line per race. Characters are assigned from this
   # list, so prompts need to show what is on offer.

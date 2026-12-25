@@ -68,7 +68,12 @@ module Eval::Realization
   # (`Eval::TownRoom`) and one case is the same case whichever engine drew the
   # town. `CORPUS=generated` buys it.
   GENERATED_TOWN_CORPUS = Rails.root.join("test/fixtures/files/realization_generated_town_corpus.yml")
-  CORPORA = { "main" => CORPUS, "town" => TOWN_CORPUS, "generated" => GENERATED_TOWN_CORPUS }.freeze
+  # THE SAME TOWN IN A WORLD OF HAND TOOLS (`technology_level: hand`), whose
+  # rooms are stocked without what muscle and fire cannot make
+  # (`Item::Kit.fits?`). `CORPUS=hand` buys it.
+  HAND_TOWN_CORPUS = Rails.root.join("test/fixtures/files/realization_hand_town_corpus.yml")
+  CORPORA = { "main" => CORPUS, "town" => TOWN_CORPUS, "generated" => GENERATED_TOWN_CORPUS,
+              "hand" => HAND_TOWN_CORPUS }.freeze
 
   # Where a run's numbers land, beside `prompt.json` and `classifier.json`. Its
   # own file, because a set may legitimately hold any of them.
@@ -176,9 +181,13 @@ module Eval::Realization
   # `A Town of Three Streets` IS THE ONE WORLD WITH A TOWN NOBODY LAID OUT: a
   # count and a square, which the engine lays out while the case is staged
   # (`Eval::TownRoom`).
+  #
+  # `A Town of Hand Tools` IS THE SAME TOWN IN A WORLD THAT NAMES ITS
+  # TECHNOLOGY: its rooms are stocked from the kit less what a world of hand
+  # tools cannot make.
   STORIES = [
     "The Unrecorded Hour", "The Lunar Cartographer", "The Salt Assizes", "The Iron Gate Descends",
-    "The Quay House", "A Street Laid Out in Stretches", "A Town of Three Streets"
+    "The Quay House", "A Street Laid Out in Stretches", "A Town of Three Streets", "A Town of Hand Tools"
   ].freeze
 
   # AND THE HELD-OUT WORLD IS STILL HELD OUT, reported apart and never pooled --

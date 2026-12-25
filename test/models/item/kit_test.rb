@@ -32,6 +32,29 @@ class Item::KitTest < ActiveSupport::TestCase
     assert_not_equal roll("The Reading Room"), roll("The Map Room")
   end
 
+  # A WORLD OF HAND TOOLS: the same dice, less what it cannot make. The square
+  # is the one the engine's `kit::furnish_at` rolls for the same name, word and
+  # level (renderedstep/engine `tests/town.rs`, `kit.rs`).
+  test "a world below a thing's need never has it, and the rest of the room does not move" do
+    always = Item::Kit.furnish(name: "the square", kind: "square", density: "lived-in")
+    hand = Item::Kit.furnish(name: "the square", kind: "square", density: "lived-in", technology: "hand")
+
+    assert_equal [ "fountain", "statue", "lamp post", "notice board", "well", "timetable", "crust of bread" ], always.map(&:name)
+    assert_equal [ "statue", "notice board", "well", "crust of bread" ], hand.map(&:name)
+    assert_equal always.reject { |thing| Item::Kit::TABLES.fetch("needs").key?(thing.name) }.map(&:kit_key), hand.map(&:kit_key)
+    assert_equal always, Item::Kit.furnish(name: "the square", kind: "square", density: "lived-in", technology: "print")
+    assert_equal always, Item::Kit.furnish(name: "the square", kind: "square", density: "lived-in", technology: nil)
+  end
+
+  test "a thing fits a world at or past its need, and any world that names none" do
+    assert Item::Kit.fits?("timetable", "print")
+    assert Item::Kit.fits?("timetable", "space")
+    assert_not Item::Kit.fits?("timetable", "hand")
+    assert Item::Kit.fits?("timetable", nil)
+    assert Item::Kit.fits?("notice", "hand")
+    assert Item::Kit.fits?("statue", "hand")
+  end
+
   test "pieces come first, and a thing names a piece earlier in the list" do
     Item::Kit::TABLES.fetch("kinds").each_key do |kind|
       30.times do |n|

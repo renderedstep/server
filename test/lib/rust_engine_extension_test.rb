@@ -410,12 +410,16 @@ class RustEngineExtensionTest < ActiveSupport::TestCase
   # The post-pull town step on a stored world: a dry run writes nothing, the
   # run lays every town's streets, square and lots out, a second run finds
   # nothing, and the room layouts then leave the town alone. Its way in is
-  # its square, never The Smithy, a building of it with a lower id.
+  # its square, never The Smithy, a building of it with a lower id. Laid out
+  # on the sweep's own ids (`EngineSweep::Walk.pin_ids!`): the plan is drawn
+  # on the town's row ids, so without them it would be whichever plan the ids
+  # the worker's earlier tests left happened to draw.
   test "the town step lays out every town once, before the rooms" do
     Dir.mktmpdir do |directory|
       file = File.join(directory, "town.sqlite3")
       EngineSweep::Parity.copy_database!(file)
       EngineSweep::Parity::InProcess.new(:rust).on_file(file) do
+        EngineSweep::Walk.pin_ids!
         story = WorldSeed::Loader.new(WorldSeed.parse(Rails.root.join("lib/engine_sweep/worlds/a-town-of-three-streets.yml").read)).load!
         town = story.locations.find_by!(name: "Thornwick")
 
@@ -427,7 +431,7 @@ class RustEngineExtensionTest < ActiveSupport::TestCase
         assert_predicate Update::Steps::LayOutTowns.new.call, :nothing_to_do?
 
         streets = town.town.streets_laid_out.to_a
-        assert_equal [ Town::SQUARE, Town::STREET, Town::STREET, Town::STREET ], streets.map(&:kind)
+        assert_equal [ Town::SQUARE, Town::STREET, "courtyard", Town::STREET ], streets.map(&:kind)
         assert_equal streets.first, Location::Interior.way_in(town.reload)
         assert_includes streets.first.exits.map(&:name), "The North Road"
         assert town.town.planned?, "the plan the engine drew is kept"

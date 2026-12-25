@@ -96,12 +96,19 @@ class Item::Kit
   # order it is written: `.roll`'s list, then, for each piece that came up, in
   # the file's order, how many of each of its parts it was born with -- and the
   # whole cut at `VISIBLE`. The engine's `kit::furnish`, on the same generator.
-  def self.furnish(name:, kind:, density:)
+  #
+  # IN A WORLD AT `technology` (`universes.technology_level`) every die is
+  # thrown and every name drawn as in a world that names none, and what the
+  # world cannot make (`.fits?`) is left out once it is thrown or drawn -- so
+  # the room holds what it always would, less that. The engine's
+  # `kit::furnish_at`.
+  def self.furnish(name:, kind:, density:, technology: nil)
     kit = TABLES.fetch("kinds")[kind]
     return [] if kit.nil?
 
     rng = Roll.generator(story: 0, sequence: Zlib.crc32(WorldSeed.natural_key(name.to_s)), kind: Roll::KIT)
     pieces = kit.fetch("pieces").select { |_piece, share| Roll.die(DIE, rng: rng) <= share }.keys
+    pieces = pieces.select { |piece| fits?(piece, technology) }
     things = pieces.map { |piece| piece_thing(kind, piece) }
     used = pieces.dup
 
@@ -110,7 +117,8 @@ class Item::Kit
       next if pool.nil?
 
       how = PIECES.fetch(piece) == "hollow" ? "in" : "on"
-      draw(pool.fetch("from"), Roll.one_of(pool.fetch("count"), rng: rng), used, rng).each do |name|
+      drawn = draw(pool.fetch("from"), Roll.one_of(pool.fetch("count"), rng: rng), used, rng)
+      drawn.select { |name| fits?(name, technology) }.each do |name|
         things << Thing.new(name: name, tier: Item::PORTABLE, holds: nil, bulk: Item::HANDY, within: index,
                             how: how, kit_key: "#{kind}/#{piece}/#{name}")
       end
@@ -118,7 +126,8 @@ class Item::Kit
 
     band = TABLES.fetch("density")[density]
     if band
-      draw(kit.fetch("loose"), Roll.one_of(band, rng: rng), used, rng).each do |name|
+      drawn = draw(kit.fetch("loose"), Roll.one_of(band, rng: rng), used, rng)
+      drawn.select { |name| fits?(name, technology) }.each do |name|
         things << Thing.new(name: name, tier: Item::PORTABLE, holds: nil, bulk: Item::HANDY, within: nil,
                             how: nil, kit_key: "#{kind}/loose/#{name}")
       end
@@ -135,6 +144,17 @@ class Item::Kit
     end
 
     things.first(VISIBLE)
+  end
+
+  # WHETHER A WORLD AT `technology` MAY HAVE `name`: a name the table's
+  # `needs` does not list fits any world, and a world that names no
+  # technology, or one the closed list lacks, has everything. The engine's
+  # `kit::fits`.
+  def self.fits?(name, technology)
+    levels = TABLES.fetch("technologies")
+    world = levels.index(technology)
+    least = levels.index(TABLES.fetch("needs")[name])
+    world.nil? || least.nil? || least <= world
   end
 
   def self.piece_thing(kind, piece)
@@ -185,7 +205,8 @@ class Item::Kit
   def furnish!
     return [] if location.place? || furnished?
 
-    things = self.class.furnish(name: location.name, kind: location.kind, density: location.density)
+    things = self.class.furnish(name: location.name, kind: location.kind, density: location.density,
+                                technology: location.story&.universe&.technology_level)
     Item.transaction do
       things.each_with_object([]) { |thing, rows| rows << write!(thing, rows) }
     end

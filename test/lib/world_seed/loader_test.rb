@@ -2163,6 +2163,27 @@ class WorldSeed::LoaderTest < ActiveSupport::TestCase
     assert_nil Story.find_by(title: "A Seeded World").universe.gravity
   end
 
+  test "a world's technology level loads, and re-seeding without one takes it back off" do
+    tooled = document
+    tooled["universe"]["technology_level"] = "hand"
+    WorldSeed::Loader.new(tooled).load!
+
+    assert_equal "hand", Story.find_by(title: "A Seeded World").universe.technology_level
+
+    WorldSeed::Loader.new(document).load!
+
+    assert_nil Story.find_by(title: "A Seeded World").universe.technology_level
+  end
+
+  test "a technology level the kits do not list is refused by name" do
+    broken = document
+    broken["universe"]["technology_level"] = "steam"
+
+    error = assert_raises(WorldSeed::Loader::InvalidWorld) { WorldSeed::Loader.new(broken).load! }
+    assert_includes error.message, "technology_level: \"steam\""
+    assert_includes error.message, "hand, print, power, space"
+  end
+
   test "a gravity the engine has no dice for is refused by name" do
     broken = document
     broken["universe"]["gravity"] = "sideways"

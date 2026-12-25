@@ -87,7 +87,11 @@ module EngineData
       "wear" => map(String),
       # The floor each piece takes up past one pace by one, `[width, depth]`
       # in paces; only the engine reads it (`footprint.rs`).
-      "footprints" => maybe(map([ Integer ]))
+      "footprints" => maybe(map([ Integer ])),
+      # How far a world's making may have come, lowest first, and the least
+      # each thing that needs one takes (`Item::Kit.fits?`).
+      "technologies" => [ String ],
+      "needs" => map(String)
     },
     "item/wear" => { "places" => [ String ], "under" => map(String) },
     "location/generator" => { "nobody_here" => String, "system_prompt" => String, "parameters_instructions" => String },

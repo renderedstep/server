@@ -370,6 +370,7 @@ class WorldSeed::Exporter
     # gravity has none.
     fields["gravity"] = universe.gravity if universe.gravity.present?
     fields["carrying"] = universe.carrying if universe.carrying.present?
+    fields["technology_level"] = universe.technology_level if universe.technology_level.present?
     fields.merge(
       "races" => universe.races.order(:name).map do |race|
         document = { "name" => race.name }

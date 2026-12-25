@@ -121,10 +121,15 @@ module Eval::Prompt
   # room by its place in the layout (`Eval::TownRoom`) and is the same position
   # whichever engine drew the town.
   GENERATED_TOWN_CORPUS = Rails.root.join("test/fixtures/files/prompt_generated_town_corpus.yml")
+  # A LOOK AROUND THE SAME TOWN IN A WORLD OF HAND TOOLS, a thirteenth file: its
+  # rooms are stocked without what muscle and fire cannot make, and the
+  # narrator is told what is fixed and lying there (`Item::Kit.fits?`).
+  HAND_TOWN_CORPUS = Rails.root.join("test/fixtures/files/prompt_hand_town_corpus.yml")
   CORPORA ={ "main" => CORPUS, "ending" => ENDING_CORPUS, "branches" => BRANCHES_CORPUS,
               "speech" => SPEECH_CORPUS, "parts" => PARTS_CORPUS, "reaction" => REACTION_CORPUS,
               "look" => LOOK_CORPUS, "kin" => KIN_CORPUS, "seen" => SEEN_CORPUS,
-              "shout" => SHOUT_CORPUS, "town" => TOWN_CORPUS, "generated" => GENERATED_TOWN_CORPUS }.freeze
+              "shout" => SHOUT_CORPUS, "town" => TOWN_CORPUS, "generated" => GENERATED_TOWN_CORPUS,
+              "hand" => HAND_TOWN_CORPUS }.freeze
 
   # WHERE A STAGED WORLD IS READ FROM, IN ORDER, and the second root is what
   # makes an ending case possible at all.
@@ -176,8 +181,11 @@ module Eval::Prompt
   # `A Town of Three Streets` IS THE SIXTH AND THE GENERATED-TOWN CORPUS PLAYS
   # IT ALONE: a town with no designed plan, which the engine lays out while the
   # position is staged.
+  #
+  # `A Town of Hand Tools` IS THE SEVENTH AND THE HAND-TOOLS CORPUS PLAYS IT
+  # ALONE: the same town in a world that names its technology `hand`.
   STORIES = [ "The Unrecorded Hour", "The Salt Assizes", "The Iron Gate Descends", "The Rook Wood Gate",
-              "A Street Laid Out in Stretches", "A Town of Three Streets" ].freeze
+              "A Street Laid Out in Stretches", "A Town of Three Streets", "A Town of Hand Tools" ].freeze
 
   # AND THE HELD-OUT WORLD IS STILL HELD OUT HERE, reported apart and never
   # pooled -- `Eval::HELD_OUT`, the same convention `Eval::Board` keeps. It
