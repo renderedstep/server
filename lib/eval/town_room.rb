@@ -21,8 +21,16 @@
 # `Eval::Classifier::Stage.open`): committed, so the engine can see the world,
 # and pinned, so the engine's dice -- seeded off row ids -- draw the same town
 # on every rep and every machine.
+#
+# A STAGE IS OFFLINE, so the town is drawn without the map creator's call
+# (`Playthrough::RustEngine.lay_out_towns`) and is the same town on every rep.
+# `TOWN_MAP=live` on a paid bench stages the town the map creator designs
+# instead: one more call a staged case, and a town that may differ by rep.
 module Eval::TownRoom
   PATTERN = /\A(?<town>.+)#(?<index>\d+)\z/
+
+  # WHETHER A STAGED TOWN IS DESIGNED BY THE MAP CREATOR (`TOWN_MAP=live`).
+  def self.ask_map_creator? = ENV["TOWN_MAP"] == "live"
 
   # WHETHER `name` NAMES A TOWN ROOM rather than a room by its own name.
   def self.reference?(name) = PATTERN.match?(name.to_s)
@@ -36,7 +44,7 @@ module Eval::TownRoom
     match = PATTERN.match(name.to_s) or return story.locations.find_by(name: name)
 
     town = story.locations.find_by(name: match[:town])&.town or return nil
-    Playthrough::RustEngine.lay_out_towns(story) unless town.laid_out?
+    Playthrough::RustEngine.lay_out_towns(story, ask: ask_map_creator?) unless town.laid_out?
     town.reload.streets_laid_out.to_a[match[:index].to_i]
   end
 end

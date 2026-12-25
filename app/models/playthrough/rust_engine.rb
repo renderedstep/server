@@ -370,13 +370,22 @@ module Playthrough::RustEngine
   # install has a model to ask (`.model_configured?`); without one it is drawn
   # the one shape every model-free run draws. A second run answers nothing.
   # `Update::Steps::LayOutTowns` is the caller.
-  def self.lay_out_towns(story, dry_run: false)
+  #
+  # ASKING IS OPTIONAL, SO A GUARD MEANS DON'T ASK. Under a sweep's guard
+  # (`EngineSweep.without_a_model`, which stages every eval case too) the
+  # town is drawn without the call rather than failing the run, so a staged
+  # case is the same town with a key in the environment or without one.
+  # `ask: true` is the one way past it: a paid bench that means to stage a
+  # town the map creator designed (`Eval::TownRoom`).
+  def self.lay_out_towns(story, dry_run: false, ask: nil)
     raise unbuilt if extension.nil?
 
+    ask = live_models_guard.nil? if ask.nil?
     json = if dry_run
       reading { |file| extension.lay_out_towns(file, story.id, true, nil) }
     else
-      extension.lay_out_towns(database, story.id, false, model_configured? ? models.to_json : nil)
+      document = models(guarded: false).to_json if ask && model_configured?
+      extension.lay_out_towns(database, story.id, false, document)
     end
     answer = JSON.parse(json)
     raise exception_for(answer["error"]) if answer["error"]
@@ -625,8 +634,8 @@ module Playthrough::RustEngine
   # `prose` is the opt-in Claude route for the turn's streamed prose
   # (`ProseRoute`), nil -- and every call where it always was -- unless
   # `TA_PROSE_ROUTE=hub`.
-  def self.models
-    live_models_guard&.call
+  def self.models(guarded: true)
+    live_models_guard&.call if guarded
     key = ENV[SystemOneAgent::OPENROUTER_API_KEY_VARIABLE].presence
     typesafe = ENV[SystemOneAgent::TYPESAFE_API_KEY_VARIABLE].presence
     {
