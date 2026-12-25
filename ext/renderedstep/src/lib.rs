@@ -89,7 +89,7 @@ fn init(ruby: &Ruby) -> Result<(), RubyError> {
     module.define_module_function("mark_wearable", function!(mark_wearable, 3))?;
     module.define_module_function("layout_findings", function!(layout_findings, 2))?;
     module.define_module_function("lay_out_rooms", function!(lay_out_rooms, 3))?;
-    module.define_module_function("lay_out_towns", function!(lay_out_towns, 3))?;
+    module.define_module_function("lay_out_towns", function!(lay_out_towns, 4))?;
     module.define_module_function("own_box", function!(own_box, 3))?;
     module.define_module_function("footprint_findings", function!(footprint_findings, 2))?;
     module.define_module_function("place_unplaced", function!(place_unplaced, 3))?;
@@ -523,16 +523,29 @@ fn lay_out_rooms(database: String, story: i64, dry_run: bool) -> Result<String, 
     Ok(answer.to_string())
 }
 
-/// `RenderedStep.lay_out_towns(database, story_id, dry_run)`: every town of a
-/// story with no streets yet, laid out in one transaction
-/// (`Engine::lay_out_towns`), or with `dry_run` only said. Each town as its
+/// `RenderedStep.lay_out_towns(database, story_id, dry_run, models_json)`:
+/// every town of a story with no streets yet, laid out in one transaction
+/// (`Engine::lay_out_towns_naming`), or with `dry_run` only said. Each town as its
 /// id, name, streets, lots, and each way in and anchored building with the
 /// street it now arrives on or fronts, null where no street had a doorway
 /// for it; and `moved`, the rooms of a building laid out before its town's
-/// plan whose box moved when it was turned to its plot's frontage. Asks no
-/// model.
-fn lay_out_towns(database: String, story: i64, dry_run: bool) -> Result<String, RubyError> {
+/// plan whose box moved when it was turned to its plot's frontage. A
+/// generated town is designed by one model call first (`map_creator`) when
+/// `models_json` names live models; `null`, a dry run, or a document with no
+/// key asks none and draws the one shape every model-free run draws.
+fn lay_out_towns(
+    database: String,
+    story: i64,
+    dry_run: bool,
+    models: Option<String>,
+) -> Result<String, RubyError> {
     let answer = without_gvl(|| {
+        let config: Option<Value> = match models.as_deref().map(serde_json::from_str) {
+            None => None,
+            Some(Ok(config)) => Some(config),
+            Some(Err(_)) => return glue_error("the models document is not JSON"),
+        };
+        let mut live = config.filter(|_| !dry_run).map(|config| live(&config));
         let mut engine = match Engine::open(Path::new(&database)) {
             Ok(engine) => engine,
             Err(error) => return failed(&error),
@@ -543,7 +556,8 @@ fn lay_out_towns(database: String, story: i64, dry_run: bool) -> Result<String, 
                 .map(|(location, street)| json!({ "location": location, "street": street }))
                 .collect::<Vec<_>>()
         };
-        match engine.lay_out_towns(story, dry_run) {
+        let models = live.as_mut().map(|live| &mut **live as &mut dyn Models);
+        match engine.lay_out_towns_naming(story, dry_run, models) {
             Ok(towns) => json!({ "towns": towns.iter().map(|town| json!({
                 "location": town.location,
                 "name": town.name,

@@ -1480,4 +1480,23 @@ class EngineSweepOnAScratchCopyTest < ActiveSupport::TestCase
     assert_match(/#{first.name} leads to The Stray Shed, which the plan gives it no way to/, caught)
     assert_match(/the tanners' row is not its strip's name, #{Regexp.escape(named.inspect)}/, caught)
   end
+
+  # A TOWN LAID OUT UNDER A SWEEP'S GUARD IS DRAWN WITHOUT THE MAP CREATOR,
+  # key or no key: asking is optional, so the guard means don't ask rather
+  # than fail the walk, and every staged case draws the one model-free town.
+  test "a town laid out under the guard asks no model even with a key in the environment" do
+    seed = WorldSeed.parse(File.read(EngineSweep::WORLDS.join("a-town-of-three-streets.yml")))
+    story = WorldSeed::Loader.new(seed.deep_dup).load!
+    variable = SystemOneAgent::OPENROUTER_API_KEY_VARIABLE
+    before = ENV[variable]
+    ENV[variable] = "not-a-key"
+
+    towns = EngineSweep.without_a_model { Playthrough::RustEngine.lay_out_towns(story) }
+
+    assert_equal [ "Thornwick" ], towns.map { |town| town.fetch("name") }
+    assert_empty story.locations.find_by(name: "Thornwick").town.strips.where.not(quarter: nil)
+    assert_not Chat.exists?(purpose: "town_map")
+  ensure
+    ENV[variable] = before
+  end
 end
