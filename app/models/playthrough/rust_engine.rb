@@ -365,12 +365,19 @@ module Playthrough::RustEngine
   # its `location` id, `name`, `streets` and `lots` ids, and its `ways_in` and
   # `anchors`, each `{ "location", "street" }` with a nil street where none
   # had a doorway for it. With `dry_run` it is read off a snapshot and
-  # nothing is written. Asks no model; a second run answers nothing.
+  # nothing is written, and no model is asked. Otherwise a generated town is
+  # designed by one model call first (the engine's `map_creator`) when this
+  # install has a model to ask (`.model_configured?`); without one it is drawn
+  # the one shape every model-free run draws. A second run answers nothing.
   # `Update::Steps::LayOutTowns` is the caller.
   def self.lay_out_towns(story, dry_run: false)
     raise unbuilt if extension.nil?
 
-    json = dry_run ? reading { |file| extension.lay_out_towns(file, story.id, true) } : extension.lay_out_towns(database, story.id, false)
+    json = if dry_run
+      reading { |file| extension.lay_out_towns(file, story.id, true, nil) }
+    else
+      extension.lay_out_towns(database, story.id, false, model_configured? ? models.to_json : nil)
+    end
     answer = JSON.parse(json)
     raise exception_for(answer["error"]) if answer["error"]
 

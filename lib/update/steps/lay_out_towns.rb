@@ -9,7 +9,8 @@
 # a town this step has not reached is laid out the same, from the same seed,
 # on the turn somebody first walks into it. The rule is the engine's, so the
 # work is too: `Playthrough::RustEngine.lay_out_towns`, one transaction per
-# story, no model call.
+# story; a generated town is designed by one model call when this install has
+# a model to ask, and drawn the one model-free shape when it has none.
 #
 # A PLANNED TOWN (`Town#planned?`) is laid out from its plan by the same
 # call: its strips cut into stretches, each building stood on its plot's
