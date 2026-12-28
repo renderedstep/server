@@ -3,12 +3,15 @@
 # row, its people standing where `Renpy::Placement` puts them, and its prose one
 # sentence per click. `Renpy::Build` turns the folder into a web build.
 #
-# EVERY LINE IS NARRATION, and that is the rule this file exists to keep. The
-# words a character speaks are woven into the narrator's paragraph
-# (`Scene#description`); no record says who said which line, so giving a line
-# to a speaker would mean guessing from quotation marks, which is depending on
-# the narrator's wording. The engine decides only who is on screen. Do not
-# split speech out of the prose.
+# A LINE IS NARRATION UNLESS A RECORD SAYS WHO SAID IT. The words a character
+# speaks are woven into the narrator's paragraph (`Scene#description`), and what
+# says whose they are is `Interaction#spoken_line`, the line the character's own
+# answer carried, filed by the engine under that character. `Renpy::Speech`
+# finds those words in the paragraph and the script shows them as that
+# character's line. A scene with no such record -- every scene written before
+# lines were recorded, and any quotation nobody recorded -- is narration, never
+# a guess from quotation marks, which would be depending on the narrator's
+# wording. The engine decides who is on screen.
 #
 # EVERY IMAGE NAME COMES FROM A RECORD ID -- `bg l<location id>`,
 # `c<character id> neutral`, `side c<protagonist id>` -- never from a name,
@@ -140,6 +143,7 @@ module Renpy
       lines = []
       lines << %(define narrator = Character(None, image="#{protagonist_tag}")) if protagonist
       lines << side_image if protagonist
+      speakers.each { |character| lines << %(define s#{character.id} = Character("#{Renpy::Text.say(character.fullname)}")) }
       locations.each do |location|
         kept = picture(location, "background")
         lines << "image bg l#{location.id} = #{kept ? %("#{kept}") : %[Placeholder("bg")]}"
@@ -183,10 +187,36 @@ module Renpy
       scenes.each do |scene|
         lines << "    scene bg l#{scene.location_id}"
         placement(scene).each { |character, at| lines << "    show c#{character.id} neutral at #{at}" }
-        Renpy::Text.sentences(scene.description).each { |sentence| lines << %(    "#{Renpy::Text.say(sentence)}") }
+        lines.concat(clicks(scene))
       end
       lines << "    return"
       lines.join("\n") + "\n"
+    end
+
+    # The scene's paragraph, one click per sentence, a recorded line as its
+    # speaker's.
+    def clicks(scene)
+      Renpy::Speech.pieces(scene.description, spoken(scene)).flat_map do |piece|
+        if piece.speaker
+          [ %(    s#{piece.speaker.id} "#{Renpy::Text.say(piece.text)}") ]
+        else
+          Renpy::Text.sentences(piece.text).map { |sentence| %(    "#{Renpy::Text.say(sentence)}") }
+        end
+      end
+    end
+
+    # { speaker => the words they said } for the scene's recorded lines.
+    def spoken(scene)
+      scene.interactions.select { |row| row.spoken_line.present? }.to_h { |row| [ row.character, row.spoken_line ] }
+    end
+
+    # Everybody with a recorded line in any of the scenes that the script can
+    # show saying it, in id order.
+    def speakers
+      @speakers ||= scenes.flat_map do |scene|
+        found = Renpy::Speech.pieces(scene.description, spoken(scene)).filter_map(&:speaker)
+        found.uniq
+      end.uniq.sort_by(&:id)
     end
 
     def placement(scene) = (@placements ||= {})[scene.id] ||= Renpy::Placement.new(scene, protagonist: protagonist).positions

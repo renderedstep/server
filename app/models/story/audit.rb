@@ -228,10 +228,15 @@ class Story::Audit
   #
   # `dress_invented` is the prose putting a thing on the player or taking it
   # off, on a turn that did not. See `#check_dress`.
+  #
+  # `speech_dropped` is the narration leaving out words the character said:
+  # `Interaction#spoken_line` is the record of the line, and the paragraph was
+  # told to keep it. See `#check_spoken_line`.
   CONTRADICTIONS = %i[unreachable_transition item_not_held unrecorded_departure unrecorded_arrival
                       take_denied pickup_invented inscription_misquoted
                       dead_shown_alive carried_shown_lying handover_invented
-                      break_untold destruction_invented division_untold dress_invented].freeze
+                      break_untold destruction_invented division_untold dress_invented
+                      speech_dropped].freeze
 
 
   # THE PROSE BROKE A RULE THE APP STATES, provable from the row itself and one
@@ -494,7 +499,8 @@ class Story::Audit
     item_not_held: [ :items, %i[playthrough_id disposition] ],
     destruction_invented: [ :items, %i[playthrough_id disposition] ],
     dress_invented: [ :items, %i[playthrough_id disposition wear] ],
-    named_more_than_one: [ :playthrough_overreaches, [] ]
+    named_more_than_one: [ :playthrough_overreaches, [] ],
+    speech_dropped: [ :interactions, %i[spoken_line] ]
   }.freeze
 
   # Whether the database this process is connected to has the table, and every
@@ -562,6 +568,10 @@ class Story::Audit
       # THE SCENES WITH PROSE AND SOMETHING WEARABLE IN REACH: with nothing to
       # put on or take off, no passage can dress the player in a record.
       scenes.count { |scene| scene.description.present? && wearable_in_reach(scene).any? }
+    when :speech_dropped
+      # THE SCENES WITH A SPOKEN LINE ON RECORD AND PROSE TO LOOK IT UP IN. A
+      # row written before the line was recorded has none, and is not judged.
+      scenes.count { |scene| scene.description.present? && spoken_lines(scene).any? }
     when :dead_shown_alive, :carried_shown_lying, :handover_invented
       # THE SCENES WHOSE RECEIPT STATES WHAT THIS CHECK READS, and nothing else:
       # a receipt with nobody dead on it cannot be contradicted by prose about
@@ -645,6 +655,7 @@ class Story::Audit
       check_division(scene)
       check_destruction(scene) if available_checks.include?(:destruction_invented)
       check_dress(scene) if available_checks.include?(:dress_invented)
+      check_spoken_line(scene) if available_checks.include?(:speech_dropped)
     end
 
     check_stillness
@@ -1615,6 +1626,36 @@ class Story::Audit
       end
     end
   end
+
+  # ------------------------------------------------------------------------
+  # THE NARRATION LEFT OUT WORDS THE CHARACTER SAID.
+  #
+  # The line is a record: the character's own answer carries it, the engine
+  # files it beside the speaker, and the narrator is told to keep it inside
+  # quotation marks. Telling is not enforcing, so this looks the stored words up
+  # in the stored prose. Case, punctuation, spacing and the shape of the quote
+  # marks are not part of the words (a narrator that writes a curly quote has
+  # kept them); a different word is.
+  # ------------------------------------------------------------------------
+  def check_spoken_line(scene)
+    text = scene.description.to_s
+    return if text.blank?
+
+    prose = Prose.spoken_words(text)
+    spoken_lines(scene).each do |interaction|
+      next if prose.include?(Prose.spoken_words(interaction.spoken_line))
+
+      flag(:speech_dropped, scene,
+           "the narration does not keep the words #{interaction.character_name} said, and the records hold them",
+           "the records say" => interaction.spoken_line.truncate(220),
+           speaker: interaction.character_name,
+           typed: scene.typed.presence,
+           where: scene.location&.name,
+           at: scene.story_timestamp)
+    end
+  end
+
+  def spoken_lines(scene) = scene.interactions.select { |interaction| interaction.spoken_line.present? }
 
   def wearable_in_reach(scene) = intact_in_reach(scene).select { |item| item.wear.present? }
 
