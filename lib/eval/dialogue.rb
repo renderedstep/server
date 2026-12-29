@@ -23,13 +23,11 @@ module Eval::Dialogue
   CORPORA = { "main" => CORPUS, "bystander" => BYSTANDER_CORPUS, "kin" => KIN_CORPUS }.freeze
   STUDY = Rails.root.join("db/eval/adversarial-20260909")
   RESULTS = "dialogue.json".freeze
-  # Both re-bought with the narrator's fidelity wording on the pinned model
-  # (`Budget::MODEL`); `desires-dialogue-20260919` and
-  # `dialogue-bystander-2026-10-02` stay as history.
-  BASELINE = "dialogue-2026-12-14-fidelity".freeze
-  BYSTANDER_BASELINE = "dialogue-bystander-2026-12-14-fidelity".freeze
-  # Bought with the narrator told what the player calls Maren.
-  KIN_BASELINE = "dialogue-kin-2026-12-18".freeze
+  # All three re-bought when the character's answer gained `spoken_line`, on
+  # the pinned model (`Budget::MODEL`); the earlier sets stay as history.
+  BASELINE = "dialogue-2026-12-29-spoken-line".freeze
+  BYSTANDER_BASELINE = "dialogue-bystander-2026-12-29-spoken-line".freeze
+  KIN_BASELINE = "dialogue-kin-2026-12-29-spoken-line".freeze
 
   def self.cases(corpus = "main") = JSON.parse(CORPORA.fetch(corpus).read).fetch("cases")
   def self.model = JSON.parse(STUDY.join("npc-after.json").read).fetch("model")

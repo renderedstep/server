@@ -1132,6 +1132,15 @@ module Story::Audit::Prose
   def written_words_key(text)
     text.to_s.downcase.gsub(/[^a-z0-9]+/, " ").strip
   end
+
+  # THE WORDS OF A SPOKEN LINE, with case, punctuation, spacing and the shape of
+  # the quote marks taken out and the letters of any alphabet kept. Used on both
+  # the stored line and the stored prose, so one is a substring of the other
+  # exactly when the prose kept the words. Apostrophes stay: "don't" and
+  # "dont" are different words.
+  def spoken_words(text)
+    text.to_s.downcase.tr("\u2018\u2019", "'").gsub(/[^\p{Alnum}']+/, " ").strip
+  end
   private
 
   # THE SHAPE BOTH TRANSITION PREDICATES SHARE: every sentence, against every

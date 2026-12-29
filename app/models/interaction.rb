@@ -28,6 +28,11 @@ class Interaction < ApplicationRecord
   scope :chronological, -> { order(:created_at) }
   scope :for_character, ->(character) { where(character: character) }
 
+  # `spoken_line` is the words the character said out loud, apart from the
+  # prose: the character's own answer carries it, so the speaker is the row's
+  # `character` and nobody guesses it from quotation marks. Blank when nothing
+  # was said, and on every row written before it was recorded.
+
   # An exchange is finished when the character has decided something about it.
   # `inner_resolution` is the sixth field of `Interaction::Schema`, written by
   # the same call that writes the other five.

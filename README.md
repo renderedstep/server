@@ -356,8 +356,10 @@ another. [docs/protocol/relay.md](docs/protocol/relay.md) is the contract.
 ## Watch a scene as a visual novel
 
 A story's opening, or one game's turns, can be written as a Ren'Py project and
-built for the web, then played from the same server at `/renpy/`. Every line is
-narration, one sentence per click; who stands where comes from the scene's cast.
+built for the web, then played from the same server at `/renpy/`. A line is
+narration, one sentence per click, unless the game recorded who said it
+(`interactions.spoken_line`): then it is that character's line. Who stands where
+comes from the scene's cast.
 Exporting and building call no model: a picture nobody has paid for is one of
 Ren'Py's placeholders.
 

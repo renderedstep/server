@@ -126,4 +126,14 @@ class Interaction::SchemaTest < ActiveSupport::TestCase
 
     assert_equal [], interpolated - schema_properties(SCHEMA).keys
   end
+
+  # The owner's follow-up of 2026-12-04: the character's own answer carries the
+  # words they said, so the engine can record who said them.
+  test "the character call may ask for the spoken line before the engine action, within the action's ceiling" do
+    schema = SCHEMA.with_actions(%w[none])
+
+    assert_equal FIELDS + %w[spoken_line engine_action], schema_properties(schema).keys
+    assert_equal FIELDS + %w[engine_action], schema_required(schema), "saying nothing aloud is not a refusal"
+    assert_equal SCHEMA::MAX_LENGTHS[:action], schema_properties(schema).dig("spoken_line", "maxLength")
+  end
 end

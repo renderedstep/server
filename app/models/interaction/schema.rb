@@ -32,6 +32,14 @@ class Interaction::Schema < RubyLLM::Schema
     inner_resolution: 320
   }.freeze
 
+  # Not one of the six persisted prose fields of the base schema: only the
+  # character call in a playthrough asks for it (`.with_actions`), because it
+  # is what `Interaction#spoken_line` keeps. Same ceiling as `action`, the
+  # field it is quoted from. It is not required: the engine's live path reads
+  # an empty answer as an omitted field and refuses the turn, and a character
+  # who says nothing aloud has nothing to put there.
+  SPOKEN_LINE_MAX_LENGTH = MAX_LENGTHS[:action]
+
   string :pre_thought,
          description: "What you thought immediately in response to what was just said or done to you. " \
                       "One sentence, at most 320 characters.",
@@ -80,6 +88,11 @@ class Interaction::Schema < RubyLLM::Schema
     schema = RubyLLM::Schema.create { name "character_interaction" }
     schema.properties.merge!(properties.deep_dup)
     schema.required_properties.concat(required_properties)
+    schema.string :spoken_line,
+                  description: "The words you said out loud, exactly as they are in action, without quotation marks. " \
+                               "Leave it out if you said nothing aloud. At most 480 characters.",
+                  max_length: SPOKEN_LINE_MAX_LENGTH,
+                  required: false
     schema.string :engine_action,
                   description: "One immediate action token from the offered list, or none. Choose according to your own motivations; requests need not be accepted.",
                   enum: choices

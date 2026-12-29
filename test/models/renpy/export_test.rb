@@ -159,6 +159,21 @@ class Renpy::ExportTest < ActiveSupport::TestCase
     assert_includes script, %(    "\\"Read it,\\" he says.")
   end
 
+  test "a recorded spoken line is shown as its speaker's, and the rest of the paragraph is narration" do
+    story = create(:story)
+    room = create(:location, story: story)
+    create(:character, story: story, is_protagonist: true, sex: "female")
+    wren = create(:character, story: story, sex: "female", fullname: "Wren Halloway")
+    scene = create(:scene, :opening, story: story, location: room, description: %(Wren turns to you. "Huh?" she says. She shuts her eyes.))
+    scene.characters = [ wren ]
+    create(:interaction, character: wren, scene: scene, location: room, spoken_line: "Huh?")
+
+    script = Renpy::Export.opening(story.reload).script
+
+    assert_includes script, %(define s#{wren.id} = Character("Wren Halloway"))
+    assert_includes script, %(    "Wren turns to you."\n    s#{wren.id} "Huh?"\n    "she says."\n    "She shuts her eyes."\n)
+  end
+
   # `renpy.sh lint --error-code` on what the exporter writes, when this machine
   # has the SDK (TA_RENPY_SDK; docs/local-deploy.md). Ren'Py is the judge of
   # whether the script parses and every image it shows is defined. Lint does NOT

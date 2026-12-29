@@ -726,6 +726,12 @@ module Eval
     db/eval/desires-dialogue-20260919/source-manifest.json
     db/eval/dialogue-2026-12-14-fidelity/dialogue.json
     db/eval/dialogue-2026-12-14-fidelity/README.md
+    db/eval/dialogue-2026-12-29-spoken-line/dialogue.json
+    db/eval/dialogue-2026-12-29-spoken-line/README.md
+    db/eval/dialogue-bystander-2026-12-29-spoken-line/dialogue.json
+    db/eval/dialogue-bystander-2026-12-29-spoken-line/README.md
+    db/eval/dialogue-kin-2026-12-29-spoken-line/dialogue.json
+    db/eval/dialogue-kin-2026-12-29-spoken-line/README.md
   ].freeze
 
   # CHECKS A SCRIPTED RUN CANNOT ANSWER, AND WHY -- reported unavailable rather

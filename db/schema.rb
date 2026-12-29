@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_040000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_201947) do
   create_table "artworks", force: :cascade do |t|
     t.string "subject_type", null: false
     t.integer "subject_id", null: false
@@ -140,6 +140,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_040000) do
     t.string "engine_action"
     t.string "action_status"
     t.text "action_fact"
+    t.text "spoken_line"
     t.index ["character_id"], name: "index_interactions_on_character_id"
     t.index ["location_id"], name: "index_interactions_on_location_id"
     t.index ["scene_id"], name: "index_interactions_on_scene_id"
