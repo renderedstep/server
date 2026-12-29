@@ -1,5 +1,6 @@
 # A PICTURE OF THE WORLD (`artworks`): one row per picture a model painted of a
-# `Location` or a `Character`, for the Ren'Py export (app/models/artwork.rb).
+# `Location` or a `Character`. The code that wrote and read them is gone; the
+# table stays so the record of what was bought is kept.
 # World layer only -- a place's background and a person's portrait are made
 # once and shown in every game of that world, so there is no playthrough_id.
 #
