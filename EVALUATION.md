@@ -2495,6 +2495,15 @@ emitted schema and replayed history byte for byte. Different live reactions
 produce different narrator requests; replaying the same saved reaction makes
 that comparison meaningful. `KeptSetTest` performs it offline in CI.
 
+The three standing sets were bought again on 2026-12-29 when the character's
+answer gained `spoken_line` (`dialogue-2026-12-29-spoken-line`,
+`dialogue-bystander-2026-12-29-spoken-line`,
+`dialogue-kin-2026-12-29-spoken-line`), four repetitions each, compared with the
+sets they replace. Every state and exchange check read noise; two reported
+lengths moved (bystander reaction words, kin narration words), and each set's
+README says which way. The character filled `spoken_line` in every exchange and
+the narration kept the words in every one.
+
 State checks and failures are reported per repetition; comparison uses
 `Eval::Noise`. A case's expected state is what follows if the character does
 as asked; a follower who answers a request to stay with `none` has refused,
