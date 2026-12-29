@@ -23,7 +23,8 @@ module EngineVectors::Records
   # registry, which the seed step fills and the test database may not, and
   # the refusal corpus, which is never committed (`RefusedLine`), the owner's
   # lines to the Maker, which are not either (`Playthrough::MakerLine`), and
-  # the pictures of the Ren'Py export, which no builder reads (`Artwork`).
+  # `artworks`, the record of pictures bought before their code was removed,
+  # which no builder reads.
   SKIPPED = %w[schema_migrations ar_internal_metadata ruby_llm_models refused_lines playthrough_maker_lines
                artworks].freeze
 

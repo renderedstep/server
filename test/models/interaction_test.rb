@@ -151,4 +151,16 @@ class InteractionTest < ActiveSupport::TestCase
 
     assert_equal "mine", interaction.summary
   end
+
+  # THE SPOKEN-LINE RECORD OUTLIVED THE REN'PY FRONT END. Story::Audit reads this
+  # row to check the narration against the words the character said aloud, so
+  # what is saved must come back as the same words, under the same speaker.
+  test "a recorded spoken line comes back under the character who said it" do
+    @interaction.spoken_line = "Welcome to my house, traveler."
+    @interaction.save!
+
+    stored = Interaction.find(@interaction.id)
+    assert_equal "Welcome to my house, traveler.", stored.spoken_line
+    assert_equal @character, stored.character
+  end
 end
