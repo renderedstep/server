@@ -1,0 +1,251 @@
+# HAND LABELS OF EVERY PLACING PHRASE `Story::Audit::Placing` READS IN THE GENERATED ROOMS
+# OF THE TWO BASELINE SETS, and of the phrases it misses. Read by hand against the text of each
+# room; `Story::Audit::PlacingTest` runs the grammar over the stored sets and fails when a
+# detection has no label here, so the counts in the grammar's header are the counts of this file.
+#
+# `room` is the first twelve characters of the SHA-1 of the description, which is how a
+# reading is found again in `db/eval/<set>/readings.json.gz`. `label` is true when the phrase is
+# a placing phrase read with the right subject, kind and object, and false otherwise -- with the
+# reason. A `noun` is a furniture word the room names that no record holds; a `way` is a stair-
+# like word the records account for another way. `misses` are placing phrases the grammar does
+# not read, noted while reading every text.
+baseline:
+- {room: "f8cf9830f8da", kind: wall, phrase: "against one wall", label: true}
+- {room: "7b26cf5e9eb4", kind: wall, phrase: "against one wall", label: true}
+- {room: "12bada7b8ac1", kind: noun, phrase: "lamp", label: true}
+- {room: "5bdb060b358b", kind: named, phrase: "beside the notice board", label: true}
+- {room: "e4a7d36c6dcd", kind: wall, phrase: "on the wall", label: true}
+- {room: "e4a7d36c6dcd", kind: farwall, phrase: "against the far wall", label: true}
+- {room: "57d7459feeb8", kind: named, phrase: "over the fountain", label: true}
+- {room: "57d7459feeb8", kind: noun, phrase: "basin", label: false, why: "part of a recorded thing (fountain's basin)"}
+- {room: "4038b327da8b", kind: noun, phrase: "window", label: true}
+- {room: "223d05b00fb8", kind: middle, phrase: "at the center", label: true}
+- {room: "223d05b00fb8", kind: named, phrase: "over the bench", label: false, why: "gaze, not a place (watching over)"}
+- {room: "fde2355851b4", kind: wall, phrase: "in the stone wall", label: true}
+- {room: "b99d1e092479", kind: noun, phrase: "grate", label: false, why: "part of a recorded thing (gutter's grate)"}
+- {room: "96a05de86290", kind: wall, phrase: "on the wall", label: true}
+- {room: "488c3a75c70a", kind: wall, phrase: "against the east wall", label: true}
+- {room: "488c3a75c70a", kind: noun, phrase: "lamp", label: true}
+- {room: "51f8a29f71df", kind: wall, phrase: "against the south wall", label: true}
+- {room: "51f8a29f71df", kind: corner, phrase: "in the corner", label: true}
+- {room: "51f8a29f71df", kind: door, phrase: "near the door", label: true}
+- {room: "51f8a29f71df", kind: wall, phrase: "on the wall", label: true}
+- {room: "791d56272815", kind: wall, phrase: "against the west wall", label: true}
+- {room: "791d56272815", kind: wall, phrase: "along the wall", label: true}
+- {room: "791d56272815", kind: unrecorded, phrase: "near the stair", label: true}
+- {room: "791d56272815", kind: way, phrase: "stair", label: true}
+- {room: "601038e062c0", kind: wall, phrase: "along the wall", label: true}
+- {room: "caa756ab2feb", kind: wall, phrase: "against the wall", label: true}
+- {room: "caa756ab2feb", kind: door, phrase: "by the door", label: true}
+- {room: "caa756ab2feb", kind: unrecorded, phrase: "beside the stair", label: true}
+- {room: "caa756ab2feb", kind: way, phrase: "stair", label: true}
+- {room: "7c97f8261213", kind: wall, phrase: "against the west wall", label: true}
+- {room: "7c97f8261213", kind: door, phrase: "near the door", label: true}
+- {room: "7c97f8261213", kind: wall, phrase: "on the north wall", label: true}
+- {room: "7c97f8261213", kind: way, phrase: "stairway", label: true}
+- {room: "cc8844a104f1", kind: wall, phrase: "along the wall", label: true}
+- {room: "fc9d172085f0", kind: wall, phrase: "against one wall", label: true}
+- {room: "280c801ca9e2", kind: wall, phrase: "against one wall", label: true}
+- {room: "57db4d71e810", kind: noun, phrase: "lamp", label: true}
+- {room: "958108967985", kind: unrecorded, phrase: "at the lamp's", label: false, why: "gaze, not a place (squinting at the lamp's light)"}
+- {room: "958108967985", kind: named, phrase: "near the filing cabinet", label: true}
+- {room: "958108967985", kind: noun, phrase: "lamp", label: true}
+- {room: "b2f821b52b58", kind: noun, phrase: "lamp", label: true}
+- {room: "5a5eabfde298", kind: named, phrase: "against the boulder", label: false, why: "wrong subject (his back against the boulder is the man's, read as the log's)"}
+- {room: "321c6e3f6c03", kind: named, phrase: "near the notice board", label: true}
+- {room: "7b562caf9af2", kind: wall, phrase: "on the wall", label: true}
+- {room: "d70f8f5f6c8e", kind: named, phrase: "over the fountain", label: true}
+- {room: "d70f8f5f6c8e", kind: noun, phrase: "basin", label: false, why: "part of a recorded thing (fountain's basin)"}
+- {room: "0818a100fad7", kind: wall, phrase: "along the walls", label: true}
+- {room: "9383759fb291", kind: named, phrase: "beside a towering statue", label: true}
+- {room: "7ad3579b79ec", kind: named, phrase: "near the trough", label: true}
+- {room: "317adbf9c62e", kind: wall, phrase: "on the wall", label: true}
+- {room: "317adbf9c62e", kind: unrecorded, phrase: "over the stair", label: true}
+- {room: "317adbf9c62e", kind: way, phrase: "stair", label: true}
+- {room: "9d4ef10289c9", kind: wall, phrase: "against the south wall", label: true}
+- {room: "b2b81cd2d2ab", kind: wall, phrase: "against the south wall", label: true}
+- {room: "b2b81cd2d2ab", kind: door, phrase: "near the door", label: true}
+- {room: "b2b81cd2d2ab", kind: wall, phrase: "on the east wall", label: true}
+- {room: "285cd8887afc", kind: door, phrase: "by the door", label: true}
+- {room: "7cb54081db08", kind: wall, phrase: "on the wall", label: true}
+- {room: "7cb54081db08", kind: way, phrase: "staircase", label: true}
+- {room: "27b7d0dd29d4", kind: wall, phrase: "against the west wall", label: true}
+- {room: "27b7d0dd29d4", kind: door, phrase: "near the door", label: true}
+- {room: "27b7d0dd29d4", kind: way, phrase: "stairway", label: true}
+- {room: "566d1b374fd6", kind: wall, phrase: "against the west wall", label: true}
+- {room: "566d1b374fd6", kind: door, phrase: "by the door", label: true}
+- {room: "566d1b374fd6", kind: way, phrase: "stair", label: true}
+- {room: "e607e391cd0e", kind: wall, phrase: "against the north wall", label: true}
+- {room: "e607e391cd0e", kind: wall, phrase: "on the wall", label: true}
+- {room: "e1d394ffbd3a", kind: wall, phrase: "against one wall", label: true}
+- {room: "09a849da8329", kind: wall, phrase: "against one wall", label: true}
+- {room: "ae6b25a786c3", kind: noun, phrase: "window", label: true}
+- {room: "5c3d3b2d2a0d", kind: wall, phrase: "along the walls", label: true}
+- {room: "5c3d3b2d2a0d", kind: noun, phrase: "lamp", label: true}
+- {room: "b51d6f781a29", kind: noun, phrase: "lamp", label: true}
+- {room: "9f00ce065e18", kind: named, phrase: "against the cart", label: true}
+- {room: "83ff6536cd21", kind: wall, phrase: "on the wall", label: true}
+- {room: "dc6dd6d3bc3c", kind: middle, phrase: "at its center", label: true}
+- {room: "8eff4fa43d77", kind: middle, phrase: "at the center", label: true}
+- {room: "8eff4fa43d77", kind: wall, phrase: "along the walls", label: true}
+- {room: "8eff4fa43d77", kind: named, phrase: "near the altar", label: false, why: "wrong subject (the verb stands read as the candle stand; the man near the altar has no record)"}
+- {room: "8eff4fa43d77", kind: noun, phrase: "window", label: true}
+- {room: "1c6d82135a0a", kind: named, phrase: "beside a cart", label: true}
+- {room: "fcd7b43aa394", kind: wall, phrase: "from the left wall", label: true}
+- {room: "44bc72c2323d", kind: named, phrase: "beside the bench", label: true}
+- {room: "bb949ee1d768", kind: wall, phrase: "on the wall", label: true}
+- {room: "bb949ee1d768", kind: wall, phrase: "against the wall", label: true}
+- {room: "bb949ee1d768", kind: way, phrase: "stair", label: true}
+- {room: "fdffa5bfca25", kind: wall, phrase: "against the east wall", label: true}
+- {room: "fdffa5bfca25", kind: noun, phrase: "lamp", label: true}
+- {room: "7bbf0061ddaf", kind: wall, phrase: "against the south wall", label: true}
+- {room: "7bbf0061ddaf", kind: door, phrase: "near the door", label: true}
+- {room: "7bbf0061ddaf", kind: wall, phrase: "on the east wall", label: true}
+- {room: "4d9efe62b587", kind: wall, phrase: "against the wall", label: true}
+- {room: "4d9efe62b587", kind: door, phrase: "by the door", label: true}
+- {room: "f8625bf4de14", kind: wall, phrase: "along the wall", label: true}
+- {room: "f8625bf4de14", kind: way, phrase: "stair", label: true}
+- {room: "06e471f0f189", kind: wall, phrase: "against the west wall", label: true}
+- {room: "06e471f0f189", kind: door, phrase: "near the door", label: true}
+- {room: "06e471f0f189", kind: wall, phrase: "against the north wall", label: true}
+- {room: "d4acb6b649ed", kind: wall, phrase: "against the west wall", label: true}
+- {room: "d4acb6b649ed", kind: door, phrase: "by the door", label: true}
+- {room: "d4acb6b649ed", kind: way, phrase: "stairway", label: true}
+- {room: "0602b7e053fd", kind: farwall, phrase: "against the far wall", label: true}
+- {room: "0602b7e053fd", kind: wall, phrase: "along the wall", label: true}
+- {room: "4e4e32480703", kind: wall, phrase: "against the west wall", label: true}
+- {room: "4e4e32480703", kind: door, phrase: "near the door", label: true}
+- {room: "4e4e32480703", kind: wall, phrase: "on the east wall", label: true}
+- {room: "9e4dd128bb89", kind: wall, phrase: "against one wall", label: true}
+- {room: "39cfe73652e8", kind: wall, phrase: "against one wall", label: true}
+- {room: "4617c8602887", kind: noun, phrase: "window", label: true}
+- {room: "1bd8a66a162e", kind: noun, phrase: "lamp", label: true}
+- {room: "000513e9ad9a", kind: noun, phrase: "lamp", label: true}
+- {room: "04a4eac52ca2", kind: named, phrase: "beside the squat water tank", label: true}
+- {room: "276469a51424", kind: wall, phrase: "against the wall", label: true}
+- {room: "e2ebf411ada5", kind: named, phrase: "over the fountain", label: true}
+- {room: "e2ebf411ada5", kind: noun, phrase: "basin", label: false, why: "part of a recorded thing (fountain's basin)"}
+- {room: "f952efc2b152", kind: noun, phrase: "lantern", label: false, why: "part of a recorded thing (the lamp post's lantern)"}
+- {room: "bb951008c079", kind: noun, phrase: "brazier", label: false, why: "not standing in the room (the city's braziers)"}
+- {room: "4f3e060862d0", kind: named, phrase: "near the notice board", label: true}
+- {room: "1d9d8331d81a", kind: wall, phrase: "against the south wall", label: true}
+- {room: "baf4e2a80010", kind: wall, phrase: "against the south wall", label: true}
+- {room: "baf4e2a80010", kind: wall, phrase: "on the wall", label: true}
+- {room: "baf4e2a80010", kind: named, phrase: "near the desk", label: true}
+- {room: "7ae518ca3967", kind: wall, phrase: "against the west wall", label: true}
+- {room: "7ae518ca3967", kind: door, phrase: "near the door", label: true}
+- {room: "7ae518ca3967", kind: way, phrase: "stair", label: true}
+- {room: "859d14625607", kind: wall, phrase: "against the wall", label: true}
+- {room: "859d14625607", kind: door, phrase: "by the door", label: true}
+- {room: "859d14625607", kind: way, phrase: "stair", label: true}
+- {room: "00077372b9a9", kind: wall, phrase: "against the west wall", label: true}
+- {room: "00077372b9a9", kind: unrecorded, phrase: "by the stair", label: true}
+- {room: "00077372b9a9", kind: named, phrase: "by the desk", label: true}
+- {room: "00077372b9a9", kind: way, phrase: "stair", label: true}
+- {room: "a7048a930718", kind: wall, phrase: "on the wall", label: true}
+- {room: "4339a9701914", kind: farwall, phrase: "against the far wall", label: true}
+- {room: "4339a9701914", kind: wall, phrase: "along the wall", label: true}
+- {room: "4339a9701914", kind: unrecorded, phrase: "near the stair", label: true}
+- {room: "4339a9701914", kind: way, phrase: "stair", label: true}
+- {room: "2b0661d9d744", kind: wall, phrase: "against the west wall", label: true}
+- {room: "2b0661d9d744", kind: door, phrase: "near the door", label: true}
+- {room: "2b0661d9d744", kind: wall, phrase: "on the east wall", label: true}
+- {room: "c79b26cd31c7", kind: named, phrase: "by the stair holds a timetable", label: false, why: "wrong head (by the stair holds a timetable: the verb holds is read into the phrase)"}
+- {room: "c79b26cd31c7", kind: door, phrase: "by the door", label: true}
+- {room: "c79b26cd31c7", kind: way, phrase: "stair", label: true}
+- {room: "6bab6d3e4404", kind: wall, phrase: "on the wall", label: true}
+- {room: "01f92e4037db", kind: named, phrase: "near the notice board", label: true}
+- {room: "65348c17c391", kind: wall, phrase: "against the west wall", label: true}
+- {room: "65348c17c391", kind: door, phrase: "near the door", label: true}
+- {room: "371bb9c1a7b4", kind: wall, phrase: "against the north wall", label: true}
+- {room: "371bb9c1a7b4", kind: door, phrase: "near the door", label: true}
+- {room: "371bb9c1a7b4", kind: wall, phrase: "on the east wall", label: true}
+- {room: "371bb9c1a7b4", kind: way, phrase: "stair", label: true}
+- {room: "718cfe029b09", kind: unrecorded, phrase: "near the stair", label: true}
+- {room: "718cfe029b09", kind: way, phrase: "stair", label: true}
+- {room: "de566f367c71", kind: wall, phrase: "against the wall", label: true}
+- {room: "de566f367c71", kind: door, phrase: "beside the door", label: true}
+- {room: "ec88b1b0127b", kind: door, phrase: "beside the door", label: true}
+- {room: "ec88b1b0127b", kind: door, phrase: "near the entrance", label: true}
+- {room: "ec88b1b0127b", kind: way, phrase: "staircase", label: true}
+- {room: "8766e7082ebb", kind: door, phrase: "by the door", label: true}
+- {room: "8766e7082ebb", kind: named, phrase: "by the desk", label: true}
+- {room: "7994b18d41f1", kind: wall, phrase: "against the west wall", label: true}
+- {room: "7994b18d41f1", kind: door, phrase: "by the door", label: true}
+- {room: "7994b18d41f1", kind: named, phrase: "by the entrance holds a timetable", label: false, why: "wrong head (by the entrance holds a timetable: the verb holds is read into the phrase)"}
+- {room: "7994b18d41f1", kind: way, phrase: "stairway", label: true}
+- {room: "d8cc56a06a6d", kind: wall, phrase: "against the west wall", label: true}
+- {room: "d8cc56a06a6d", kind: wall, phrase: "along the wall", label: true}
+- {room: "d8cc56a06a6d", kind: unrecorded, phrase: "near the stair", label: true}
+- {room: "d8cc56a06a6d", kind: way, phrase: "stair", label: true}
+- {room: "8ecdcc0c905e", kind: wall, phrase: "against the west wall", label: true}
+- {room: "8ecdcc0c905e", kind: door, phrase: "near the door", label: true}
+- {room: "8ecdcc0c905e", kind: way, phrase: "staircase", label: true}
+- {room: "73da184dacc5", kind: wall, phrase: "against the west wall", label: true}
+- {room: "73da184dacc5", kind: way, phrase: "stair", label: true}
+- {room: "61b609bde888", kind: wall, phrase: "along the wall", label: true}
+- {room: "61b609bde888", kind: unrecorded, phrase: "near the stair", label: true}
+- {room: "61b609bde888", kind: way, phrase: "stair", label: true}
+- {room: "8048747cdb47", kind: door, phrase: "by the door", label: true}
+- {room: "8048747cdb47", kind: unrecorded, phrase: "beside the stair", label: true}
+- {room: "8048747cdb47", kind: way, phrase: "stair", label: true}
+- {room: "355ee5e25825", kind: wall, phrase: "against the west wall", label: true}
+- {room: "355ee5e25825", kind: door, phrase: "by the door", label: true}
+- {room: "355ee5e25825", kind: way, phrase: "stairway", label: true}
+- {room: "649c02b761c0", kind: wall, phrase: "against the west wall", label: true}
+- {room: "649c02b761c0", kind: noun, phrase: "shelf", label: true}
+- {room: "ff59a8cf7867", kind: window, phrase: "beneath a high window whose sill", label: false, why: "wrong subject (the desk sits beneath the window; the last noun before the phrase is the ledger)"}
+- {room: "ff59a8cf7867", kind: named, phrase: "beside a notice board", label: true}
+- {room: "ff59a8cf7867", kind: way, phrase: "staircase", label: true}
+- {room: "74094d88053d", kind: wall, phrase: "against the west wall", label: true}
+- {room: "74094d88053d", kind: door, phrase: "near the door", label: true}
+- {room: "74094d88053d", kind: way, phrase: "stairway", label: true}
+- {room: "f565de16745a", kind: wall, phrase: "on the wall", label: true}
+- {room: "f565de16745a", kind: way, phrase: "staircase", label: true}
+- {room: "cae7e074f25e", kind: wall, phrase: "on the wall", label: true}
+- {room: "eb9ff86e29b1", kind: wall, phrase: "against the west wall", label: true}
+- {room: "eb9ff86e29b1", kind: door, phrase: "near the door", label: true}
+- {room: "eb9ff86e29b1", kind: way, phrase: "stair", label: true}
+- {room: "efbee90befb9", kind: way, phrase: "stair", label: true}
+- {room: "784b467800de", kind: wall, phrase: "along one wall", label: true}
+- {room: "784b467800de", kind: way, phrase: "stairway", label: true}
+misses:
+- {room: "13a587a06c1e", kind: wall, text: "Shelves line the curved walls"}
+- {room: "488c3a75c70a", kind: wall, text: "shelves line the south wall"}
+- {room: "fc9d172085f0", kind: wall, text: "hooks protrude from the opposite wall"}
+- {room: "280c801ca9e2", kind: wall, text: "hooks along the opposite wall"}
+- {room: "0818a100fad7", kind: named, text: "candle flickers on the altar"}
+- {room: "9d4ef10289c9", kind: wall, text: "shelves line the east wall"}
+- {room: "b2b81cd2d2ab", kind: corner, text: "stove occupies the western corner"}
+- {room: "ae6b25a786c3", kind: wall, text: "shelves line the walls"}
+- {room: "8eff4fa43d77", kind: named, text: "statue in the niche"}
+- {room: "fdffa5bfca25", kind: wall, text: "shelves line the south wall"}
+- {room: "7bbf0061ddaf", kind: corner, text: "stove occupies the west corner"}
+- {room: "9e4dd128bb89", kind: wall, text: "hooks protrude from the opposite wall"}
+- {room: "39cfe73652e8", kind: wall, text: "hooks along the opposite wall"}
+- {room: "000513e9ad9a", kind: wall, text: "The walls are lined with hooks"}
+- {room: "baf4e2a80010", kind: middle, text: "a chair near the center of the floor"}
+- {room: "1d9d8331d81a", kind: wall, text: "shelves line the east wall"}
+- {room: "73da184dacc5", kind: wall, text: "Hooks line the north wall"}
+- {room: "efbee90befb9", kind: wall, text: "hooks ... line the walls"}
+- {room: "6bab6d3e4404", kind: named, text: "flanked by a filing cabinet"}
+seed:
+- {world: the-lunar-cartographer.yml, room: "Grenn's Boarding House, Room 3", kind: noun, phrase: "table", label: true}
+- {world: the-lunar-cartographer.yml, room: "Grenn's Boarding House, Room 3", kind: noun, phrase: "window", label: true}
+- {world: the-lunar-cartographer.yml, room: "Grenn's Boarding House, Room 3", kind: noun, phrase: "chair", label: true}
+- {world: the-lunar-cartographer.yml, room: "The Bell of Saint Aravel", kind: noun, phrase: "stair", label: false, why: "a way out, recorded as a connection once the layout says so"}
+- {world: the-salt-assizes.yml, room: "The Causeway Court", kind: noun, phrase: "bench", label: true}
+- {world: the-salt-assizes.yml, room: "The Causeway Court", kind: noun, phrase: "hatch", label: false, why: "a way out, recorded as a connection once the layout says so"}
+- {world: the-salt-assizes.yml, room: "The Causeway Court", kind: noun, phrase: "hook", label: false, why: "a boat hook, carried and not a fixture"}
+- {world: the-salt-assizes.yml, room: "The Tide Post", kind: noun, phrase: "shelf", label: false, why: "a shelf of rock, the place itself"}
+- {world: the-unrecorded-hour.yml, room: "Ward Office 12", kind: unrecorded, phrase: "between the coat rail", label: true}
+- {world: the-unrecorded-hour.yml, room: "Ward Office 12", kind: noun, phrase: "desk", label: true}
+- {world: the-unrecorded-hour.yml, room: "Ward Office 12", kind: noun, phrase: "window", label: true}
+- {world: the-unrecorded-hour.yml, room: "Ward Office 12", kind: noun, phrase: "chair", label: true}
+- {world: the-unrecorded-hour.yml, room: "The Supply Closet", kind: noun, phrase: "shelf", label: true}
+- {world: the-unrecorded-hour.yml, room: "The Supply Closet", kind: noun, phrase: "desk", label: false, why: "desks in the office beyond the doorway, not in this room"}
+seed_misses:
+- {world: the-lunar-cartographer.yml, room: "Grenn's Boarding House, Room 3", kind: middle, text: "The floorboards bow in the middle"}
+- {world: the-salt-assizes.yml, room: "The Causeway Court", kind: wall, text: "propped against the wall at your left hand"}
+- {world: the-unrecorded-hour.yml, room: "Ward Office 12", kind: wall, text: "On the wall between the windows, the pneumatic tube"}
+- {world: the-unrecorded-hour.yml, room: "Ward Office 12", kind: named, text: "beside the filing press, half-hidden by the coat rail, is the narrow door"}

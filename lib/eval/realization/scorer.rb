@@ -122,7 +122,10 @@ class Eval::Realization::Scorer
     race_not_named: "a person written for a MONSTROUS slot whose sheet never says the race -- " \
                     "a KEYWORD check, so it reads words rather than comparing records",
     size_the_records_do_not_hold: "the description stated a size in paces, or a storey, that is not this " \
-                                  "room's -- a KEYWORD check, judgeable only on a room the engine laid out"
+                                  "room's -- a KEYWORD check, judgeable only on a room the engine laid out",
+    placed_off_its_words: "a thing or a person the description places -- in a corner, against a wall, by the " \
+                          "door, beside another thing, in the middle -- whose cell is somewhere else: a " \
+                          "KEYWORD check, judgeable only on a set that recorded each reading's layout"
   }.freeze
 
   # THE CHECKS THAT ARE NOT RECORD COMPARISONS, named so a reader of the board
@@ -150,7 +153,7 @@ class Eval::Realization::Scorer
   # denominator is not simply the count of claims a grammar found:
   # `#judge_size_the_records_do_not_hold` and `#judgeable_storey_claims` carry
   # the two discounts and the prompt sentences that make them necessary.
-  KEYWORD_CHECKS = %i[race_not_named size_the_records_do_not_hold].freeze
+  KEYWORD_CHECKS = %i[race_not_named size_the_records_do_not_hold placed_off_its_words].freeze
 
   # ONE SCORED REALIZATION, off a stored row and nothing else.
   Reading = Data.define(:row) do
@@ -215,6 +218,13 @@ class Eval::Realization::Scorer
     # `#records_the_way_back?` follows, and for the same reason.
     def plan = facts["plan"]
     def planned? = plan.is_a?(Hash)
+
+    # WHERE EVERYTHING STOOD AFTER THE CALL, or nothing at all for a set stored
+    # before the bench recorded it -- `#records_the_way_back?`'s rule, and its
+    # reason: such a set reads `unavailable` on `placed_off_its_words` and not
+    # the nought of a model that placed everything where it said.
+    def layout = after["layout"]
+    def records_layout? = layout.is_a?(Hash)
 
     # WHETHER THE DETAIL PROMPT ASKED THIS ROOM TO NAME ITSELF. A set stored
     # before the ask existed has no key and reads FALSE, which takes those rows
@@ -1246,6 +1256,172 @@ class Eval::Realization::Scorer
     @claimed ||= {}
     @claimed[[ reading.description, grammar, reading.planned? ]] ||=
       reading.planned? ? Story::Audit::Prose.public_send(grammar, reading.description) : []
+  end
+
+  # ---------------------------------------------- the words against the cells
+
+  # WHERE THE DESCRIPTION PUT A THING OR A PERSON, AGAINST THE CELLS THE GAME
+  # HELD -- `Story::Audit::Placing` reads the phrases and this compares each
+  # with `Eval::Realization::Layout`, which is the stored record and nothing
+  # else. A claim is a defect only when a cell it could have agreed with
+  # exists and does not: "by the door" in a room with no door cell, a thing
+  # the engine never placed, and a neighbour with no cell are UNJUDGEABLE and
+  # out of the denominator, because a rate the check did not earn is worse than
+  # no rate (`#correct_dead_end?`'s doctrine).
+  #
+  # WHAT IT CANNOT SEE, stated where the rate is read: a phrase the grammar does
+  # not read (a pronoun object, "line the wall", "at your left hand"), and a
+  # phrase it reads wrongly. The hand labels and the counts are in
+  # `Story::Audit::Placing`'s header.
+  #
+  # AND THE NOUN HALF IS NOT HERE. Furniture the words name that no record holds
+  # -- `named_with_no_record` -- is `Eval::Realization::UNAVAILABLE_TO_A_REALIZATION`'s,
+  # with the false-positive count that moved it there.
+  Placement = Data.define(:subject, :phrase, :verdict, :why)
+
+  def judge_placed_off_its_words
+    flag_each(:placed_off_its_words, ->(r) { placements(r).count { |placed| placed.verdict != "lacks" } }) do |reading|
+      placements(reading).select { |placed| placed.verdict == "contradict" }.map do |placed|
+        "#{placed.subject} was placed #{placed.phrase.inspect} and #{placed.why}"
+      end
+    end
+  end
+
+  def placements(reading)
+    @placements ||= {}.compare_by_identity
+    @placements[reading] ||= reading.records_layout? ? placements_of(reading) : []
+  end
+
+  def placements_of(reading)
+    layout = Eval::Realization::Layout.new(reading.layout)
+    return [] unless layout.laid_out?
+
+    sheets = reading.items.to_h { |item| [ item["name"].to_s.downcase, item ] }
+    items = layout.fixtures.map do |fixture|
+      { name: fixture["name"], description: sheets[fixture["name"].to_s.downcase]&.dig("description"),
+        floor: fixture["within"].nil? && fixture["held_by"].nil?, placed: !layout.cover(fixture).nil? }
+    end
+    cast = reading.people.to_h { |person| [ person["fullname"].to_s.downcase, person ] }
+    people = layout.people.map do |person|
+      sheet = cast[person["name"].to_s.downcase] || {}
+      { name: person["name"], nickname: sheet["nickname"], appearance: sheet["appearance"],
+        backstory: sheet["backstory"], personality: sheet["personality"], placed: !layout.cover(person).nil? }
+    end
+    read = Story::Audit::Placing.read(description: reading.description, room_name: reading.room, items: items,
+                                      people: people, ways: layout.climbs.positive? || Array(reading.plan && reading.plan["stairs"]).any?)
+    records = { item: layout.fixtures, person: layout.people }
+    cells = lambda do |key|
+      record = records.fetch(key[0])[key[1]]
+      if key[0] == :item && record["within"] && (box = layout.fixtures.find { |f| f["name"] == record["within"] })
+        layout.cover(box)
+      elsif key[0] == :item && record["held_by"] && (holder = layout.people.find { |p| p["name"] == record["held_by"] })
+        layout.cover(holder)
+      else
+        layout.cover(record)
+      end
+    end
+
+    read.claims.flat_map do |key, claims|
+      name = records.fetch(key[0])[key[1]]["name"]
+      mine = cells.call(key)
+      judged = claims.filter_map do |claim|
+        verdict, why = place_judge(layout, key, mine, claim, records)
+        Placement.new(name, claim.phrase, verdict, why) if verdict
+      end
+      composite = place_composite(layout, mine, claims)
+      next judged unless composite
+
+      joined = claims.select { |claim| %i[door corner wall].include?(claim.kind) }.map(&:phrase).join(" + ")
+      judged.reject { |placed| claims.any? { |claim| claim.phrase == placed.phrase && %i[door corner wall].include?(claim.kind) } } +
+        [ Placement.new(name, joined, *composite) ]
+    end
+  end
+
+  # ONE CLAIM AGAINST THE CELLS, as [verdict, why] -- or nil for a claim that
+  # places nothing this check judges (a fixture no record holds, which is
+  # the noun check's).
+  def place_judge(layout, key, cells, claim, records)
+    return nil if %i[unrecorded window].include?(claim.kind)
+    return [ "lacks", "no cell" ] if cells.nil?
+
+    case claim.kind
+    when :corner then place_corner(layout, cells, claim.detail)
+    when :wall then place_wall(layout, cells, claim.detail)
+    when :farwall then place_far_wall(layout, cells)
+    when :middle
+      cells.any? { |cell| layout.on_wall?(cell) } ? [ "contradict", "stands against a wall" ] : [ "agree", nil ]
+    when :door then place_door(layout, cells, claim.detail.first)
+    when :named then place_beside(layout, key, cells, claim.detail, records)
+    end
+  end
+
+  def place_corner(layout, cells, compass)
+    if compass
+      flat = compass.delete("-")
+      north_south = flat.start_with?("north") ? "north" : "south"
+      east_west = flat.end_with?("east") ? "east" : (flat.end_with?("west") ? "west" : nil)
+      ok = cells.any? { |cell| east_west ? layout.named_corner?(cell, north_south, east_west) : layout.edge?(cell, north_south) && layout.corner?(cell) }
+    else
+      ok = cells.any? { |cell| layout.corner?(cell) }
+    end
+    ok ? [ "agree", nil ] : [ "contradict", "does not stand in #{compass ? "the #{compass} " : "a "}corner" ]
+  end
+
+  def place_wall(layout, cells, side)
+    ok = side ? cells.any? { |cell| layout.edge?(cell, side) } : cells.any? { |cell| layout.on_wall?(cell) }
+    ok ? [ "agree", nil ] : [ "contradict", "touches no#{side ? " #{side}" : ""} wall" ]
+  end
+
+  # "Against the far wall" is the wall opposite a door. With no door cell any
+  # wall is accepted, as it is a claim about where the door is that cannot be
+  # judged.
+  def place_far_wall(layout, cells)
+    return [ "agree", "no door cell, any wall accepted" ] if layout.doors.blank? && layout.ways_unplaced.zero?
+    return [ "lacks", "a door has no cell" ] if layout.doors.blank?
+
+    far = layout.doors.flat_map { |door| layout.walls_of(door) }.map { |side| Eval::Realization::Layout::OPPOSITE.fetch(side) }.uniq
+    far.any? { |side| cells.any? { |cell| layout.edge?(cell, side) } } ? [ "agree", nil ] : [ "contradict", "touches no wall opposite a door" ]
+  end
+
+  def place_door(layout, cells, reach)
+    return [ "lacks", "no record places the door" ] if layout.doors.blank?
+
+    best = layout.doors.map { |door| layout.gap(cells, [ door ]) }.min
+    return [ "agree", "#{best} from the door" ] if best <= reach
+    return [ "lacks", "#{best} from the recorded door; another way out has no cell" ] if layout.ways_unplaced.positive?
+
+    [ "contradict", "stands #{best} paces from the door" ]
+  end
+
+  def place_beside(layout, key, cells, detail, records)
+    word, reach = detail
+    others = records.flat_map { |kind, list| list.each_index.map { |i| [ [ kind, i ], list[i] ] } }
+                    .select { |other_key, record| other_key != key && Story::Audit::Placing.name_words(record["name"]).include?(word) }
+    placed = others.filter_map { |_other_key, record| [ record, layout.cover(record) ] if layout.cover(record) }
+    return [ "lacks", "#{word} has no cell" ] if placed.empty?
+
+    record, there = placed.min_by { |_record, other| layout.gap(cells, other) }
+    paces = layout.gap(cells, there)
+    paces <= reach ? [ "agree", nil ] : [ "contradict", "stands #{paces} paces from #{record["name"]}" ]
+  end
+
+  # "The corner by the door" and "the wall by the door" are one claim: the
+  # corner or wall nearest the door, so the two halves are judged together.
+  def place_composite(layout, cells, claims)
+    kinds = claims.map(&:kind)
+    return nil unless kinds.include?(:door) && (kinds & %i[corner wall]).any? && cells && layout.doors.present?
+
+    shape = kinds.include?(:corner) ? :corner : :wall
+    test = shape == :corner ? ->(cell) { layout.corner?(cell) } : ->(cell) { layout.on_wall?(cell) }
+    candidates = layout.cells.select(&test)
+    return nil if candidates.empty?
+
+    nearest = candidates.map { |cell| layout.gap([ cell ], layout.doors) }.min
+    mine = cells.select(&test)
+    return [ "contradict", "does not stand in a #{shape}" ] if mine.empty?
+
+    paces = mine.map { |cell| layout.gap([ cell ], layout.doors) }.min
+    paces <= [ nearest, 2 ].max ? [ "agree", nil ] : [ "contradict", "stands in a #{shape} #{paces} paces from the door; the nearest is #{nearest}" ]
   end
 
   # ---------------------------------------------------------------- plumbing

@@ -237,7 +237,15 @@ module Eval::Realization
                                             "beside a door without parsing the sentence, and six measured " \
                                             "grammars each admitted a shape the one before it did not -- " \
                                             "Story::Audit's header carries the record. The prompt still " \
-                                            "states every door's wall (Location::Plan); only the check is gone"
+                                            "states every door's wall (Location::Plan); only the check is gone",
+    named_with_no_record: "furniture the description names that no record holds cannot be told from a " \
+                          "PART of a recorded thing (a fountain's basin, a gutter's grate, a lamp post's " \
+                          "lantern), a way out (a stair, a hatch), something carried (a boat hook) or " \
+                          "something in another room, without understanding the sentence: hand-labelled, " \
+                          "11 of the 34 nouns the grammar read were wrong -- 6 of 21 in the two baseline " \
+                          "sets and 5 of 13 in the seed worlds' rooms. Story::Audit::Placing carries the " \
+                          "labels and the counts; its grammar still reads the nouns, and the owner decides " \
+                          "whether that reading is worth a rate"
   }.freeze
 
   def self.unavailable_to_a_realization?(code) = UNAVAILABLE_TO_A_REALIZATION.key?(code.to_sym)

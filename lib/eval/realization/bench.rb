@@ -352,7 +352,11 @@ class Eval::Realization::Bench
       # was (`Scorer#reported`'s `things_furnished`).
       "furnished" => room.items.where.not(kit_key: nil).order(:id).pluck(:name),
       "exits" => room.exits.order(:id).pluck(:name),
-      "new_places" => standing.story.locations.pluck(:name) - before }
+      "new_places" => standing.story.locations.pluck(:name) - before,
+      # WHERE EVERYTHING STANDS, for `Scorer#judge_placed_off_its_words`. A set
+      # stored before this key existed has none, and the check reads
+      # unavailable there (`Scorer::Reading#records_layout?`).
+      "layout" => standing.layout }
   rescue ActiveRecord::RecordNotFound
     # The room itself did not survive the call. Nothing in `Location::Generator`
     # destroys it, so this is unreachable in a healthy run and is here so a run

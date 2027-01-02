@@ -117,7 +117,7 @@ class Lab::Realization::Agreement
   # the whole-sample aspect. Named here so the test above can hold the mapping
   # complete, and so a reader can see that the gap is known.
   GRADED_BY_THE_WHOLE_SAMPLE = %i[parameters_declined parameters_the_engine_narrowed
-                                  size_the_records_do_not_hold].freeze
+                                  size_the_records_do_not_hold placed_off_its_words].freeze
 
   # Optional target take-up is not a quality verdict. A good room may correctly
   # leave the request for somewhere else, so no aspect grades this counter.

@@ -257,7 +257,14 @@ class Eval::Realization::KeptSetTest < ActiveSupport::TestCase
     kept.passes.each do |pass|
       rows = full_rows.select { |row| row.fetch("rep") == pass.rep && row.fetch("arm") == pass.arm }
       recomputed = Eval::Realization::Result.figures_of(rows)
-      recomputed.each { |key, value| assert_equal value, pass.figures.fetch(key), key }
+      recomputed.each do |key, value|
+        stored = pass.figures.fetch(key)
+        # A check written after the set was bought has no entry in its summary
+        # and reads unavailable there, so only the checks the file holds are
+        # compared.
+        value = value.slice(*stored.keys) if value.is_a?(Hash) && stored.is_a?(Hash)
+        assert_equal value, stored, key
+      end
     end
   end
 
