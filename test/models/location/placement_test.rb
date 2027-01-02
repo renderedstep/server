@@ -175,6 +175,29 @@ class Location::PlacementTest < ActiveSupport::TestCase
                  Location::Placement.in_a_game(@room, item, playthrough: game)
   end
 
+  # --- against a wall, and off a door ----------------------------------------
+
+  # THE ENGINE OWNS THE RULE (`spot::fit`, held by its own bounded check over
+  # every room size and marked piece); this asserts the half that lives here --
+  # that the extension is handed the room's ways out and reads the row's kit
+  # piece -- on a room whose east side is one run of 3 cells shared with the
+  # back room, with a notice board (a wall piece) rolled for 40 rows.
+  test "a wall piece lands on a wall and never on the cells its doorway uses" do
+    back = create(:location, story: @story, parent_location: @place, name: "The Back Room",
+                             x: 7, y: 2, z: 0, width: 5, depth: 3)
+    create(:location_connection, location: @room, connected_location: back)
+    doorway = [ [ 6, 2 ], [ 6, 3 ], [ 6, 4 ] ]
+
+    40.times do
+      board = create(:item, character: nil, location: @room, name: "notice board", kit_key: "common room/notice board")
+      placed = Location::Placement.in_the_world(@room, board)
+      cell = [ placed[:x], placed[:y] ]
+
+      assert_not_includes doorway, cell, "a notice board stands in the doorway at #{cell}"
+      assert(cell[0].zero? || cell[1].zero? || cell[0] == 6 || cell[1] == 7, "a notice board stands mid-floor at #{cell}")
+    end
+  end
+
   # --- what it refuses ------------------------------------------------------
 
   # A THIRD TABLE GETS A THIRD KIND. Kind `0` is the axis every roll thrown

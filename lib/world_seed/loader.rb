@@ -226,11 +226,12 @@ class WorldSeed::Loader
       load_floors!(locations)
       load_towns!(locations)
       load_characters!(story, universe)
-      # AFTER THE ROOMS, THEIR THINGS AND THEIR PEOPLE, because laying a room
-      # out gives each of them a spot.
-      lay_out_rooms!(story) if @lay_out
       # A keyed passage may name a floor item or someone's starting key.
       load_connections!(story, locations)
+      # AFTER THE ROOMS, THEIR THINGS, THEIR PEOPLE AND THE CONNECTIONS, because
+      # laying a room out gives each of them a spot, and a spot is drawn off
+      # the door cells a room's ways out use (`Location::Placement.ways`).
+      lay_out_rooms!(story) if @lay_out
       load_mechanics!(story)
       # AFTER THE GRAPH AND THE CAST, because every step names one of them by
       # natural key and binding is a lookup -- an arc loaded first would come

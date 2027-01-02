@@ -93,6 +93,9 @@ module EngineData
       # not one.
       "windows" => maybe([ String ]),
       "on_an_outside_wall" => maybe([ String ]),
+      # The fixed pieces that stand against a wall of their room; only the
+      # engine reads it (`footprint::against_a_wall`).
+      "wall_pieces" => [ String ],
       # How far a world's making may have come, lowest first, and the least
       # each thing that needs one takes (`Item::Kit.fits?`).
       "technologies" => [ String ],

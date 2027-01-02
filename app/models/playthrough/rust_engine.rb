@@ -320,14 +320,16 @@ module Playthrough::RustEngine
   # or a windowsill -- against a wall none of the room's siblings shares
   # (`Location#siblings`): `{ x:, y: }`, both
   # nil for a room with no box. Pure; `Location::Placement.in_the_world` is
-  # the caller.
-  def self.place_in_the_world(room, record, standing)
+  # the caller. `ways` is the room's own ways out and the room at the far end
+  # of each, as the tables the engine reads to keep a door cell and a recorded
+  # landing clear (`footprint::kept_clear`).
+  def self.place_in_the_world(room, record, standing, ways)
     raise unbuilt if extension.nil?
 
     others = standing.map { |other| { "table" => other.class.table_name, "row" => other.attributes } }
     answer = JSON.parse(extension.place_in_the_world(room.story_id, room.attributes.to_json, record.class.table_name,
                                                      record.attributes.to_json, others.to_json,
-                                                     room.siblings.map(&:attributes).to_json))
+                                                     room.siblings.map(&:attributes).to_json, ways.to_json))
     raise exception_for(answer["error"]) if answer["error"]
 
     { x: answer["x"], y: answer["y"] }

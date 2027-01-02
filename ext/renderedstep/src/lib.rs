@@ -94,7 +94,7 @@ fn init(ruby: &Ruby) -> Result<(), RubyError> {
     module.define_module_function("footprint_findings", function!(footprint_findings, 2))?;
     module.define_module_function("place_unplaced", function!(place_unplaced, 3))?;
     module.define_module_function("footprint", function!(footprint, 2))?;
-    module.define_module_function("place_in_the_world", function!(place_in_the_world, 6))?;
+    module.define_module_function("place_in_the_world", function!(place_in_the_world, 7))?;
     module.define_module_function("start", function!(start, 3))?;
     module.define_module_function("put_off_ending", function!(put_off_ending, 2))?;
     Ok(())
@@ -646,15 +646,18 @@ fn footprint(table: String, row: String) -> Result<String, RubyError> {
 }
 
 /// `RenderedStep.place_in_the_world(story_id, room, table, row, standing,
-/// siblings)`:
+/// siblings, ways)`:
 /// where `Location::Placement.in_the_world` puts a row in a room, by its
 /// footprint, clear of every other row the world stands there
 /// (`spot::fit`), as `{"x", "y"}`, both null for a room with no box. `room`
 /// and `row` are their columns as JSON, `standing` a JSON list of
-/// `{"table", "row"}` for what else stands in the room and `siblings` a JSON
+/// `{"table", "row"}` for what else stands in the room, `siblings` a JSON
 /// list of the columns of the rooms beside it (a window or a windowsill stands
-/// against a wall none of them shares); a row with no spot takes no floor.
-/// Pure; opens no database.
+/// against a wall none of them shares) and `ways` a JSON object of the tables
+/// `footprint::kept_clear` reads -- the room and the far end of each of its
+/// ways out as `locations`, and those ways as `location_connections` -- so a
+/// door cell or a recorded landing is kept clear as the engine keeps it; a row
+/// with no spot takes no floor. Pure; opens no database.
 fn place_in_the_world(
     story: i64,
     room: String,
@@ -662,6 +665,7 @@ fn place_in_the_world(
     row: String,
     standing: String,
     siblings: String,
+    ways: String,
 ) -> Result<String, RubyError> {
     let answer = without_gvl(|| {
         let parsed = (|| -> Result<_, String> {
@@ -670,6 +674,7 @@ fn place_in_the_world(
             let row: Map<String, Value> = serde_json::from_str(&row).map_err(|e| e.to_string())?;
             let standing: Vec<Value> =
                 serde_json::from_str(&standing).map_err(|e| e.to_string())?;
+            let ways: Value = serde_json::from_str(&ways).map_err(|e| e.to_string())?;
             let region = renderedstep_engine::region::Region::of(&room)?;
             let siblings: Vec<Map<String, Value>> =
                 serde_json::from_str(&siblings).map_err(|e| e.to_string())?;
@@ -681,9 +686,9 @@ fn place_in_the_world(
                         .flatten()
                 })
                 .collect::<Vec<_>>();
-            Ok((row, standing, region, siblings))
+            Ok((room, row, standing, ways, region, siblings))
         })();
-        let (row, standing, region, siblings) = match parsed {
+        let (room, row, standing, ways, region, siblings) = match parsed {
             Ok(parsed) => parsed,
             Err(message) => return json!({ "error": { "kind": "invalid", "message": message } }),
         };
@@ -702,6 +707,9 @@ fn place_in_the_world(
                 renderedstep_engine::footprint::PERSON,
             )
         };
+        let records = renderedstep_engine::records::Records::from_json(&ways);
+        let room_id = room.get("id").and_then(Value::as_i64).unwrap_or_default();
+        let kept = renderedstep_engine::footprint::kept_clear(&records, story, room_id, &region);
         let taken: Vec<_> = standing
             .iter()
             .filter_map(|other| {
@@ -712,7 +720,7 @@ fn place_in_the_world(
             .collect();
         let item = (table == "items").then_some(&row);
         let at = renderedstep_engine::footprint::fit_row(
-            story, &region, &siblings, record, item, footprint, &taken,
+            story, &region, &siblings, record, item, footprint, &taken, &kept,
         );
         json!({ "x": at.x, "y": at.y })
     });

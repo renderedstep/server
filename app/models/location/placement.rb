@@ -89,10 +89,16 @@ class Location::Placement
   # the row takes up (`Playthrough::RustEngine.footprint`: a person one pace
   # by one, a thing what its world file set or the engine's kits table gives
   # its piece) rolled onto the room's floor clear of everything else the
-  # world stands there (`.standing`), on the same generator as `.spot`. A
-  # thing of one pace by one in a room where nothing is in its way lands
-  # exactly where `.spot` puts it, so a process with no engine built falls
-  # back on `.spot` and agrees wherever nothing would overlap.
+  # world stands there (`.standing`) and, while a spot clear of them fits, off
+  # every door cell and recorded landing (`.ways`), on the same generator as
+  # `.spot`. A thing of one pace by one, that is no wall piece, in a room
+  # where nothing is in its way lands exactly where `.spot` puts it, so a
+  # process with no engine built falls back on `.spot` and agrees wherever
+  # nothing would overlap.
+  #
+  # A WALL PIECE (the engine's `wall_pieces`: hooks, a notice board, shelves)
+  # is drawn against a wall of the room, any wall, and where no wall cell is
+  # clear it is rolled like any other thing.
   #
   # A WINDOW, AND THE WINDOWSILL, STAND AGAINST A WALL NO SIBLING SHARES: the
   # engine draws them on a cell of a wall of `room` that no room of
@@ -103,7 +109,19 @@ class Location::Placement
     kind_for(record)
     return spot(room, record) if room&.box.nil? || Playthrough::RustEngine.extension.nil?
 
-    Playthrough::RustEngine.place_in_the_world(room, record, standing(room, except: record))
+    Playthrough::RustEngine.place_in_the_world(room, record, standing(room, except: record), ways(room))
+  end
+
+  # THE ROOM'S OWN WAYS OUT AND THE ROOM AT THE FAR END OF EACH, as the tables
+  # the engine reads to keep a door cell and a recorded landing clear
+  # (`footprint::kept_clear`). Nothing is set down on one while a spot clear
+  # of them fits, so the engine needs them to place; this is the whole of what
+  # it is told about them.
+  def self.ways(room)
+    connections = LocationConnection.where(location_id: room.id).order(:id).to_a
+    far = Location.where(id: connections.map(&:connected_location_id)).order(:id).to_a
+    { "locations" => ([ room ] + far).map(&:attributes),
+      "location_connections" => connections.map(&:attributes) }
   end
 
   # EVERYTHING THE WORLD STANDS IN A ROOM, but `except`, that has a spot: its
