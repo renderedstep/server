@@ -29,5 +29,6 @@ Covers the game (renderedstep/server), its Rust engine (renderedstep/engine) and
 11. Small and local before large and hosted.
 12. Everything published is plain, licensed and free of private data.
 13. The world runs on its own laws. Each world has laws of nature (physics, climate, day and night) that everything in it obeys, and people and creatures with their own desires, motives and histories. The engine keeps both, and what happens in a game comes from them, not from a script. Everything fits together logically, even when the player cannot yet see why.
+14. Every place could be drawn. The records place every room, thing, person and way out precisely enough to render the place, and a place's words never contradict them. No client has to draw it; one that did would invent only looks, never facts.
 
 **Non-goals.** Graphics; a crunchy RPG ruleset (classes, spells, armour); multiplayer in one shared room; a model trusted to keep state; an app store or package-manager presence for now.
