@@ -52,6 +52,28 @@ class WindowsTest < ActiveSupport::TestCase
     end
   end
 
+  test "a window and a sill keep off the cells a room's doorway uses" do
+    on_a_copy do
+      story = WorldSeed::Loader.new(interior_document).load!
+      taproom = story.locations.find_by!(name: "The Taproom")
+      back_room = story.locations.find_by!(name: "The Back Room")
+      doorway = Location::Placement.ways(taproom)
+      assert_not_empty doorway["location_connections"], "the taproom needs a way out for this to mean anything"
+
+      kept = PIECES.flat_map do |name|
+        ROWS.map do |index|
+          item = taproom.items.build(id: 9000 + index, name: name, tier: "fixture")
+          spot = Location::Placement.in_the_world(taproom, item)
+          [ name, index, spot[:x], spot[:y] ]
+        end
+      end
+      run = shared_run(taproom.box, back_room.box)
+      assert_not_empty run
+      assert_empty kept.select { |_, _, x, y| run.include?([ x, y ]) },
+                   "a window or sill stands on a cell of the doorway to The Back Room"
+    end
+  end
+
   test "the doctor reports a window off an outside wall, and not the ones the world placed" do
     on_a_copy do
       story = WorldSeed::Loader.new(interior_document).load!
@@ -77,6 +99,15 @@ class WindowsTest < ActiveSupport::TestCase
         item = room.items.build(id: 9000 + index, name: name, tier: "fixture")
         yield name, Location::Placement.in_the_world(room, item)
       end
+    end
+  end
+
+  # The cells of `box` along the wall it shares with `other`.
+  def shared_run(box, other)
+    cells = (box.x...(box.x + box.width)).to_a.product((box.y...(box.y + box.depth)).to_a)
+    cells.select do |x, y|
+      next_to = [ [ x + 1, y ], [ x - 1, y ], [ x, y + 1 ], [ x, y - 1 ] ]
+      next_to.any? { |cx, cy| cx >= other.x && cx < other.x + other.width && cy >= other.y && cy < other.y + other.depth }
     end
   end
 

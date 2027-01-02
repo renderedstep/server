@@ -1111,6 +1111,24 @@ class WorldSeed::LoaderTest < ActiveSupport::TestCase
     assert_equal 2, Item.where(id: story.protagonist.item_ids + closet.item_ids).count
   end
 
+  # A ROW ALREADY STORED KEEPS ITS CELL. A world file that leaves a thing's
+  # spot to the roll gets the current roll on the next load (`#lay_out_rooms!`),
+  # which is the world layer; a game's copy of the thing has its own spot, and
+  # a re-seed never reaches it, so the wall-piece and door-cell rules move no
+  # game that is being played.
+  test "re-seeding leaves a played game's copy of a thing on the cell it stands on" do
+    story = WorldSeed::Loader.new(document, lay_out: true).load!
+    closet = story.locations.find_by(name: "The Closet")
+    played = create(:playthrough, story: story, character: story.protagonist, current_location: closet)
+    copy = played.items_lying_in(closet).find_by(name: "A Private Index")
+    stands = closet.box.x + 1
+    copy.update!(x: stands, y: closet.box.y)
+
+    WorldSeed::Loader.new(document, lay_out: true).load!
+
+    assert_equal [ stands, closet.box.y ], [ copy.reload.x, copy.y ]
+  end
+
   # THE FILE RE-ASSERTS ITSELF OVER THE WORLD LAYER AND REACHES NO GAME AT ALL.
   # It used to reach into a party's hands, because before the captain's ruling
   # of 2026-09-04 a room item somebody had picked up WAS the world's only row --
