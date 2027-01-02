@@ -316,7 +316,9 @@ module Playthrough::RustEngine
   end
 
   # WHERE THE WORLD PUTS A ROW IN A ROOM BY ITS FOOTPRINT (`spot::fit`), clear
-  # of `standing`, the other rows the world stands there: `{ x:, y: }`, both
+  # of `standing`, the other rows the world stands there, and -- for a window
+  # or a windowsill -- against a wall none of the room's siblings shares
+  # (`Location#siblings`): `{ x:, y: }`, both
   # nil for a room with no box. Pure; `Location::Placement.in_the_world` is
   # the caller.
   def self.place_in_the_world(room, record, standing)
@@ -324,7 +326,8 @@ module Playthrough::RustEngine
 
     others = standing.map { |other| { "table" => other.class.table_name, "row" => other.attributes } }
     answer = JSON.parse(extension.place_in_the_world(room.story_id, room.attributes.to_json, record.class.table_name,
-                                                     record.attributes.to_json, others.to_json))
+                                                     record.attributes.to_json, others.to_json,
+                                                     room.siblings.map(&:attributes).to_json))
     raise exception_for(answer["error"]) if answer["error"]
 
     { x: answer["x"], y: answer["y"] }

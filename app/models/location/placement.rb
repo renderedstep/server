@@ -93,6 +93,12 @@ class Location::Placement
   # thing of one pace by one in a room where nothing is in its way lands
   # exactly where `.spot` puts it, so a process with no engine built falls
   # back on `.spot` and agrees wherever nothing would overlap.
+  #
+  # A WINDOW, AND THE WINDOWSILL, STAND AGAINST A WALL NO SIBLING SHARES: the
+  # engine draws them on a cell of a wall of `room` that no room of
+  # `Location#siblings` touches (every wall of a room standing alone), and the
+  # doctor reports a window that does not. No kit furnishes a window, so a
+  # stored room gains none; only a world file or a later piece writes one.
   def self.in_the_world(room, record)
     kind_for(record)
     return spot(room, record) if room&.box.nil? || Playthrough::RustEngine.extension.nil?
