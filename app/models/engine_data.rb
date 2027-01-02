@@ -88,6 +88,11 @@ module EngineData
       # The floor each piece takes up past one pace by one, `[width, depth]`
       # in paces; only the engine reads it (`footprint.rs`).
       "footprints" => maybe(map([ Integer ])),
+      # What stands on a cell of a room's outside wall (`footprint.rs`): the
+      # windows the doctor holds to it, and the pieces drawn there that are
+      # not one.
+      "windows" => maybe([ String ]),
+      "on_an_outside_wall" => maybe([ String ]),
       # How far a world's making may have come, lowest first, and the least
       # each thing that needs one takes (`Item::Kit.fits?`).
       "technologies" => [ String ],

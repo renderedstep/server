@@ -94,7 +94,7 @@ fn init(ruby: &Ruby) -> Result<(), RubyError> {
     module.define_module_function("footprint_findings", function!(footprint_findings, 2))?;
     module.define_module_function("place_unplaced", function!(place_unplaced, 3))?;
     module.define_module_function("footprint", function!(footprint, 2))?;
-    module.define_module_function("place_in_the_world", function!(place_in_the_world, 5))?;
+    module.define_module_function("place_in_the_world", function!(place_in_the_world, 6))?;
     module.define_module_function("start", function!(start, 3))?;
     module.define_module_function("put_off_ending", function!(put_off_ending, 2))?;
     Ok(())
@@ -645,19 +645,23 @@ fn footprint(table: String, row: String) -> Result<String, RubyError> {
     Ok(answer.to_string())
 }
 
-/// `RenderedStep.place_in_the_world(story_id, room, table, row, standing)`:
+/// `RenderedStep.place_in_the_world(story_id, room, table, row, standing,
+/// siblings)`:
 /// where `Location::Placement.in_the_world` puts a row in a room, by its
 /// footprint, clear of every other row the world stands there
 /// (`spot::fit`), as `{"x", "y"}`, both null for a room with no box. `room`
 /// and `row` are their columns as JSON, `standing` a JSON list of
-/// `{"table", "row"}` for what else stands in the room; a row with no spot
-/// takes no floor. Pure; opens no database.
+/// `{"table", "row"}` for what else stands in the room and `siblings` a JSON
+/// list of the columns of the rooms beside it (a window or a windowsill stands
+/// against a wall none of them shares); a row with no spot takes no floor.
+/// Pure; opens no database.
 fn place_in_the_world(
     story: i64,
     room: String,
     table: String,
     row: String,
     standing: String,
+    siblings: String,
 ) -> Result<String, RubyError> {
     let answer = without_gvl(|| {
         let parsed = (|| -> Result<_, String> {
@@ -667,9 +671,15 @@ fn place_in_the_world(
             let standing: Vec<Value> =
                 serde_json::from_str(&standing).map_err(|e| e.to_string())?;
             let region = renderedstep_engine::region::Region::of(&room)?;
-            Ok((row, standing, region))
+            let siblings: Vec<Map<String, Value>> =
+                serde_json::from_str(&siblings).map_err(|e| e.to_string())?;
+            let siblings = siblings
+                .iter()
+                .filter_map(|sibling| renderedstep_engine::region::Region::of(sibling).ok().flatten())
+                .collect::<Vec<_>>();
+            Ok((row, standing, region, siblings))
         })();
-        let (row, standing, region) = match parsed {
+        let (row, standing, region, siblings) = match parsed {
             Ok(parsed) => parsed,
             Err(message) => return json!({ "error": { "kind": "invalid", "message": message } }),
         };
@@ -696,7 +706,10 @@ fn place_in_the_world(
                 renderedstep_engine::footprint::standing(table, row)
             })
             .collect();
-        let at = renderedstep_engine::spot::fit(story, &region, record, None, footprint, &taken);
+        let item = (table == "items").then_some(&row);
+        let at = renderedstep_engine::footprint::fit_row(
+            story, &region, &siblings, record, item, footprint, &taken,
+        );
         json!({ "x": at.x, "y": at.y })
     });
     Ok(answer.to_string())

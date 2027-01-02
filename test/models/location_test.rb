@@ -541,4 +541,20 @@ class LocationTest < ActiveSupport::TestCase
 
     assert_equal [ one, other ].map(&:id).sort, hanger.containment_ring.map(&:id).sort
   end
+
+  # The walls a window may stand on are the ones no sibling shares
+  # (`Location#siblings`), and a sibling is another room of the same place on
+  # the same storey.
+  test "the siblings of a room are the other rooms of its place on its storey, and a room alone has none" do
+    place = create(:location, :with_a_footprint, name: "The Rusted Anchor")
+    hall = create(:location, story: place.story, parent_location: place, name: "Hall", x: 0, y: 0, z: 0, width: 6, depth: 8)
+    office = create(:location, story: place.story, parent_location: place, name: "Office", x: 6, y: 0, z: 0, width: 6, depth: 8)
+    upstairs = create(:location, story: place.story, parent_location: place, name: "Loft", x: 0, y: 0, z: 1, width: 6, depth: 8)
+    elsewhere = create(:location, story: place.story, name: "Lunar Room 3", x: 0, y: 0, z: 0, width: 6, depth: 5)
+
+    assert_equal [ office ], hall.siblings.to_a
+    assert_empty upstairs.siblings
+    assert_empty elsewhere.siblings
+    assert_empty place.siblings
+  end
 end

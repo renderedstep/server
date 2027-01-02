@@ -3662,7 +3662,10 @@ class Story::Doctor
   # asked through `Playthrough::RustEngine.footprint_findings`. Two codes,
   # `footprint_out_of_bounds` and `footprints_overlap`, warnings and
   # `manual`: no turn reads a footprint, so they say where the map would draw
-  # one thing over another and stop nothing. NOTHING IS ASKED OF A STORY
+  # one thing over another and stop nothing. A third code,
+  # `window_off_an_outside_wall`, is a window (`data/item/kits.yml`'s
+  # `windows`) standing off every wall of its room that no sibling shares --
+  # the rule the engine places a window by (`Location::Placement`). NOTHING IS ASKED OF A STORY
   # WITH NOTHING STANDING ANYWHERE, as `#noticed_records` asks nothing of a
   # story with nothing noticed: no spot, no footprint to check.
   def footprints

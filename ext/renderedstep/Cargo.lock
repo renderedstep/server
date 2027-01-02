@@ -523,7 +523,7 @@ checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 [[package]]
 name = "renderedstep-engine"
 version = "0.1.0"
-source = "git+https://github.com/renderedstep/engine?rev=2409a89103473897bffb26c5e50c4874fba6ed9c#2409a89103473897bffb26c5e50c4874fba6ed9c"
+source = "git+https://github.com/renderedstep/engine?rev=fe10a09c9b58bd7a031f0353a43bb4d5bd996758#fe10a09c9b58bd7a031f0353a43bb4d5bd996758"
 dependencies = [
  "num-bigint",
  "num-rational",

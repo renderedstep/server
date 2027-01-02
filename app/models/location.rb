@@ -456,6 +456,15 @@ class Location < ApplicationRecord
     Location::FloorShape.overlap?(floor_region, other.floor_region)
   end
 
+  # THE OTHER ROOMS OF THE PLACE THIS ONE STANDS IN, on its storey: the rooms
+  # whose walls it may share (`footprint::siblings_of`). A room standing on its
+  # own has none, so every wall of it faces outside.
+  def siblings
+    return Location.none if parent_location_id.nil? || z.nil?
+
+    Location.where(parent_location_id: parent_location_id, z: z).where.not(id: id)
+  end
+
   # THE RING OF PLACES THIS ONE IS CAUGHT IN, or NIL for the ordinary case --
   # a chain of parents that ends at a place inside nothing. A self-parent is the
   # one-hop ring and not a separate answer.
