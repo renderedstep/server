@@ -675,7 +675,11 @@ fn place_in_the_world(
                 serde_json::from_str(&siblings).map_err(|e| e.to_string())?;
             let siblings = siblings
                 .iter()
-                .filter_map(|sibling| renderedstep_engine::region::Region::of(sibling).ok().flatten())
+                .filter_map(|sibling| {
+                    renderedstep_engine::region::Region::of(sibling)
+                        .ok()
+                        .flatten()
+                })
                 .collect::<Vec<_>>();
             Ok((row, standing, region, siblings))
         })();
