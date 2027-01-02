@@ -250,6 +250,39 @@ class Eval::Realization::Stage
       end
     end
 
+    # WHERE EVERYTHING STANDS AFTER THE CALL, as the records hold it -- the
+    # layout `Eval::Realization::Scorer#judge_placed_off_its_words` compares the
+    # description's placing words with. Stored beside the answer because the
+    # stage rolls the world back when the pass ends, so nothing is left to ask.
+    #
+    # EVERY NUMBER IS THE ENGINE'S OWN, read off the rows and never recomputed:
+    # the box, each thing's spot (`Location::Spot`, in the room's own plane,
+    # the same plane the box is in) and footprint
+    # (`Playthrough::RustEngine.footprint`), each person's spot, and the door
+    # cells `perception::portals` gives. A door the engine gives no cell for is
+    # counted in `ways_unplaced` and not guessed at: a lone room has none, so a
+    # "by the door" there is unjudgeable rather than contradicted.
+    #
+    # `doors` IS NIL WHEN THE PORTALS COULD NOT BE READ and `[]` when they were
+    # and there are none -- two states the scorer must not read as one.
+    #
+    # NO LANDINGS YET: no column records where a stair lands in this repository,
+    # so there is nothing to store. A landing belongs here when one is recorded.
+    def layout
+      room = location
+      box = room.box
+      return { "box" => nil, "cells" => nil, "fixtures" => fixtures_laid_out, "people" => people_laid_out,
+               "doors" => nil, "ways_unplaced" => 0, "climbs" => 0 } if box.nil?
+
+      shaped = room.floor_shape_payload.nil? ? nil : floor_cells(room)
+      doors = door_cells(room)
+      walked, climbed = LocationConnection.from_location(room).to_a.partition { |row| row.travel_method != Location::Interior::STAIRS }
+      { "box" => box.to_h.transform_keys(&:to_s).slice("x", "y", "width", "depth"), "cells" => shaped,
+        "fixtures" => fixtures_laid_out, "people" => people_laid_out, "doors" => doors,
+        "ways_unplaced" => doors ? [ walked.size - doors.size, 0 ].max : walked.size,
+        "climbs" => climbed.size }
+    end
+
     # WHETHER THE DETAIL PROMPT WILL ASK THIS ROOM TO NAME ITSELF, and the names
     # it will be shown as already given out. Asked through
     # `Location::RoomName.for` -- the engine's own gate -- rather than derived
@@ -294,6 +327,35 @@ class Eval::Realization::Stage
     end
 
     private
+
+    def fixtures_laid_out
+      items = location.items.order(:id).to_a
+      names = items.to_h { |item| [ item.id, item.name ] }
+      items.map do |item|
+        width, depth = Playthrough::RustEngine.footprint(item)
+        { "name" => item.name, "x" => item.x, "y" => item.y, "width" => width, "depth" => depth,
+          "within" => names[item.within_id], "held_by" => item.character&.fullname }
+      end
+    end
+
+    def people_laid_out
+      Character.present_in(location).map { |person| { "name" => person.fullname, "x" => person.x, "y" => person.y } }
+    end
+
+    def floor_cells(room)
+      shape = room.floor_region
+      boxes = shape.respond_to?(:bands) ? shape.bands : [ room.box ]
+      boxes.flat_map { |b| (b.x...(b.x + b.width)).flat_map { |x| (b.y...(b.y + b.depth)).map { |y| [ x, y ] } } }.uniq
+    end
+
+    def door_cells(room)
+      portals = Playthrough::Requests.build(:perception_portals, rows: Playthrough::Requests.rows, location: room.id)
+      return nil unless portals.is_a?(Array)
+
+      portals.filter_map { |portal| portal["entry"]&.values_at("x", "y") }
+    rescue StandardError
+      nil
+    end
 
     def connected?(place)
       LocationConnection.exists?(location: location, connected_location: place) ||

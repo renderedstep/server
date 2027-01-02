@@ -61,7 +61,7 @@ class Lab::Exits::Agreement
     name_already_spoken_for proposal_refused readable_without_words room_name_refused
     room_name_already_taken inside_where_the_world_wanted_none no_inside_where_the_world_wanted_one
     people_short_of_the_pick parameters_declined parameters_the_engine_narrowed race_not_named
-    size_the_records_do_not_hold
+    size_the_records_do_not_hold placed_off_its_words
   ].freeze
   Reading = Lab::Realization::Agreement::Reading
   TUNING = Lab::Realization::Agreement::TUNING

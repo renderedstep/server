@@ -183,6 +183,45 @@ class Eval::Realization::BenchTest < ActiveSupport::TestCase
     assert_equal 2, plan["doors"].size, "both doors, not only the one the case was reached from"
   end
 
+  # THE LAYOUT IS STORED BESIDE THE ANSWER for the same reason as the plan, and
+  # it is the engine's own reading: the room's box, each thing's spot and
+  # footprint, and the door cell `perception::portals` gives for each way out
+  # (TA-101, part bench-check). Room 3 of The Quay House is 7 by 6 with a door in
+  # the north wall and one in the west, both walked.
+  test "an interior room records where its things stand and where its doors open" do
+    layout = bench(corpus: interior).passes.sole.rows.sole.dig("after", "layout")
+
+    assert_equal [ 7, 6 ], layout["box"].values_at("width", "depth")
+    assert_nil layout["cells"], "a rectangle derives its cells from the box"
+    assert_equal 2, layout["doors"].size, "one door cell per way out the engine placed"
+    assert_equal 0, layout["ways_unplaced"]
+    layout["doors"].each do |x, y|
+      assert_includes [ layout["box"]["x"], layout["box"]["x"] + 6 ], x, "a door cell is on an east or west wall" unless y == layout["box"]["y"]
+    end
+    layout["fixtures"].each do |fixture|
+      assert_operator fixture["x"], :>=, layout["box"]["x"], "#{fixture["name"]} stands on the floor"
+      assert_operator fixture["x"] + fixture["width"], :<=, layout["box"]["x"] + 7
+    end
+    assert_equal layout["fixtures"].size, layout["fixtures"].count { |fixture| fixture["width"].positive? }
+  end
+
+  # A ROOM THAT STANDS ALONE HAS ITS OWN BOX AND NO DOOR CELL, and that is the
+  # common case (TA-101: most of the baseline's readings). Its ways out are
+  # counted as unplaced, so "by the door" there is unjudgeable and not wrong.
+  test "a room that stands alone records its box, its things and no door cell" do
+    layout = row(bench.passes.sole, "a-hallway").dig("after", "layout")
+
+    assert_equal [ 0, 0 ], layout["box"].values_at("x", "y"), "a lone room's box sits at the origin"
+    assert_operator layout["box"].fetch("width"), :>, 0
+    assert_equal [], layout["doors"]
+    assert_equal 2, layout["ways_unplaced"], "the hallway's two walked ways out have no door cell"
+    box = layout["box"]
+    inside = ->(x, y) { x.between?(box["x"], box["x"] + box["width"] - 1) && y.between?(box["y"], box["y"] + box["depth"] - 1) }
+    assert_equal [ "the disciplinary index" ], layout["fixtures"].map { |f| f["name"] }
+    assert_equal [ "Vessa Kirn" ], layout["people"].map { |p| p["name"] }
+    assert((layout["fixtures"] + layout["people"]).all? { |thing| inside.(thing["x"], thing["y"]) }, "everything recorded stands in the box")
+  end
+
   # --- and the name it was asked for ----------------------------------------
   #
   # BOTH SIDES OF THE NAME CHECKS ARE STORED, because neither can be re-derived

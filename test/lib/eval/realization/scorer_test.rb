@@ -670,6 +670,84 @@ class Eval::Realization::ScorerTest < ActiveSupport::TestCase
     refute_includes Eval::Realization::Scorer::KEYWORD_CHECKS, :room_name_already_taken
   end
 
+  # --- the placing words against the cells -----------------------------------
+  #
+  # THE INTENT IS THE OWNER'S, off the plan for generated rooms: a description
+  # that puts a desk against the west wall while the game holds the desk in the
+  # middle of the floor argues with its own map (TA-101, part bench-check). The
+  # description and the room are the Custom House's entry room as the baseline
+  # sets hold it, seven paces by four.
+  WORDS = "A sturdy desk sits against the west wall, its surface cluttered with a folded note, " \
+          "and a bag hangs from hooks near the door."
+
+  def laid_out(desk_at:, hooks_at: [ 5, 1 ], doors: [ [ 6, 1 ] ], ways_unplaced: 0)
+    layout = { "box" => { "x" => 0, "y" => 0, "width" => 7, "depth" => 4 }, "cells" => nil,
+               "fixtures" => [ { "name" => "desk", "x" => desk_at[0], "y" => desk_at[1], "width" => 1, "depth" => 1 },
+                               { "name" => "hooks", "x" => hooks_at[0], "y" => hooks_at[1], "width" => 1, "depth" => 1 } ],
+               "people" => [], "doors" => doors, "ways_unplaced" => ways_unplaced, "climbs" => 0 }
+    built = row(facts: FACTS.merge("room" => "The Custom House room 1"),
+                after: { "people" => [], "items" => %w[desk hooks], "exits" => [], "new_places" => [], "layout" => layout })
+    built["answers"] = { "detail" => { "description" => WORDS, "people" => [],
+                                       "items" => [ { "name" => "desk", "description" => "A sturdy desk." },
+                                                    { "name" => "hooks", "description" => "Iron hooks." } ] } }
+    Eval::Realization::Scorer.new([ built ])
+  end
+
+  test "a desk in the middle of the floor is flagged against its west wall" do
+    scorer = laid_out(desk_at: [ 3, 1 ])
+
+    assert_equal 2, scorer.judgeable_for(:placed_off_its_words), "the wall claim and the door claim were compared"
+    flagged = scorer.flagged_for(:placed_off_its_words)
+    assert_equal 1, flagged.size
+    assert_equal "desk was placed \"against the west wall\" and touches no west wall", flagged.first.evidence
+  end
+
+  test "a desk against the west wall and hooks by the door are not flagged" do
+    scorer = laid_out(desk_at: [ 0, 1 ])
+
+    assert_equal 2, scorer.judgeable_for(:placed_off_its_words)
+    assert_empty scorer.flagged_for(:placed_off_its_words)
+  end
+
+  test "hooks far from the door are flagged, and a way out with no cell keeps that claim unjudged" do
+    assert_equal [ "hooks was placed \"near the door\" and stands 5 paces from the door" ],
+                 laid_out(desk_at: [ 0, 1 ], hooks_at: [ 1, 1 ]).flagged_for(:placed_off_its_words).map(&:evidence)
+
+    unplaced = laid_out(desk_at: [ 0, 1 ], hooks_at: [ 1, 1 ], ways_unplaced: 1)
+    assert_empty unplaced.flagged_for(:placed_off_its_words)
+    assert_equal 1, unplaced.judgeable_for(:placed_off_its_words), "only the wall claim is judgeable"
+  end
+
+  test "a room with no door cell cannot be convicted of putting a thing by the door" do
+    scorer = laid_out(desk_at: [ 0, 1 ], hooks_at: [ 1, 1 ], doors: nil)
+
+    assert_empty scorer.flagged_for(:placed_off_its_words)
+    assert_equal 1, scorer.judgeable_for(:placed_off_its_words)
+  end
+
+  # A SET STORED BEFORE THE BENCH RECORDED A LAYOUT reads unavailable, never a
+  # clean nought -- `Reading#records_the_way_back?`'s rule.
+  test "a set with no layout is unavailable on the placing check" do
+    built = row(facts: FACTS.merge("room" => "The Custom House room 1"))
+    built["answers"] = { "detail" => { "description" => WORDS, "people" => [], "items" => [] } }
+    scorer = Eval::Realization::Scorer.new([ built ])
+
+    assert_equal 0, scorer.judgeable_for(:placed_off_its_words)
+    assert_empty scorer.flagged_for(:placed_off_its_words)
+  end
+
+  test "the placing check reads words, so it is a keyword check" do
+    assert_includes Eval::Realization::Scorer::KEYWORD_CHECKS, :placed_off_its_words
+    assert_includes Eval::Realization.checks, :placed_off_its_words
+  end
+
+  # THE NOUN HALF WAS MEASURED AND WITHDRAWN: 11 of the 34 nouns read by hand
+  # were not furniture a record was missing (`Story::Audit::Placing`'s header).
+  test "named_with_no_record is reported unavailable and is not a check" do
+    assert Eval::Realization.unavailable_to_a_realization?(:named_with_no_record)
+    refute_includes Eval::Realization.checks, :named_with_no_record
+  end
+
   private
 
   # A ROW OFF AN INTERIOR-ROOM CASE THAT WAS ASKED TO NAME ITSELF: the proposal
